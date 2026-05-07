@@ -184,7 +184,10 @@
                                                @onkeydown="@(e => SonKolonKeyDown(e, localIdx))" />
                                     </td>
                                     <td>
-                                        <input class="form-control form-control-sm" @bind="satir.Aciklama" />
+                                        <input class="form-control form-control-sm cs-inp-aciklama"
+                                               value="@SatirAciklama(satir)"
+                                               readonly tabindex="-1"
+                                               title="Otomatik: BoyxEn (Boy ve En girildikçe güncellenir)" />
                                     </td>
                                 </tr>
                             }
@@ -626,7 +629,15 @@
 
     void HesapYap(SatisSiparisHareket satir) {
         satir.HesapYap();
+        // Aciklama otomatik: BoyxEn (her ikisi pozitif degilse bos birak)
+        satir.Aciklama = SatirAciklama(satir);
         StateHasChanged();
+    }
+
+    /// <summary>Tek satir Aciklama'si: "BoyxEn" — Boy/En 0 ise bos.</summary>
+    string SatirAciklama(SatisSiparisHareket s) {
+        if (s == null || s.Boy <= 0 || s.En <= 0) return "";
+        return $"{(int)s.Boy}x{(int)s.En}";
     }
 
     void NetTutarDegisti(SatisSiparisHareket satir, string value) {
