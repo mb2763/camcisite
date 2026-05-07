@@ -1,0 +1,452 @@
+@page "/cam-fatura-listesi"
+@using By.Business.CamSiparis
+@using By.Entities.Plasiyer
+@using ByUI.Pages.BasePages
+@inherits BasePage
+@inject IFaturaSorguService FaturaSrv
+
+<PageTitle>Cam Fatura Listesi</PageTitle>
+
+<ByMessageBoxPop @ref="MsgBoxP" ByShowCancelButton="@MsgBoxShowCancelButton" />
+<DxToastProvider Name="ByToast" MaxToastCount="5" AnimationType="ToastAnimationType.Slide"
+                 HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalEdge.Bottom" />
+
+<div class="cs-page">
+    <div class="cs-filter-card">
+        <div class="cs-header-row">
+            <div>
+                <h3 class="cs-title">Cam Fatura Listesi</h3>
+                <div class="cs-subtitle">Faturaya çevrilmiş siparişler — sadece görüntüleme</div>
+            </div>
+            <div class="cs-action-group">
+                <button class="btn btn-primary" @onclick="ListeyiYenile" disabled="@IsLoading">Listele</button>
+                <button class="btn btn-outline-secondary" @onclick="FiltreyiTemizle">Temizle</button>
+            </div>
+        </div>
+
+        <div class="cs-filter-grid">
+            <div class="cs-field">
+                <label>Başlangıç Tarihi</label>
+                <InputDate TValue="DateTime?" @bind-Value="Tarih1" class="form-control" />
+            </div>
+            <div class="cs-field">
+                <label>Bitiş Tarihi</label>
+                <InputDate TValue="DateTime?" @bind-Value="Tarih2" class="form-control" />
+            </div>
+            <div class="cs-field">
+                <label>Cari Unvan</label>
+                <InputText @bind-Value="CariFiltre" class="form-control" placeholder="Müşteri ara..." />
+            </div>
+            <div class="cs-field">
+                <label>Fatura No</label>
+                <InputText @bind-Value="FatNoFiltre" class="form-control" placeholder="FAT-XXXXX" />
+            </div>
+            <div class="cs-field cs-field-toggle">
+                <label>Silinenler</label>
+                <label class="cs-switch" title="Silinmiş faturaları da listeye dahil et">
+                    <input type="checkbox" @bind="SilinenleriGetir" @bind:after="ListeyiYenile" />
+                    <span class="cs-switch-track">
+                        <span class="cs-switch-thumb"></span>
+                    </span>
+                    <span class="cs-switch-label">@(SilinenleriGetir ? "Açık" : "Kapalı")</span>
+                </label>
+            </div>
+        </div>
+
+        @if (!IsLoading && Liste != null) {
+            <div class="cs-summary-grid">
+                <div class="cs-summary-box">
+                    <div class="cs-summary-label">Toplam Fatura</div>
+                    <div class="cs-summary-value">@FilteredListe.Count</div>
+                </div>
+                <div class="cs-summary-box">
+                    <div class="cs-summary-label">Aktarılmış</div>
+                    <div class="cs-summary-value">@FilteredListe.Count(f => f.Ent == 1)</div>
+                </div>
+                <div class="cs-summary-box">
+                    <div class="cs-summary-label">Bekleyen</div>
+                    <div class="cs-summary-value">@FilteredListe.Count(f => f.Ent == 0)</div>
+                </div>
+                <div class="cs-summary-box">
+                    <div class="cs-summary-label">Genel Toplam</div>
+                    <div class="cs-summary-value">@FilteredListe.Sum(f => f.GenelToplam).ToString("N2") ₺</div>
+                </div>
+                @if (SilinenleriGetir) {
+                    <div class="cs-summary-box cs-summary-deleted">
+                        <div class="cs-summary-label">Silinmiş</div>
+                        <div class="cs-summary-value">@FilteredListe.Count(f => f.Silindi)</div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    @if (IsLoading) {
+        <div class="cs-loading">
+            <div class="spinner-border text-primary" role="status"></div>
+            <span class="ms-2">Yükleniyor...</span>
+        </div>
+    } else if (FilteredListe != null && FilteredListe.Count > 0) {
+        <div class="cs-table-container">
+            <table class="table cs-table">
+                <thead>
+                    <tr>
+                        <th style="width:32px"></th>
+                        <th>Fatura No</th>
+                        <th>Tarih</th>
+                        <th>Cari</th>
+                        <th>Sipariş No</th>
+                        <th class="text-end">Ara Top.</th>
+                        <th class="text-end">KDV</th>
+                        <th class="text-end">Genel Top.</th>
+                        <th class="text-center">Aktarım</th>
+                        <th>Oluşturan</th>
+                        <th class="text-center" style="width:90px">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var f in FilteredListe) {
+                        var fatId = f.FatGuid;
+                        var isExpanded = ExpandedFat == fatId;
+                        var rowClass = (f.Silindi ? "cs-row-deleted " : "")
+                                      + (isExpanded ? "cs-row-expanded " : "")
+                                      + "cs-row-clickable";
+                        var silmeAciklama = f.Silindi
+                            ? $"Silen: {f.SilenKullanici} — {f.SilmeTarihi:dd.MM.yyyy HH:mm}"
+                            : "";
+                        <tr class="@rowClass" @onclick="() => ToggleSatir(fatId)">
+                            <td class="text-center cs-cell-toggle">
+                                <span class="cs-toggle-icon">@(isExpanded ? "▾" : "▸")</span>
+                            </td>
+                            <td>
+                                <b class="cs-fat-no">@f.FaturaNo</b>
+                                @if (f.Silindi) { <span class="cs-silindi-badge" title="@silmeAciklama">SİLİNDİ</span> }
+                            </td>
+                            <td>@f.Tarih.ToString("dd.MM.yyyy")</td>
+                            <td>@f.CariUnvan <small class="text-muted">(@f.CariKodu)</small></td>
+                            <td><small>@f.KaynakSipNo</small></td>
+                            <td class="text-end">@f.AraToplam.ToString("N2")</td>
+                            <td class="text-end">@f.KdvToplam.ToString("N2")</td>
+                            <td class="text-end"><b>@f.GenelToplam.ToString("N2") ₺</b></td>
+                            <td class="text-center">
+                                @if (f.Ent == 1) {
+                                    <span class="badge bg-primary" title="@($"Aktarım: {f.EntDate:dd.MM.yyyy HH:mm}")">✓ Aktarıldı</span>
+                                } else {
+                                    <span class="badge bg-warning text-dark">Bekliyor</span>
+                                }
+                            </td>
+                            <td><small>@f.KayitEden</small></td>
+                            <td class="text-center cs-actions">
+                                @if (f.Silindi) {
+                                    <button class="btn btn-sm btn-outline-success" title="@($"Geri Yükle ({silmeAciklama})")"
+                                            @onclick="() => GeriYukleOnay(f)" @onclick:stopPropagation="true">↺</button>
+                                } else {
+                                    <button class="btn btn-sm btn-outline-danger" title="Sil"
+                                            @onclick="() => SilOnay(f)" @onclick:stopPropagation="true">🗑️</button>
+                                }
+                            </td>
+                        </tr>
+                        @if (isExpanded) {
+                            <tr class="cs-detay-row @(f.Silindi ? "cs-row-deleted" : "")">
+                                <td colspan="11">
+                                    <div class="cs-detay-icerik">
+                                        <div class="cs-detay-info">
+                                            <div><b>Açıklama:</b> @(string.IsNullOrEmpty(f.Aciklama1) ? "—" : f.Aciklama1)</div>
+                                            <div><b>Belge No:</b> @(string.IsNullOrEmpty(f.BelgeNo) ? "—" : f.BelgeNo)</div>
+                                            <div><b>Kayıt:</b> @f.KayitTarihi.ToString("dd.MM.yyyy HH:mm")</div>
+                                        </div>
+
+                                        @if (HareketCache.TryGetValue(fatId.Value, out var hareketler)) {
+                                            @if (hareketler.Count == 0) {
+                                                <div class="cs-detay-bos">Bu faturada kalem bulunamadı.</div>
+                                            } else {
+                                                <table class="cs-hr-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Stok Kodu</th>
+                                                            <th>Stok Adı</th>
+                                                            <th class="text-end">Miktar (m²)</th>
+                                                            <th class="text-end">Fiyat</th>
+                                                            <th class="text-end">Brüt</th>
+                                                            <th class="text-end">KDV %</th>
+                                                            <th class="text-end">KDV Tutar</th>
+                                                            <th class="text-end">Net Tutar</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var h in hareketler) {
+                                                            <tr>
+                                                                <td>@h.StokKodu</td>
+                                                                <td>@h.StokAdi</td>
+                                                                <td class="text-end">@h.Miktar.ToString("N3")</td>
+                                                                <td class="text-end">@h.Fiyat.ToString("N2")</td>
+                                                                <td class="text-end">@h.BrutTutar.ToString("N2")</td>
+                                                                <td class="text-end">@h.Kdv.ToString("N0")</td>
+                                                                <td class="text-end">@h.KdvTutar.ToString("N2")</td>
+                                                                <td class="text-end"><b>@h.Tutar.ToString("N2")</b></td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                    <tfoot>
+                                                        <tr class="cs-hr-toplam">
+                                                            <td colspan="2"><b>Toplam</b></td>
+                                                            <td class="text-end"><b>@hareketler.Sum(h => h.Miktar).ToString("N3")</b></td>
+                                                            <td colspan="3"></td>
+                                                            <td class="text-end"><b>@hareketler.Sum(h => h.KdvTutar).ToString("N2")</b></td>
+                                                            <td class="text-end"><b>@hareketler.Sum(h => h.Tutar).ToString("N2") ₺</b></td>
+                                                        </tr>
+                                                    </tfoot>
+                                                </table>
+                                            }
+                                        } else {
+                                            <div class="cs-detay-yukleniyor">
+                                                <div class="spinner-border spinner-border-sm text-info"></div>
+                                                <span class="ms-2">Kalemler yükleniyor...</span>
+                                            </div>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    } else if (!IsLoading) {
+        <div class="cs-empty">
+            <p>Faturaya çevrilmiş kayıt bulunamadı.</p>
+        </div>
+    }
+</div>
+
+<style>
+    .cs-page { padding: 1rem; min-height: calc(100vh - 55px); background: linear-gradient(160deg, #0f2540 0%, #173354 60%, #112a46 100%); font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    .cs-filter-card { background: rgba(14,34,66,0.96); border: 1px solid rgba(77,184,255,0.14); border-radius: 14px; padding: 1rem; box-shadow: 0 4px 24px rgba(0,0,0,0.45); margin-bottom: 1rem; }
+    .cs-header-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .75rem; flex-wrap: wrap; gap: .5rem; }
+    .cs-title { margin: 0; font-size: 1.2rem; font-weight: 700; color: #dceeff; letter-spacing: .5px; }
+    .cs-subtitle { font-size: .78rem; color: rgba(148,200,232,0.55); margin-top: 2px; }
+    .cs-action-group { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .cs-action-group .btn-primary { background: linear-gradient(135deg,#1a6fd4,#0d4ea0); border-color:#1a6fd4; color:#fff; }
+    .cs-action-group .btn-outline-secondary { border-color:rgba(148,200,232,0.35); color:#94c8e8; }
+    .cs-action-group .btn-outline-secondary:hover { background:rgba(77,184,255,0.1); }
+
+    .cs-filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px,1fr)); gap: .65rem; margin-bottom: .75rem; }
+    .cs-field label { font-size: .76rem; color: rgba(148,200,232,0.7); display: block; margin-bottom: .2rem; }
+    .cs-filter-card .form-control { background: rgba(10,26,52,0.85); border: 1px solid rgba(77,184,255,0.2); color: #dceeff; font-size: .84rem; }
+    .cs-filter-card .form-control:focus { background: rgba(0,20,50,0.9); border-color: rgba(77,184,255,0.55); box-shadow: 0 0 0 3px rgba(77,184,255,0.12); color: #fff; }
+
+    .cs-summary-grid { display: flex; gap: .75rem; flex-wrap: wrap; }
+    .cs-summary-box { background: rgba(0,40,90,0.35); border: 1px solid rgba(77,184,255,0.18); border-radius: 8px; padding: .45rem .9rem; min-width: 130px; }
+    .cs-summary-label { font-size: .7rem; color: rgba(148,200,232,0.6); }
+    .cs-summary-value { font-size: 1.05rem; font-weight: 700; color: #4db8ff; }
+
+    .cs-loading { text-align: center; padding: 2rem; color: #94c8e8; }
+    .cs-loading .spinner-border { border-color: rgba(77,184,255,0.3); border-top-color: #4db8ff; }
+
+    .cs-table-container { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(77,184,255,0.12); box-shadow: 0 4px 20px rgba(0,0,0,0.35); }
+    .cs-table { font-size: .84rem; margin-bottom: 0; width: 100%; }
+    .cs-table thead { background: linear-gradient(90deg, rgba(0,30,70,0.95), rgba(6,18,40,0.95)); border-bottom: 1px solid rgba(77,184,255,0.25); }
+    .cs-table thead th {
+        background: linear-gradient(90deg, rgba(0,30,70,0.95), rgba(6,18,40,0.95)) !important;
+        color: #dceeff !important; padding: .55rem .65rem !important;
+        font-weight: 600; letter-spacing: .4px; border: none !important;
+        white-space: nowrap; font-size: .82rem; text-transform: uppercase;
+    }
+    .cs-table tbody tr { border-bottom: 1px solid rgba(77,184,255,0.06); }
+    .cs-table tbody td { color: #b8d8ee; border: none; padding: .45rem .55rem; vertical-align: middle; }
+    .cs-row-clickable { cursor: pointer; transition: background .2s; }
+    .cs-row-clickable:hover td { background: rgba(77,184,255,0.07) !important; color: #dceeff; }
+    .cs-row-expanded td { background: rgba(0,80,180,0.18) !important; color: #dceeff !important; border-bottom-color: transparent !important; }
+    .cs-toggle-icon { color: #4db8ff; font-size: 1rem; }
+    .cs-fat-no { color: #4db8ff; }
+
+    /* Detay satiri */
+    .cs-detay-row td { padding: 0 !important; background: rgba(0,40,90,0.22) !important; border-bottom: 2px solid rgba(77,184,255,0.18) !important; }
+    .cs-detay-icerik { padding: .85rem 1.2rem; }
+    .cs-detay-info { display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: .75rem; font-size: .82rem; color: #b8d8ee; }
+    .cs-detay-info b { color: #94c8e8; margin-right: .35rem; }
+    .cs-detay-bos { color: rgba(148,200,232,0.6); font-style: italic; padding: .5rem; }
+    .cs-detay-yukleniyor { color: #94c8e8; padding: .5rem; }
+
+    .cs-hr-table { width: 100%; border-collapse: collapse; font-size: .8rem; background: rgba(0,18,40,0.55); border-radius: 6px; overflow: hidden; }
+    .cs-hr-table thead th {
+        background: rgba(77,184,255,0.15) !important; color: #dceeff !important;
+        padding: .4rem .55rem !important; font-weight: 600; border: none !important;
+        font-size: .76rem; text-transform: uppercase; letter-spacing: .3px;
+    }
+    .cs-hr-table tbody td { color: #b8d8ee; padding: .35rem .55rem; border-bottom: 1px solid rgba(77,184,255,0.06); }
+    .cs-hr-table tbody tr:hover td { background: rgba(77,184,255,0.05); color: #dceeff; }
+    .cs-hr-toplam td { color: #4db8ff !important; border-top: 1px solid rgba(77,184,255,0.3) !important; padding-top: .5rem !important; padding-bottom: .5rem !important; }
+
+    .cs-empty { text-align: center; padding: 3rem; color: rgba(148,200,232,0.5); background: rgba(14,34,66,0.7); border-radius: 12px; border: 1px dashed rgba(77,184,255,0.15); }
+
+    /* Silinmiş satır vurgusu */
+    .cs-row-deleted td {
+        background: rgba(180, 30, 50, 0.30) !important;
+        color: rgba(255, 200, 200, 0.85) !important;
+    }
+    .cs-row-deleted:hover td { background: rgba(200, 40, 60, 0.40) !important; }
+    .cs-row-deleted .cs-fat-no { color: #ff8a8a !important; text-decoration: line-through; }
+    .cs-row-deleted.cs-row-expanded td { background: rgba(200, 40, 60, 0.42) !important; }
+
+    .cs-silindi-badge {
+        display: inline-block; margin-left: .4rem;
+        background: #d32f2f; color: #fff;
+        font-size: .62rem; font-weight: 700; letter-spacing: 1px;
+        padding: 1px 7px; border-radius: 10px;
+        vertical-align: middle;
+    }
+
+    .cs-summary-deleted { border-color: rgba(255,80,80,0.45) !important; background: rgba(140,20,40,0.30) !important; }
+    .cs-summary-deleted .cs-summary-value { color: #ff8a8a !important; }
+
+    /* İşlem sütunu butonları */
+    .cs-actions { display: flex; gap: .25rem; justify-content: center; }
+    .cs-actions .btn { font-size: .82rem; padding: 2px 9px; border-radius: 5px; }
+    .cs-actions .btn-outline-danger  { border-color: rgba(255,80,80,0.45); color:#f87171; }
+    .cs-actions .btn-outline-danger:hover { background: rgba(255,80,80,0.16); color: #fff; }
+    .cs-actions .btn-outline-success { border-color: rgba(80,200,120,0.45); color:#4ade80; }
+    .cs-actions .btn-outline-success:hover { background: rgba(80,200,120,0.16); color: #fff; }
+
+    /* Silinenler toggle (custom switch) */
+    .cs-field-toggle { justify-content: flex-end; }
+    .cs-switch { display: inline-flex; align-items: center; gap: .55rem; cursor: pointer; user-select: none; padding: .25rem 0; }
+    .cs-switch input { position: absolute; opacity: 0; pointer-events: none; }
+    .cs-switch-track {
+        position: relative; width: 42px; height: 22px;
+        background: rgba(10,26,52,0.85); border: 1px solid rgba(77,184,255,0.3);
+        border-radius: 999px; transition: background .2s, border-color .2s;
+    }
+    .cs-switch-thumb {
+        position: absolute; top: 2px; left: 2px;
+        width: 16px; height: 16px; border-radius: 50%;
+        background: rgba(148,200,232,0.7);
+        transition: left .2s, background .2s, box-shadow .2s;
+    }
+    .cs-switch input:checked + .cs-switch-track { background: rgba(180,30,50,0.55); border-color: #ff6060; }
+    .cs-switch input:checked + .cs-switch-track .cs-switch-thumb {
+        left: 22px; background: #ff8a8a; box-shadow: 0 0 8px rgba(255,100,100,0.5);
+    }
+    .cs-switch-label { font-size: .8rem; color: #94c8e8; min-width: 36px; }
+    .cs-switch input:checked ~ .cs-switch-label { color: #ff8a8a; }
+
+    @@media (max-width: 768px) {
+        .cs-page { padding: .5rem; }
+        .cs-filter-grid { grid-template-columns: 1fr 1fr; }
+        .cs-summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); }
+        .cs-detay-info { flex-direction: column; gap: .25rem; }
+    }
+</style>
+
+@code {
+    List<Fatura>? Liste;
+    List<Fatura> FilteredListe = new();
+    Dictionary<Guid, List<FaturaHareket>> HareketCache = new();
+    Guid? ExpandedFat = null;
+
+    bool IsLoading = false;
+    bool SilinenleriGetir = false;
+    string KullaniciAdi = "";
+
+    DateTime? Tarih1 = DateTime.Today.AddDays(-90);
+    DateTime? Tarih2 = DateTime.Today;
+    string CariFiltre = "";
+    string FatNoFiltre = "";
+
+    protected override void OnInitialized() {
+        IsLoading = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender) {
+        if (firstRender) {
+            var auth = await AuthTask;
+            KullaniciAdi = auth.User.Identity?.Name ?? "";
+            await ListeyiYenile();
+        }
+    }
+
+    async Task ListeyiYenile() {
+        IsLoading = true;
+        StateHasChanged();
+
+        var where = BuildWhere();
+        var rs = await FaturaSrv.GetFaturaList(where, SilinenleriGetir);
+        Liste = rs.Success ? rs.Data?.ToList() ?? new() : new();
+        UygulaFiltre();
+
+        IsLoading = false;
+        StateHasChanged();
+    }
+
+    async void SilOnay(Fatura f) {
+        bool onay = await MesajSor($"'{f.FaturaNo}' faturası silinecek (kalıcı silme yapılmaz, gerektiğinde geri alınabilir). Onaylıyor musunuz?");
+        if (!onay) return;
+        if (f.FatGuid == null) return;
+        var rs = await FaturaSrv.SoftDeleteFatura(f.FatGuid.Value, KullaniciAdi);
+        if (rs.Success) {
+            MesajOnayToast("Fatura silindi.");
+            await ListeyiYenile();
+        } else {
+            MesajHataToast(rs.Message ?? "Silinemedi.");
+            StateHasChanged();
+        }
+    }
+
+    async void GeriYukleOnay(Fatura f) {
+        bool onay = await MesajSor($"'{f.FaturaNo}' faturası geri yüklenecek. Onaylıyor musunuz?");
+        if (!onay) return;
+        if (f.FatGuid == null) return;
+        var rs = await FaturaSrv.RestoreFatura(f.FatGuid.Value);
+        if (rs.Success) {
+            MesajOnayToast("Fatura geri yüklendi.");
+            await ListeyiYenile();
+        } else {
+            MesajHataToast(rs.Message ?? "İşlem başarısız.");
+            StateHasChanged();
+        }
+    }
+
+    string BuildWhere() {
+        var parts = new List<string>();
+        if (Tarih1.HasValue) parts.Add($"Tarih >= '{Tarih1.Value:yyyy-MM-dd}'");
+        if (Tarih2.HasValue) parts.Add($"Tarih <= '{Tarih2.Value:yyyy-MM-dd} 23:59:59'");
+        return parts.Count > 0 ? "WHERE " + string.Join(" AND ", parts) : "";
+    }
+
+    void UygulaFiltre() {
+        if (Liste == null) { FilteredListe = new(); return; }
+        var q = Liste.AsEnumerable();
+        if (!string.IsNullOrWhiteSpace(CariFiltre))
+            q = q.Where(s => (s.CariUnvan ?? "").Contains(CariFiltre, StringComparison.OrdinalIgnoreCase)
+                          || (s.CariKodu ?? "").Contains(CariFiltre, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(FatNoFiltre))
+            q = q.Where(s => (s.FaturaNo ?? "").Contains(FatNoFiltre, StringComparison.OrdinalIgnoreCase));
+        FilteredListe = q.ToList();
+    }
+
+    void FiltreyiTemizle() {
+        Tarih1 = DateTime.Today.AddDays(-90);
+        Tarih2 = DateTime.Today;
+        CariFiltre = "";
+        FatNoFiltre = "";
+        UygulaFiltre();
+    }
+
+    async Task ToggleSatir(Guid? fatId) {
+        if (fatId == null) return;
+        if (ExpandedFat == fatId) {
+            ExpandedFat = null;
+            StateHasChanged();
+            return;
+        }
+        ExpandedFat = fatId;
+        StateHasChanged();
+
+        if (!HareketCache.ContainsKey(fatId.Value)) {
+            var rs = await FaturaSrv.GetFaturaHareketList(fatId.Value);
+            HareketCache[fatId.Value] = rs.Success ? rs.Data?.ToList() ?? new() : new();
+            StateHasChanged();
+        }
+    }
+}

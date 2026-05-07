@@ -1,0 +1,841 @@
+﻿@page "/cam-siparis-listesi"
+@using By.Business.Managers
+@using By.Entities.CamSiparis
+@using By.Business.ApiService
+@using ByUI.Pages.BasePages
+@inherits BasePage
+@inject SatisSiparisManager SipMng
+@inject SiteAyarManager AyarMng
+@inject NavigationManager Nav
+
+<PageTitle>Cam Sipariş Listesi</PageTitle>
+
+<Pop_SatisSiparisGiris @ref="popGiris" OnKaydedildi="ListeyiYenile" />
+<Pop_SatisSiparisYazdir @ref="popYazdir" />
+<Pop_SatisSiparisUcetsizYazdir @ref="popYazdirUcretsiz" />
+<Pop_SatisSiparisYazdirDinamik @ref="popYazdirDinamik" />
+
+<ByMessageBoxPop @ref="MsgBoxP" ByShowCancelButton="@MsgBoxShowCancelButton" />
+<DxToastProvider Name="ByToast" MaxToastCount="5" AnimationType="ToastAnimationType.Slide"
+                 HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalEdge.Bottom" />
+
+<div class="cs-page">
+    <div class="cs-filter-card">
+        <div class="cs-header-row">
+            <div>
+                <h3 class="cs-title">Cam Sipariş Listesi</h3>
+                <div class="cs-subtitle">Cam sipariş yönetimi</div>
+            </div>
+            <div class="cs-action-group">
+                <button class="btn btn-success" @onclick="YeniSiparis">+ Yeni Sipariş</button>
+                <button class="btn btn-primary" @onclick="ListeyiYenile" disabled="@IsLoading">Listele</button>
+                <button class="btn btn-outline-secondary" @onclick="FiltreyiTemizle">Temizle</button>
+                <button class="btn btn-warning" @onclick='() => Nav.NavigateTo("/yazdirma-dizaynlar")' title="Yazdırma dizaynlarını yönet">🎨 Dizayn</button>
+            </div>
+        </div>
+
+        <div class="cs-filter-grid">
+            <div class="cs-field">
+                <label>Başlangıç Tarihi</label>
+                <InputDate TValue="DateTime?" @bind-Value="Tarih1" class="form-control" />
+            </div>
+            <div class="cs-field">
+                <label>Bitiş Tarihi</label>
+                <InputDate TValue="DateTime?" @bind-Value="Tarih2" class="form-control" />
+            </div>
+            <div class="cs-field">
+                <label>Cari Unvan</label>
+                <InputText @bind-Value="CariFiltre" class="form-control" placeholder="Müşteri ara..." />
+            </div>
+            <div class="cs-field">
+                <label>Durum</label>
+                <select class="form-select" @bind="DurumFiltre">
+                    <option value="">Tümü</option>
+                    <option value="Taslak">Taslak</option>
+                    <option value="Siparis">Sipariş</option>
+                    <option value="Faturalandi">Faturalındı</option>
+                    <option value="Iptal">İptal</option>
+                </select>
+            </div>
+            <div class="cs-field cs-field-toggle">
+                <label>Silinenler</label>
+                <label class="cs-switch" title="Silinmiş siparişleri de listeye dahil et">
+                    <input type="checkbox" @bind="SilinenleriGetir" @bind:after="ListeyiYenile" />
+                    <span class="cs-switch-track">
+                        <span class="cs-switch-thumb"></span>
+                    </span>
+                    <span class="cs-switch-label">@(SilinenleriGetir ? "Açık" : "Kapalı")</span>
+                </label>
+            </div>
+        </div>
+
+        @if (!IsLoading && Liste != null) {
+            <div class="cs-summary-grid">
+                <div class="cs-summary-box">
+                    <div class="cs-summary-label">Toplam Sipariş</div>
+                    <div class="cs-summary-value">@FilteredListe.Count</div>
+                </div>
+                <div class="cs-summary-box">
+                    <div class="cs-summary-label">Toplam Alan (m²)</div>
+                    <div class="cs-summary-value">@FilteredListe.Sum(s => s.ToplamAlan).ToString("N3")</div>
+                </div>
+                <div class="cs-summary-box">
+                    <div class="cs-summary-label">Genel Toplam</div>
+                    <div class="cs-summary-value">@FilteredListe.Sum(s => s.GenelToplam).ToString("N2") ₺</div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (IsLoading) {
+        <div class="cs-loading">
+            <div class="spinner-border text-primary" role="status"></div>
+            <span class="ms-2">Yükleniyor...</span>
+        </div>
+    } else if (FilteredListe != null && FilteredListe.Count > 0) {
+        <div class="cs-table-container">
+            <table class="table table-hover cs-table">
+                <thead>
+                    <tr>
+                        <th style="width:32px"></th>
+                        <th>Sip.No</th>
+                        <th>Tarih</th>
+                        <th>Teslim</th>
+                        <th>Cari</th>
+                        <th>Müşteri</th>
+                        <th class="text-center">Adet</th>
+                        <th class="text-end">Alan (m²)</th>
+                        <th class="text-end">Toplam</th>
+                        <th class="text-center">Durum</th>
+                        <th>Oluşturan</th>
+                        <th class="text-center">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in FilteredListe) {
+                        var sipId = s.Id;
+                        var isExpanded = ExpandedSip == sipId;
+                        var rowCls = (s.Silindi ? "cs-row-deleted " : "")
+                                    + (isExpanded ? "cs-row-expanded " : "")
+                                    + "cs-row-clickable "
+                                    + DurumRowClass(s.Durum);
+                        var silmeAcik = s.Silindi
+                            ? $"Silen: {s.SilenKullanici} — {s.SilmeTarihi:dd.MM.yyyy HH:mm}"
+                            : "";
+                        <tr class="@rowCls" @onclick="() => ToggleSatir(sipId)">
+                            <td class="text-center cs-cell-toggle">
+                                <span class="cs-toggle-icon">@(isExpanded ? "▾" : "▸")</span>
+                            </td>
+                            <td>
+                                <b>@s.SipNo</b>
+                                @if (s.Silindi) { <span class="cs-silindi-badge" title="@silmeAcik">SİLİNDİ</span> }
+                            </td>
+                            <td>@s.Tarih.ToString("dd.MM.yyyy")</td>
+                            <td>@(s.TeslimTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            <td>@s.CariUnvan</td>
+                            <td>@s.MusteriAdi</td>
+                            <td class="text-center">@s.ToplamAdet</td>
+                            <td class="text-end">@s.ToplamAlan.ToString("N3")</td>
+                            <td class="text-end"><b>@s.GenelToplam.ToString("N2") ₺</b></td>
+                            <td class="text-center">
+                                <span class="badge @DurumBadgeClass(s.Durum)">@s.Durum</span>
+                            </td>
+                            <td class="cs-td-kullanici" title="@($"Oluşturan: {s.KayitEden} - {s.KayitTarihi:dd.MM.yyyy HH:mm}{(s.FaturaEden != null ? $"\nFaturalayan: {s.FaturaEden} - {s.FaturaTarihi:dd.MM.yyyy HH:mm}" : "")}")">
+                                <small>@s.KayitEden</small>
+                                @if (!string.IsNullOrEmpty(s.FaturaEden)) {
+                                    <br /><small class="text-primary">💰@s.FaturaEden</small>
+                                }
+                            </td>
+                            <td class="text-center cs-actions">
+                                <button class="btn btn-sm btn-outline-primary" title="Düzenle"
+                                        @onclick="() => SiparisiAc(s)" @onclick:stopPropagation="true">✏️</button>
+                                <button class="btn btn-sm btn-outline-info" title="Sipariş Fişi (fiyatlı)"
+                                        @onclick="() => SiparisFisiGoster(s)" @onclick:stopPropagation="true">🧾</button>
+                                <button class="btn btn-sm cs-btn-teslim" title="Teslim Fişi (fiyatsız)"
+                                        @onclick="() => SiparisFisiGosterUcretsiz(s)" @onclick:stopPropagation="true">📋</button>
+                                <button class="btn btn-sm btn-outline-warning" title="Kayıtlı dizayn ile yazdır"
+                                        @onclick="() => DizaynSecAc(s)" @onclick:stopPropagation="true">🎨</button>
+                                @if (!s.Silindi && s.Durum != "Faturalandi" && s.Durum != "Iptal") {
+                                    <button class="btn btn-sm btn-outline-success" title="Faturala"
+                                            @onclick="() => FaturalaOnay(s)" @onclick:stopPropagation="true">💰</button>
+                                }
+                                @if (s.Silindi) {
+                                    <button class="btn btn-sm btn-outline-success" title="@($"Geri Yükle ({silmeAcik})")"
+                                            @onclick="() => GeriYukleOnay(s)" @onclick:stopPropagation="true">↺</button>
+                                } else {
+                                    <button class="btn btn-sm btn-outline-danger" title="Sil"
+                                            @onclick="() => SilOnay(s)" @onclick:stopPropagation="true">🗑️</button>
+                                }
+                            </td>
+                        </tr>
+                        @if (isExpanded) {
+                            <tr class="cs-detay-row @(s.Silindi ? "cs-row-deleted" : "")">
+                                <td colspan="12">
+                                    <div class="cs-detay-icerik">
+                                        <div class="cs-detay-info">
+                                            <div><b>Belge No:</b> @(string.IsNullOrEmpty(s.BelgeNo) ? "—" : s.BelgeNo)</div>
+                                            <div><b>Açıklama:</b> @(string.IsNullOrEmpty(s.Aciklama) ? "—" : s.Aciklama)</div>
+                                            <div><b>Kayıt:</b> @s.KayitTarihi.ToString("dd.MM.yyyy HH:mm")</div>
+                                            @if (!string.IsNullOrEmpty(s.MikroEvrakSeri) && s.MikroEvrakSira.HasValue) {
+                                                <div><b>Mikro Evrak:</b> @s.MikroEvrakSeri-@s.MikroEvrakSira</div>
+                                            }
+                                        </div>
+
+                                        @if (HareketCache.TryGetValue(sipId, out var hareketler)) {
+                                            @if (hareketler.Count == 0) {
+                                                <div class="cs-detay-bos">Bu siparişte kalem bulunamadı.</div>
+                                            } else {
+                                                <table class="cs-hr-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Stok Kodu</th>
+                                                            <th>Stok Adı</th>
+                                                            <th class="text-end">Boy</th>
+                                                            <th class="text-end">En</th>
+                                                            <th class="text-center">Adet</th>
+                                                            <th class="text-center">Poz</th>
+                                                            <th class="text-end">Br.Alan</th>
+                                                            <th class="text-end">T.Alan</th>
+                                                            <th class="text-center" title="Menfez">M</th>
+                                                            <th class="text-center" title="Delik">D</th>
+                                                            <th class="text-center" title="Şablon">S</th>
+                                                            <th class="text-center" title="Kesim">K</th>
+                                                            <th class="text-center" title="Bondin">B</th>
+                                                            <th class="text-center" title="Karolaj">Krj</th>
+                                                            <th class="text-center" title="Argon">Ar</th>
+                                                            <th class="text-center" title="Düşük O">DO</th>
+                                                            <th class="text-center" title="Rodaj">Ro</th>
+                                                            <th class="text-center" title="Kanal">Ka</th>
+                                                            <th class="text-center" title="Bizote">Bz</th>
+                                                            <th class="text-center" title="Not Var">No</th>
+                                                            <th class="text-end">Fiyat</th>
+                                                            <th class="text-end">Tutar</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var h in hareketler) {
+                                                            <tr>
+                                                                <td>@h.StokKodu</td>
+                                                                <td>@h.StokAdi</td>
+                                                                <td class="text-end">@((int)h.Boy)</td>
+                                                                <td class="text-end">@((int)h.En)</td>
+                                                                <td class="text-center">@h.Adet</td>
+                                                                <td class="text-center">@h.Pozisyon</td>
+                                                                <td class="text-end">@h.BirimAlan.ToString("N3")</td>
+                                                                <td class="text-end">@h.ToplamAlan.ToString("N3")</td>
+                                                                <td class="text-center">@(h.Menfez ? "Ø" : "")</td>
+                                                                <td class="text-center">@(h.Delik ? "Ø" : "")</td>
+                                                                <td class="text-center">@(h.Sablon ? "Ø" : "")</td>
+                                                                <td class="text-center">@(h.Kesim ? "Ø" : "")</td>
+                                                                <td class="text-center">@(h.Bondin ? "Ø" : "")</td>
+                                                                <td class="text-center">@(h.Karolaj ? "Ø" : "")</td>
+                                                                <td class="text-center">@(h.Argon ? "Ø" : "")</td>
+                                                                <td class="text-center">@(h.DusukO ? "Ø" : "")</td>
+                                                                <td class="text-center">@(h.Rodaj ? "Ø" : "")</td>
+                                                                <td class="text-center">@(h.Kanal ? "Ø" : "")</td>
+                                                                <td class="text-center">@(h.Bizote ? "Ø" : "")</td>
+                                                                <td class="text-center">@(h.NotVar ? "Ø" : "")</td>
+                                                                <td class="text-end">@(h.Fiyat > 0 ? h.Fiyat.ToString("N2") : "")</td>
+                                                                <td class="text-end"><b>@(h.NetTutar > 0 ? h.NetTutar.ToString("N2") : "")</b></td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                    <tfoot>
+                                                        <tr class="cs-hr-toplam">
+                                                            <td colspan="4"><b>Toplam</b></td>
+                                                            <td class="text-center"><b>@hareketler.Sum(h => h.Adet)</b></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td class="text-end"><b>@hareketler.Sum(h => h.ToplamAlan).ToString("N3")</b></td>
+                                                            <td colspan="12"></td>
+                                                            <td></td>
+                                                            <td class="text-end"><b>@hareketler.Sum(h => h.NetTutar).ToString("N2") ₺</b></td>
+                                                        </tr>
+                                                    </tfoot>
+                                                </table>
+                                            }
+                                        } else {
+                                            <div class="cs-detay-yukleniyor">
+                                                <div class="spinner-border spinner-border-sm text-info"></div>
+                                                <span class="ms-2">Kalemler yükleniyor...</span>
+                                            </div>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    } else if (!IsLoading) {
+        <div class="cs-empty">
+            <p>Kayıt bulunamadı. Yeni sipariş oluşturmak için "Yeni Sipariş" butonuna tıklayın.</p>
+        </div>
+    }
+
+    @* Dizayn seçim overlay *@
+    @if (DzPickShow && DzPickSiparis != null) {
+        <div class="dz-pick-overlay" @onclick="() => DzPickShow = false">
+            <div class="dz-pick-panel" @onclick:stopPropagation>
+                <div class="dz-pick-head">
+                    <div>
+                        <div class="dz-pick-title">Dizayn Seçin</div>
+                        <small class="dz-pick-sub">@DzPickSiparis.SipNo — @DzPickSiparis.CariUnvan</small>
+                    </div>
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => DzPickShow = false">✕</button>
+                </div>
+                @if (Dizaynlar.Count == 0) {
+                    <div class="dz-pick-empty">
+                        Henüz dizayn oluşturulmamış.
+                        <button class="btn btn-sm btn-warning mt-2" @onclick='() => Nav.NavigateTo("/yazdirma-dizaynlar")'>+ Dizayn Yönetimine Git</button>
+                    </div>
+                } else {
+                    <div class="dz-pick-list">
+                        @foreach (var d in Dizaynlar.Where(x => x.Aktif)) {
+                            <button class="dz-pick-item" @onclick="() => DizaynileYazdir(d)">
+                                <span class="dz-pick-name">@d.Adi @if (d.VarsayilanMi) {<span class="dz-pick-def">VARSAYILAN</span>}</span>
+                                <span class="dz-pick-tip @(d.DizaynTipi == "Ucretsiz" ? "tip-ucret" : "tip-sip")">
+                                    @(d.DizaynTipi == "Ucretsiz" ? "Teslim" : "Sipariş")
+                                </span>
+                            </button>
+                        }
+                    </div>
+                    <div class="dz-pick-foot">
+                        <button class="btn btn-sm btn-outline-warning" @onclick='() => Nav.NavigateTo("/yazdirma-dizaynlar")'>🎨 Dizayn Yönetimi</button>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @* Mobil kart görünümü — tablo gizlendiğinde gösterilir *@
+    @if (!IsLoading && FilteredListe != null && FilteredListe.Count > 0) {
+        <div class="cs-mobile-list">
+            @foreach (var s in FilteredListe) {
+                <div class="cs-mc @(s.Silindi ? "cs-mc-deleted " : "")cs-mc-@(s.Durum.ToLower())">
+                    <div class="cs-mc-head">
+                        <div style="display:flex;align-items:center;gap:.4rem;">
+                            <b class="cs-mc-sipno">@s.SipNo</b>
+                            <span class="badge @DurumBadgeClass(s.Durum)">@s.Durum</span>
+                            @if (s.Silindi) { <span class="cs-silindi-badge">SİLİNDİ</span> }
+                        </div>
+                        <div class="cs-mc-acts">
+                            <button class="btn btn-sm btn-outline-primary" @onclick="() => SiparisiAc(s)" title="Düzenle">✏️</button>
+                            <button class="btn btn-sm btn-outline-info" @onclick="() => SiparisFisiGoster(s)" title="Sipariş Fişi (fiyatlı)">🧾</button>
+                            <button class="btn btn-sm cs-btn-teslim" @onclick="() => SiparisFisiGosterUcretsiz(s)" title="Teslim Fişi (fiyatsız)">🚚</button>
+                            <button class="btn btn-sm btn-outline-warning" @onclick="() => DizaynSecAc(s)" title="Dizayn">🎨</button>
+                            @if (!s.Silindi && s.Durum != "Faturalandi" && s.Durum != "Iptal") {
+                                <button class="btn btn-sm btn-outline-success" @onclick="() => FaturalaOnay(s)" title="Faturala">💰</button>
+                            }
+                            @if (s.Silindi) {
+                                <button class="btn btn-sm btn-outline-success" @onclick="() => GeriYukleOnay(s)" title="Geri Yükle">↺</button>
+                            } else {
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => SilOnay(s)" title="Sil">🗑️</button>
+                            }
+                        </div>
+                    </div>
+                    <div class="cs-mc-body">
+                        <div class="cs-mc-row"><span>Cari</span><span>@s.CariUnvan</span></div>
+                        @if (!string.IsNullOrEmpty(s.MusteriAdi)) {
+                            <div class="cs-mc-row"><span>Müşteri</span><span>@s.MusteriAdi</span></div>
+                        }
+                        <div class="cs-mc-row">
+                            <span>Tarih</span>
+                            <span>@s.Tarih.ToString("dd.MM.yyyy")@(s.TeslimTarihi.HasValue ? $" → {s.TeslimTarihi.Value:dd.MM.yyyy}" : "")</span>
+                        </div>
+                        <div class="cs-mc-row"><span>Alan / Adet</span><span>@s.ToplamAlan.ToString("N3") m² · @s.ToplamAdet ad</span></div>
+                        <div class="cs-mc-row cs-mc-tutar"><span>Toplam</span><b>@s.GenelToplam.ToString("N2") ₺</b></div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    /* ── Sayfa kapsayıcı ── */
+    .cs-page {
+        padding: 1rem;
+        min-height: calc(100vh - 55px);
+        background: linear-gradient(160deg, #0f2540 0%, #173354 60%, #112a46 100%);
+        font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    /* ── Filtre kartı ── */
+    .cs-filter-card {
+        background: rgba(14,34,66,0.96);
+        border: 1px solid rgba(77,184,255,0.14);
+        border-radius: 14px;
+        padding: 1rem;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.45);
+        margin-bottom: 1rem;
+        backdrop-filter: blur(6px);
+    }
+
+    .cs-header-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .75rem; flex-wrap: wrap; gap: .5rem; }
+
+    .cs-title { margin: 0; font-size: 1.2rem; font-weight: 700; color: #dceeff; letter-spacing: .5px; }
+    .cs-subtitle { font-size: .78rem; color: rgba(148,200,232,0.55); margin-top: 2px; }
+
+    .cs-action-group { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+    /* Aksiyon butonları */
+    .cs-action-group .btn-success  { background: linear-gradient(135deg,#00875a,#006644); border-color:#00875a; color:#fff; }
+    .cs-action-group .btn-primary  { background: linear-gradient(135deg,#1a6fd4,#0d4ea0); border-color:#1a6fd4; color:#fff; }
+    .cs-action-group .btn-outline-secondary { border-color:rgba(148,200,232,0.35); color:#94c8e8; }
+    .cs-action-group .btn-outline-secondary:hover { background:rgba(77,184,255,0.1); color:#dceeff; }
+
+    /* Filtre grid */
+    .cs-filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px,1fr)); gap: .65rem; margin-bottom: .75rem; }
+    .cs-field label { font-size: .76rem; color: rgba(148,200,232,0.7); display: block; margin-bottom: .2rem; }
+
+    /* Input override */
+    .cs-filter-card .form-control,
+    .cs-filter-card .form-select {
+        background: rgba(10,26,52,0.85);
+        border: 1px solid rgba(77,184,255,0.2);
+        color: #dceeff;
+        font-size: .84rem;
+    }
+    .cs-filter-card .form-control:focus,
+    .cs-filter-card .form-select:focus {
+        background: rgba(0,20,50,0.9);
+        border-color: rgba(77,184,255,0.55);
+        box-shadow: 0 0 0 3px rgba(77,184,255,0.12);
+        color: #fff;
+    }
+    .cs-filter-card .form-select option { background: #173354; color: #dceeff; }
+
+    /* Özet kutuları */
+    .cs-summary-grid { display: flex; gap: .75rem; flex-wrap: wrap; }
+    .cs-summary-box {
+        background: rgba(0,40,90,0.35);
+        border: 1px solid rgba(77,184,255,0.18);
+        border-radius: 8px;
+        padding: .45rem .9rem;
+        min-width: 130px;
+    }
+    .cs-summary-label { font-size: .7rem; color: rgba(148,200,232,0.6); }
+    .cs-summary-value { font-size: 1.05rem; font-weight: 700; color: #4db8ff; }
+
+    /* Yükleniyor */
+    .cs-loading { text-align: center; padding: 2rem; color: #94c8e8; }
+    .cs-loading .spinner-border { border-color: rgba(77,184,255,0.3); border-top-color: #4db8ff; }
+
+    /* Tablo konteyneri */
+    .cs-table-container {
+        overflow-x: auto;
+        border-radius: 12px;
+        border: 1px solid rgba(77,184,255,0.12);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+    }
+
+    .cs-table { font-size: .84rem; margin-bottom: 0; }
+
+    .cs-table thead {
+        background: linear-gradient(90deg, rgba(0,30,70,0.95), rgba(6,18,40,0.95));
+        border-bottom: 1px solid rgba(77,184,255,0.25);
+    }
+    /* Bootstrap 5 .table > :not(caption) > * > * selector'ini override etmek icin !important */
+    .cs-table thead th {
+        background: linear-gradient(90deg, rgba(0,30,70,0.95), rgba(6,18,40,0.95)) !important;
+        color: #dceeff !important;
+        padding: .55rem .65rem !important;
+        font-weight: 600;
+        letter-spacing: .4px;
+        border: none !important;
+        white-space: nowrap;
+        font-size: .82rem;
+        text-transform: uppercase;
+    }
+
+    /* Tablo gövde */
+    .cs-table tbody tr { border-bottom: 1px solid rgba(77,184,255,0.06); }
+    .cs-table tbody td { color: #b8d8ee; border: none; padding: .45rem .55rem; vertical-align: middle; }
+    .cs-table tbody tr:hover td { background: rgba(77,184,255,0.06) !important; color: #dceeff; }
+
+    /* Durum satır renkleri */
+    .row-taslak  td { background: rgba(6,18,32,0.6); }
+    .row-siparis td { background: rgba(0,80,40,0.18); }
+    .row-faturalandi td { background: rgba(0,50,140,0.18); }
+    .row-iptal   td { background: rgba(140,0,40,0.14); opacity: .75; }
+
+    /* İşlem butonları */
+    .cs-actions { display: flex; gap: .2rem; justify-content: center; }
+    .cs-actions .btn { border-radius: 5px; font-size: .78rem; padding: 2px 7px; }
+    .cs-actions .btn-outline-primary { border-color:rgba(77,184,255,0.4); color:#4db8ff; }
+    .cs-actions .btn-outline-primary:hover { background:rgba(77,184,255,0.15); }
+    .cs-actions .btn-outline-info    { border-color:rgba(0,229,204,0.4); color:#00e5cc; }
+    .cs-actions .btn-outline-info:hover { background:rgba(0,229,204,0.12); }
+    .cs-actions .cs-btn-teslim       { border:1px solid rgba(180,140,255,0.4); color:#c4a8ff; background:transparent; }
+    .cs-actions .cs-btn-teslim:hover { background:rgba(180,140,255,0.12); color:#dfd0ff; }
+    .cs-actions .btn-outline-success { border-color:rgba(0,200,100,0.4); color:#4ade80; }
+    .cs-actions .btn-outline-success:hover { background:rgba(0,200,100,0.12); }
+    .cs-actions .btn-outline-danger  { border-color:rgba(255,80,80,0.4); color:#f87171; }
+    .cs-actions .btn-outline-danger:hover { background:rgba(255,80,80,0.12); }
+
+    /* Silinmiş satır vurgusu */
+    .cs-row-deleted td {
+        background: rgba(180, 30, 50, 0.30) !important;
+        color: rgba(255, 200, 200, 0.85) !important;
+    }
+    .cs-row-deleted:hover td { background: rgba(200, 40, 60, 0.40) !important; }
+    .cs-row-deleted td b { color: #ff8a8a !important; text-decoration: line-through; }
+
+    /* Tıklanabilir satır + genişletme */
+    .cs-row-clickable { cursor: pointer; transition: background .2s; }
+    .cs-row-expanded td { background: rgba(0,80,180,0.22) !important; color: #dceeff !important; border-bottom-color: transparent !important; }
+    .cs-cell-toggle { width: 32px; }
+    .cs-toggle-icon { color: #4db8ff; font-size: 1rem; user-select: none; }
+
+    /* Detay satırı */
+    .cs-detay-row td { padding: 0 !important; background: rgba(0,40,90,0.22) !important; border-bottom: 2px solid rgba(77,184,255,0.18) !important; }
+    .cs-detay-icerik { padding: .85rem 1.2rem; }
+    .cs-detay-info { display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: .75rem; font-size: .82rem; color: #b8d8ee; }
+    .cs-detay-info b { color: #94c8e8; margin-right: .35rem; }
+    .cs-detay-bos { color: rgba(148,200,232,0.6); font-style: italic; padding: .5rem; }
+    .cs-detay-yukleniyor { color: #94c8e8; padding: .5rem; }
+
+    /* Hareket tablosu */
+    .cs-hr-table { width: 100%; border-collapse: collapse; font-size: .76rem; background: rgba(0,18,40,0.55); border-radius: 6px; overflow: hidden; }
+    .cs-hr-table thead th {
+        background: rgba(77,184,255,0.15) !important; color: #dceeff !important;
+        padding: .35rem .4rem !important; font-weight: 600; border: none !important;
+        font-size: .7rem; text-transform: uppercase; letter-spacing: .3px; white-space: nowrap;
+    }
+    .cs-hr-table tbody td { color: #b8d8ee; padding: .3rem .4rem; border-bottom: 1px solid rgba(77,184,255,0.06); white-space: nowrap; }
+    .cs-hr-table tbody tr:hover td { background: rgba(77,184,255,0.05); color: #dceeff; }
+    .cs-hr-toplam td { color: #4db8ff !important; border-top: 1px solid rgba(77,184,255,0.3) !important; padding-top: .45rem !important; padding-bottom: .45rem !important; background: rgba(0,30,70,0.3) !important; }
+
+    .cs-silindi-badge {
+        display: inline-block; margin-left: .4rem;
+        background: #d32f2f; color: #fff;
+        font-size: .62rem; font-weight: 700; letter-spacing: 1px;
+        padding: 1px 7px; border-radius: 10px;
+        vertical-align: middle;
+    }
+
+    /* Silinenler toggle (custom switch) */
+    .cs-field-toggle { justify-content: flex-end; }
+    .cs-switch { display: inline-flex; align-items: center; gap: .55rem; cursor: pointer; user-select: none; padding: .25rem 0; }
+    .cs-switch input { position: absolute; opacity: 0; pointer-events: none; }
+    .cs-switch-track {
+        position: relative; width: 42px; height: 22px;
+        background: rgba(10,26,52,0.85); border: 1px solid rgba(77,184,255,0.3);
+        border-radius: 999px; transition: background .2s, border-color .2s;
+    }
+    .cs-switch-thumb {
+        position: absolute; top: 2px; left: 2px;
+        width: 16px; height: 16px; border-radius: 50%;
+        background: rgba(148,200,232,0.7);
+        transition: left .2s, background .2s, box-shadow .2s;
+    }
+    .cs-switch input:checked + .cs-switch-track { background: rgba(180,30,50,0.55); border-color: #ff6060; }
+    .cs-switch input:checked + .cs-switch-track .cs-switch-thumb {
+        left: 22px; background: #ff8a8a; box-shadow: 0 0 8px rgba(255,100,100,0.5);
+    }
+    .cs-switch-label { font-size: .8rem; color: #94c8e8; min-width: 36px; }
+    .cs-switch input:checked ~ .cs-switch-label { color: #ff8a8a; }
+
+    /* Boş durum */
+    .cs-empty {
+        text-align: center; padding: 3rem; color: rgba(148,200,232,0.5);
+        background: rgba(14,34,66,0.7); border-radius: 12px;
+        border: 1px dashed rgba(77,184,255,0.15);
+    }
+
+    /* Kullanıcı sütunu */
+    .cs-td-kullanici { font-size: .73rem; color: rgba(148,200,232,0.7); white-space: nowrap; cursor: help; }
+
+    /* Mobil kart listesi — masaüstünde gizli */
+    .cs-mobile-list { display: none; }
+
+    /* ── Responsive ── */
+    @@media (max-width: 768px) {
+        .cs-page { padding: .5rem; }
+        .cs-filter-card { padding: .75rem; border-radius: 10px; }
+        .cs-header-row { flex-direction: column; align-items: stretch; gap: .5rem; }
+        .cs-action-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+        .cs-action-group .btn { font-size: .8rem; padding: 7px 4px; text-align: center; }
+        .cs-filter-grid { grid-template-columns: 1fr 1fr; }
+        .cs-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+        .cs-summary-box { min-width: 0; padding: .4rem .6rem; }
+        .cs-summary-value { font-size: .9rem; }
+
+        /* Tablo gizlenir, kartlar gösterilir */
+        .cs-table-container { display: none; }
+        .cs-mobile-list { display: flex; flex-direction: column; gap: .5rem; }
+
+        /* Kart stiller */
+        .cs-mc {
+            background: rgba(14,34,66,0.92);
+            border: 1px solid rgba(77,184,255,0.13);
+            border-radius: 10px; overflow: hidden;
+        }
+        .cs-mc-taslak     { border-left: 3px solid rgba(77,184,255,0.4); }
+        .cs-mc-siparis    { border-left: 3px solid rgba(0,200,100,0.5); }
+        .cs-mc-faturalandi{ border-left: 3px solid rgba(77,120,255,0.5); }
+        .cs-mc-iptal      { border-left: 3px solid rgba(255,80,80,0.5); opacity: .8; }
+        .cs-mc-deleted    { background: rgba(180,30,50,0.30) !important; border-left: 3px solid #ff6060 !important; }
+        .cs-mc-deleted .cs-mc-sipno { color: #ff8a8a !important; text-decoration: line-through; }
+
+        .cs-mc-head {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: .5rem .75rem;
+            background: rgba(0,25,60,0.55);
+            border-bottom: 1px solid rgba(77,184,255,0.1);
+        }
+        .cs-mc-sipno { color: #4db8ff; font-size: .95rem; }
+        .cs-mc-acts { display: flex; gap: .25rem; }
+        .cs-mc-acts .btn { font-size: .82rem; padding: 4px 9px; }
+        .cs-mc-acts .btn-outline-primary { border-color:rgba(77,184,255,0.4); color:#4db8ff; }
+        .cs-mc-acts .btn-outline-info    { border-color:rgba(0,229,204,0.4); color:#00e5cc; }
+        .cs-mc-acts .cs-btn-teslim       { border:1px solid rgba(180,140,255,0.4); color:#c4a8ff; background:transparent; }
+        .cs-mc-acts .cs-btn-teslim:hover { background:rgba(180,140,255,0.12); }
+        .cs-mc-acts .btn-outline-success { border-color:rgba(0,200,100,0.4); color:#4ade80; }
+        .cs-mc-acts .btn-outline-danger  { border-color:rgba(255,80,80,0.4); color:#f87171; }
+
+        .cs-mc-body { padding: .5rem .75rem; display: flex; flex-direction: column; gap: .28rem; }
+        .cs-mc-row {
+            display: flex; justify-content: space-between; align-items: baseline;
+            font-size: .83rem; gap: .5rem;
+        }
+        .cs-mc-row span:first-child {
+            color: rgba(148,200,232,0.55); font-size: .72rem;
+            min-width: 65px; flex-shrink: 0;
+        }
+        .cs-mc-row span:last-child { color: #b8d8ee; text-align: right; }
+        .cs-mc-tutar { margin-top: .15rem; border-top: 1px solid rgba(77,184,255,0.1); padding-top: .25rem; }
+        .cs-mc-tutar b { color: #4db8ff; font-size: .98rem; }
+    }
+
+    @@media (max-width: 480px) {
+        .cs-summary-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ── Dizayn seçim overlay ── */
+    .dz-pick-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 1058; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dz-pick-panel { background: #0f2540; border: 1px solid rgba(77,184,255,0.3); border-radius: 12px; width: 100%; max-width: 520px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 12px 48px rgba(0,0,0,.5); overflow: hidden; }
+    .dz-pick-head { padding: .75rem 1rem; background: rgba(0,0,0,.25); border-bottom: 1px solid rgba(77,184,255,0.18); display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+    .dz-pick-title { color: #dceeff; font-weight: 600; font-size: 1rem; }
+    .dz-pick-sub { color: rgba(148,200,232,0.7); font-size: .78rem; }
+    .dz-pick-empty { padding: 2rem; text-align: center; color: rgba(148,200,232,0.6); }
+    .dz-pick-list { flex: 1; overflow: auto; padding: .5rem; display: flex; flex-direction: column; gap: .35rem; }
+    .dz-pick-item { background: rgba(0,40,90,0.35); border: 1px solid rgba(77,184,255,0.18); color: #dceeff; padding: .65rem .85rem; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: .5rem; text-align: left; transition: background .12s, border-color .12s; }
+    .dz-pick-item:hover { background: rgba(77,184,255,0.12); border-color: rgba(77,184,255,0.45); }
+    .dz-pick-name { font-weight: 500; }
+    .dz-pick-tip { font-size: .7rem; padding: 2px 8px; border-radius: 10px; font-weight: 600; letter-spacing: .3px; }
+    .dz-pick-tip.tip-sip { background: rgba(77,184,255,0.18); color: #4db8ff; }
+    .dz-pick-tip.tip-ucret { background: rgba(255,180,80,0.18); color: #f0ad4e; }
+    .dz-pick-def { background: #4ade80; color: #053; font-size: .62rem; padding: 1px 6px; border-radius: 8px; margin-left: 6px; font-weight: 700; }
+    .dz-pick-foot { padding: .65rem 1rem; border-top: 1px solid rgba(77,184,255,0.15); background: rgba(0,0,0,.2); text-align: right; }
+</style>
+
+@code {
+    Pop_SatisSiparisGiris? popGiris;
+    Pop_SatisSiparisYazdir? popYazdir;
+    Pop_SatisSiparisUcetsizYazdir? popYazdirUcretsiz;
+    Pop_SatisSiparisYazdirDinamik? popYazdirDinamik;
+
+    List<SatisSiparis>? Liste;
+    List<SatisSiparis> FilteredListe = new();
+    List<YazdirmaDizayni> Dizaynlar = new();
+    bool IsLoading = false;
+
+    // Genişletme (detay) — fatura listesi gibi tıklayınca hareketleri gösterir
+    Guid? ExpandedSip = null;
+    Dictionary<Guid, List<SatisSiparisHareket>> HareketCache = new();
+
+    // Dizayn seçim overlay
+    bool DzPickShow;
+    SatisSiparis? DzPickSiparis;
+
+    DateTime? Tarih1 = DateTime.Today.AddDays(-30);
+    DateTime? Tarih2 = DateTime.Today;
+    string CariFiltre = "";
+    string DurumFiltre = "";
+    bool SilinenleriGetir = false;
+
+    string KullaniciAdi = "";
+
+    protected override void OnInitialized() {
+        IsLoading = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender) {
+        if (firstRender) {
+            var auth = await AuthTask;
+            KullaniciAdi = auth.User.Identity?.Name ?? "";
+            await DizaynlariYukle();
+            await ListeyiYenile();
+        }
+    }
+
+    async Task DizaynlariYukle() {
+        var rs = await SipMng.GetDizaynList(true);
+        Dizaynlar = rs.Success ? (rs.Data?.ToList() ?? new()) : new();
+    }
+
+    void DizaynSecAc(SatisSiparis s) {
+        DzPickSiparis = s;
+        DzPickShow = true;
+        StateHasChanged();
+    }
+
+    async void DizaynileYazdir(YazdirmaDizayni d) {
+        if (DzPickSiparis == null || popYazdirDinamik == null) return;
+        DzPickShow = false;
+        StateHasChanged();
+        await popYazdirDinamik.Goster(DzPickSiparis, d);
+    }
+
+    async Task ListeyiYenile() {
+        IsLoading = true;
+        HareketCacheTemizle();
+        StateHasChanged();
+
+        var andWhere = BuildWhere();
+        var rs = await SipMng.GetSiparisList(andWhere, SilinenleriGetir);
+        Liste = rs.Success ? rs.Data?.ToList() ?? new() : new();
+        UygulaFiltre();
+
+        IsLoading = false;
+        StateHasChanged();
+    }
+
+    string BuildWhere() {
+        var parts = new List<string>();
+        if (Tarih1.HasValue) parts.Add($"Tarih >= '{Tarih1.Value:yyyy-MM-dd}'");
+        if (Tarih2.HasValue) parts.Add($"Tarih <= '{Tarih2.Value:yyyy-MM-dd} 23:59:59'");
+        return parts.Count > 0 ? "WHERE " + string.Join(" AND ", parts) : "";
+    }
+
+    void UygulaFiltre() {
+        if (Liste == null) { FilteredListe = new(); return; }
+        var q = Liste.AsEnumerable();
+        if (!string.IsNullOrWhiteSpace(CariFiltre))
+            q = q.Where(s => s.CariUnvan.Contains(CariFiltre, StringComparison.OrdinalIgnoreCase)
+                          || s.MusteriAdi.Contains(CariFiltre, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(DurumFiltre))
+            q = q.Where(s => s.Durum == DurumFiltre);
+        FilteredListe = q.ToList();
+    }
+
+    void FiltreyiTemizle() {
+        Tarih1 = DateTime.Today.AddDays(-30);
+        Tarih2 = DateTime.Today;
+        CariFiltre = "";
+        DurumFiltre = "";
+        UygulaFiltre();
+    }
+
+    void YeniSiparis() {
+        var yeni = new SatisSiparis {
+            Id = Guid.Empty,
+            Tarih = DateTime.Today,
+            TeslimTarihi = DateTime.Today,
+            Durum = "Taslak",
+            KayitEden = KullaniciAdi
+        };
+        popGiris?.Ac(yeni, new());
+    }
+
+    async void SiparisiAc(SatisSiparis s) {
+        var hrRs = await SipMng.GetHareketList(s.Id);
+        var hareket = hrRs.Success ? hrRs.Data?.ToList() ?? new() : new();
+        popGiris?.Ac(s, hareket);
+    }
+
+    // Satıra tıklayınca genişlet/daralt — Fatura listesindeki gibi.
+    // Hareketleri ilk açılışta lazy-load eder, cache'ler.
+    async Task ToggleSatir(Guid sipId) {
+        if (ExpandedSip == sipId) {
+            ExpandedSip = null;
+            StateHasChanged();
+            return;
+        }
+        ExpandedSip = sipId;
+        StateHasChanged();
+
+        if (!HareketCache.ContainsKey(sipId)) {
+            var rs = await SipMng.GetHareketList(sipId);
+            HareketCache[sipId] = rs.Success
+                ? (rs.Data?.OrderByDescending(h => h.Boy).ToList() ?? new())
+                : new();
+            StateHasChanged();
+        }
+    }
+
+    // Liste yenilendiğinde (yeni filtre, silme, faturalama) cache temizlenmeli.
+    void HareketCacheTemizle() {
+        HareketCache.Clear();
+        ExpandedSip = null;
+    }
+
+    void SiparisFisiGoster(SatisSiparis s) {
+        popYazdir?.Goster(s, null);
+        StateHasChanged();
+    }
+    void SiparisFisiGosterUcretsiz(SatisSiparis s)
+    {
+        popYazdirUcretsiz?.Goster(s, null);
+        StateHasChanged();
+    }
+
+    async void FaturalaOnay(SatisSiparis s) {
+        bool onay = await MesajSor($"'{s.SipNo}' numaralı sipariş Mikro'ya fatura olarak kaydedilecek. Onaylıyor musunuz?");
+        if (!onay) return;
+        IsLoading = true;
+        StateHasChanged();
+        var rs = await SipMng.FaturayaCevir(s.Id, KullaniciAdi);
+        IsLoading = false;
+        if (rs.Success) {
+            MesajOnayToast($"Fatura oluşturuldu: {rs.Data}");
+            await ListeyiYenile();
+        } else {
+            MesajHataToast(rs.Message ?? "Fatura oluşturulamadı.");
+            StateHasChanged();
+        }
+    }
+
+    async void SilOnay(SatisSiparis s) {
+        bool onay = await MesajSor($"'{s.SipNo}' numaralı sipariş silinecek (kalıcı silme yapılmaz, gerektiğinde geri alınabilir). Onaylıyor musunuz?");
+        if (!onay) return;
+        var rs = await SipMng.SiparisSil(s.Id, KullaniciAdi);
+        if (rs.Success) {
+            MesajOnayToast("Sipariş silindi.");
+            await ListeyiYenile();
+        } else {
+            MesajHataToast(rs.Message ?? "Silinemedi.");
+            StateHasChanged();
+        }
+    }
+
+    async void GeriYukleOnay(SatisSiparis s) {
+        bool onay = await MesajSor($"'{s.SipNo}' numaralı sipariş geri yüklenecek. Onaylıyor musunuz?");
+        if (!onay) return;
+        var rs = await SipMng.SiparisGeriYukle(s.Id, KullaniciAdi);
+        if (rs.Success) {
+            MesajOnayToast("Sipariş geri yüklendi.");
+            await ListeyiYenile();
+        } else {
+            MesajHataToast(rs.Message ?? "İşlem başarısız.");
+            StateHasChanged();
+        }
+    }
+
+    string DurumRowClass(string durum) => durum switch {
+        "Siparis" => "row-siparis",
+        "Faturalandi" => "row-faturalandi",
+        "Iptal" => "row-iptal",
+        _ => "row-taslak"
+    };
+
+    string DurumBadgeClass(string durum) => durum switch {
+        "Siparis" => "bg-success",
+        "Faturalandi" => "bg-primary",
+        "Iptal" => "bg-danger",
+        _ => "bg-secondary"
+    };
+}

@@ -1,0 +1,194 @@
+@page "/yazdirma-dizaynlar"
+@using By.Business.Managers
+@using By.Entities.CamSiparis
+@using ByUI.Pages.BasePages
+@inherits BasePage
+@inject SatisSiparisManager SipMng
+@inject NavigationManager Nav
+
+<PageTitle>Yazdırma Dizaynları</PageTitle>
+
+<Pop_YazdirmaDizaynEditor @ref="popEditor" OnKaydedildi="Yenile" />
+<ByMessageBoxPop @ref="MsgBoxP" ByShowCancelButton="@MsgBoxShowCancelButton" />
+<DxToastProvider Name="ByToast" MaxToastCount="5" AnimationType="ToastAnimationType.Slide"
+                 HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalEdge.Bottom" />
+
+<div class="dz-page">
+    <div class="dz-card">
+        <div class="dz-header">
+            <div>
+                <h3 class="dz-title">Yazdırma Dizaynları</h3>
+                <div class="dz-subtitle">Cam sipariş fişi şablonlarınızı yönetin</div>
+            </div>
+            <div class="dz-actions">
+                <button class="btn btn-outline-secondary" @onclick='() => Nav.NavigateTo("/cam-siparis-listesi")'>← Sipariş Listesi</button>
+                <button class="btn btn-success" @onclick="YeniDizayn">+ Yeni Dizayn</button>
+            </div>
+        </div>
+
+        <div class="dz-tip-filter">
+            <button class="dz-tip-btn @(TipFiltre == "" ? "active" : "")" @onclick='() => SetTip("")'>Tümü</button>
+            <button class="dz-tip-btn @(TipFiltre == "Siparis" ? "active" : "")" @onclick='() => SetTip("Siparis")'>Sipariş Fişi</button>
+            <button class="dz-tip-btn @(TipFiltre == "Ucretsiz" ? "active" : "")" @onclick='() => SetTip("Ucretsiz")'>Teslim Fişi</button>
+        </div>
+
+        @if (IsLoading) {
+            <div class="dz-loading"><div class="spinner-border text-primary"></div></div>
+        } else if (FiltreliListe.Count == 0) {
+            <div class="dz-empty">Henüz dizayn oluşturulmamış. "Yeni Dizayn" butonuyla başlayın.</div>
+        } else {
+            <div class="dz-grid">
+                @foreach (var d in FiltreliListe) {
+                    <div class="dz-item @(d.VarsayilanMi ? "dz-default" : "")">
+                        <div class="dz-item-head">
+                            <div>
+                                <div class="dz-item-name">@d.Adi @if (d.VarsayilanMi) { <span class="dz-badge-default">VARSAYILAN</span> }</div>
+                                <div class="dz-item-aciklama">@d.Aciklama</div>
+                            </div>
+                            <span class="dz-item-tip @(d.DizaynTipi == "Ucretsiz" ? "tip-ucret" : "tip-sip")">@(d.DizaynTipi == "Ucretsiz" ? "Teslim" : "Sipariş")</span>
+                        </div>
+                        <div class="dz-item-meta">
+                            <small>@d.KayitEden — @d.KayitTarihi.ToString("dd.MM.yyyy")</small>
+                            @if (!d.Aktif) { <span class="dz-pasif">PASİF</span> }
+                        </div>
+                        <div class="dz-item-acts">
+                            <button class="btn btn-sm btn-outline-primary" @onclick="() => DizayniAc(d)" title="Düzenle">✏️ Düzenle</button>
+                            <button class="btn btn-sm btn-outline-info" @onclick="() => Onizle(d)" title="Önizle">👁 Önizle</button>
+                            <button class="btn btn-sm btn-outline-secondary" @onclick="() => Kopyala(d)" title="Kopyala">📋 Kopyala</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => Sil(d)" title="Sil">🗑️</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<Pop_SatisSiparisYazdirDinamik @ref="popOnizleme" />
+
+<style>
+    .dz-page { padding: 1rem; min-height: calc(100vh - 55px); background: linear-gradient(160deg, #0f2540 0%, #173354 60%, #112a46 100%); font-family: 'Segoe UI', system-ui, sans-serif; }
+    .dz-card { background: rgba(14,34,66,0.96); border: 1px solid rgba(77,184,255,0.14); border-radius: 14px; padding: 1rem; box-shadow: 0 4px 24px rgba(0,0,0,0.45); }
+    .dz-header { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .dz-title { margin: 0; font-size: 1.2rem; font-weight: 700; color: #dceeff; letter-spacing: .5px; }
+    .dz-subtitle { font-size: .78rem; color: rgba(148,200,232,0.55); margin-top: 2px; }
+    .dz-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .dz-actions .btn-success { background: linear-gradient(135deg,#00875a,#006644); border-color:#00875a; color:#fff; }
+    .dz-actions .btn-outline-secondary { border-color:rgba(148,200,232,0.35); color:#94c8e8; }
+    .dz-actions .btn-outline-secondary:hover { background:rgba(77,184,255,0.1); color:#dceeff; }
+
+    .dz-tip-filter { display: flex; gap: .35rem; margin-bottom: 1rem; }
+    .dz-tip-btn { background: rgba(0,40,90,0.35); border: 1px solid rgba(77,184,255,0.18); color: #94c8e8; padding: .35rem .9rem; border-radius: 6px; font-size: .82rem; cursor: pointer; }
+    .dz-tip-btn:hover { background: rgba(77,184,255,0.1); color: #dceeff; }
+    .dz-tip-btn.active { background: #1565c0; border-color: #1565c0; color: #fff; font-weight: 600; }
+
+    .dz-loading { text-align: center; padding: 3rem; color: #94c8e8; }
+    .dz-empty { text-align: center; padding: 3rem; color: rgba(148,200,232,0.55); border: 1px dashed rgba(77,184,255,0.18); border-radius: 10px; }
+
+    .dz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: .85rem; }
+    .dz-item { background: rgba(0,40,90,0.3); border: 1px solid rgba(77,184,255,0.18); border-radius: 10px; padding: .85rem; display: flex; flex-direction: column; gap: .55rem; transition: transform .15s, border-color .15s; }
+    .dz-item:hover { border-color: rgba(77,184,255,0.45); transform: translateY(-2px); }
+    .dz-item.dz-default { border-color: #4ade80; box-shadow: 0 0 0 1px rgba(74,222,128,0.3); }
+
+    .dz-item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+    .dz-item-name { color: #dceeff; font-weight: 600; font-size: .98rem; }
+    .dz-item-aciklama { color: rgba(148,200,232,0.6); font-size: .78rem; margin-top: 2px; }
+    .dz-item-tip { font-size: .68rem; padding: 2px 8px; border-radius: 12px; font-weight: 600; letter-spacing: .3px; }
+    .tip-sip { background: rgba(77,184,255,0.18); color: #4db8ff; }
+    .tip-ucret { background: rgba(255,180,80,0.18); color: #f0ad4e; }
+
+    .dz-badge-default { background: #4ade80; color: #053; font-size: .62rem; padding: 1px 6px; border-radius: 8px; margin-left: 4px; font-weight: 700; vertical-align: middle; }
+    .dz-pasif { background: rgba(255,80,80,0.2); color: #f87171; font-size: .65rem; padding: 1px 6px; border-radius: 8px; margin-left: 6px; font-weight: 600; }
+
+    .dz-item-meta { font-size: .72rem; color: rgba(148,200,232,0.5); display: flex; justify-content: space-between; align-items: center; }
+    .dz-item-acts { display: flex; gap: .25rem; flex-wrap: wrap; }
+    .dz-item-acts .btn { font-size: .76rem; padding: 3px 8px; border-radius: 5px; }
+    .dz-item-acts .btn-outline-primary { border-color:rgba(77,184,255,0.4); color:#4db8ff; }
+    .dz-item-acts .btn-outline-info    { border-color:rgba(0,229,204,0.4); color:#00e5cc; }
+    .dz-item-acts .btn-outline-secondary { border-color:rgba(148,200,232,0.3); color:#94c8e8; }
+    .dz-item-acts .btn-outline-danger  { border-color:rgba(255,80,80,0.4); color:#f87171; }
+    .dz-item-acts .btn:hover { filter: brightness(1.15); }
+</style>
+
+@code {
+    Pop_YazdirmaDizaynEditor? popEditor;
+    Pop_SatisSiparisYazdirDinamik? popOnizleme;
+
+    List<YazdirmaDizayni> Liste = new();
+    List<YazdirmaDizayni> FiltreliListe = new();
+    bool IsLoading;
+    string TipFiltre = "";
+    string KullaniciAdi = "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender) {
+        if (firstRender) {
+            var auth = await AuthTask;
+            KullaniciAdi = auth.User.Identity?.Name ?? "";
+            await Yenile();
+        }
+    }
+
+    async Task Yenile() {
+        IsLoading = true;
+        StateHasChanged();
+        var rs = await SipMng.GetDizaynList(false);
+        Liste = rs.Success ? (rs.Data?.ToList() ?? new()) : new();
+        UygulaFiltre();
+        IsLoading = false;
+        StateHasChanged();
+    }
+
+    void UygulaFiltre() {
+        FiltreliListe = string.IsNullOrEmpty(TipFiltre)
+            ? Liste
+            : Liste.Where(d => d.DizaynTipi == TipFiltre).ToList();
+    }
+
+    void SetTip(string tip) { TipFiltre = tip; UygulaFiltre(); }
+
+    void YeniDizayn() {
+        var yeni = new YazdirmaDizayni {
+            Id = Guid.Empty,
+            Adi = "",
+            DizaynTipi = "Siparis",
+            Aktif = true,
+            DizaynJson = System.Text.Json.JsonSerializer.Serialize(YazdirmaDizayniModel.Varsayilan("Siparis"))
+        };
+        popEditor?.Ac(yeni, KullaniciAdi);
+    }
+
+    void DizayniAc(YazdirmaDizayni d) {
+        popEditor?.Ac(d, KullaniciAdi);
+    }
+
+    async void Onizle(YazdirmaDizayni d) {
+        if (popOnizleme != null)
+            await popOnizleme.GosterOnizleme(d);
+    }
+
+    void Kopyala(YazdirmaDizayni d) {
+        var yeni = new YazdirmaDizayni {
+            Id = Guid.Empty,
+            Adi = d.Adi + " (kopya)",
+            Aciklama = d.Aciklama,
+            DizaynTipi = d.DizaynTipi,
+            DizaynJson = d.DizaynJson,
+            Aktif = true,
+            VarsayilanMi = false
+        };
+        popEditor?.Ac(yeni, KullaniciAdi);
+    }
+
+    async void Sil(YazdirmaDizayni d) {
+        bool onay = await MesajSor($"'{d.Adi}' dizaynı silinecek. Onaylıyor musunuz?");
+        if (!onay) return;
+        var rs = await SipMng.SilDizayn(d.Id);
+        if (rs.Success) {
+            MesajOnayToast("Dizayn silindi.");
+            await Yenile();
+        } else {
+            MesajHataToast(rs.Message ?? "Silinemedi.");
+            StateHasChanged();
+        }
+    }
+}

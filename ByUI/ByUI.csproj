@@ -1,0 +1,75 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+	<SatelliteResourceLanguages>tr</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Pages\EFaturalar\**" />
+    <Compile Remove="Pages\Fisler\**" />
+    <Compile Remove="Pages\Old\**" />
+    <Compile Remove="Pages\_old\**" />
+    <Content Remove="Pages\EFaturalar\**" />
+    <Content Remove="Pages\Fisler\**" />
+    <Content Remove="Pages\Old\**" />
+    <Content Remove="Pages\_old\**" />
+    <EmbeddedResource Remove="Pages\EFaturalar\**" />
+    <EmbeddedResource Remove="Pages\Fisler\**" />
+    <EmbeddedResource Remove="Pages\Old\**" />
+    <EmbeddedResource Remove="Pages\_old\**" />
+    <None Remove="Pages\EFaturalar\**" />
+    <None Remove="Pages\Fisler\**" />
+    <None Remove="Pages\Old\**" />
+    <None Remove="Pages\_old\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="ByAuthenticationStateProvider.cs" />
+    <Compile Remove="Controllers\DosyaController.cs" />
+    <Compile Remove="Controllers\FaturaController.cs" />
+    <Compile Remove="Controllers\FislerController.cs" />
+    <Compile Remove="Controllers\ReportingController.cs" />
+    <Compile Remove="DBAbstraction.cs" />
+    <Compile Remove="Pages\Raporlar\Pag_SatisAnalizi.razor.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Remove="Pages\Raporlar\Pag_SatisAnalizi.razor" />
+    <Content Remove="Shared\MainLayout1.razor" />
+    <Content Remove="Shared\NavMenu1.razor" />
+    <Content Remove="Shared\NavMenuBy.razor" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="NOTICE.txt" />
+    <None Remove="Shared\MainLayout1.razor.css" />
+    <None Remove="Shared\NavMenu1.razor.css" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="BlazorBarcodeScanner.ZXing.JS" Version="1.0.4" />
+    <PackageReference Include="DevExpress.Blazor" Version="24.2.3" />
+    <PackageReference Include="DevExpress.Blazor.PdfViewer" Version="24.2.3" />
+    <PackageReference Include="DevExpress.Blazor.Reporting.JSBasedControls" Version="24.2.3" />
+    <PackageReference Include="DevExpress.Blazor.Reporting.Viewer" Version="24.2.3" />
+    <PackageReference Include="ExcelDataReader" Version="3.7.0" />
+    <PackageReference Include="ExcelDataReader.DataSet" Version="3.7.0" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\By\By.csproj" />
+   
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Pages\BarkodOkuma\" />
+    <Folder Include="Pages\Personeller\" />
+    <Folder Include="wwwroot\Reports\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="By.Blazor.24">
+      <HintPath>..\..\..\repos\Dlller\By.Blazor.24.2\By.Blazor.24.dll</HintPath>
+    </Reference>
+    <Reference Include="By.QueryBuilder.N8">
+      <HintPath>..\_Dll\By.QueryBuilder.N8.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

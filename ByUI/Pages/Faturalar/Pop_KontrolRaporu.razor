@@ -1,0 +1,356 @@
+@using By.Entities.Fatura
+@using By.Business.Managers
+@inject FaturaManager FatMng
+@inject IJSRuntime JS
+
+<DxPopup @bind-Visible="@PopupVisible"
+         HeaderText="KONTROL RAPORU / Control Report"
+         Width="95vw" MinWidth="700px" MaxWidth="1050px" MaxHeight="95vh"
+         CloseOnOutsideClick="false" ShowFooter="true" CssClass="kr-popup">
+    <BodyContentTemplate>
+        <div class="kr-scroll">
+            <div class="kr-page" id="kr-print-area">
+
+                @* ===== HEADER ===== *@
+                <table class="kr-t">
+                    <tr>
+                        <td rowspan="2" style="width:25%;text-align:center;padding:8px">
+                            <div class="kr-logo">CEVIK</div>
+                            <div class="kr-co">Cevik Kimya Metal San.Tic. A.S.</div>
+                        </td>
+                        <td rowspan="2" style="width:35%;text-align:center;padding:8px">
+                            <b style="font-size:1.15rem">KONTROL RAPORU</b><br/>
+                            <i style="font-size:0.82rem;color:#666">Control Report</i>
+                        </td>
+                        <td class="kr-l" style="width:14%">Rapor Tarihi<br/><small>Report Date</small></td>
+                        <td class="kr-v" style="width:26%"><InputDate TValue="DateTime" @bind-Value="Model.RaporTarihi" class="form-control form-control-sm kr-i" /></td>
+                    </tr>
+                    <tr>
+                        <td class="kr-l">Rapor No<br/><small>Report No</small></td>
+                        <td class="kr-v"><InputText @bind-Value="Model.RaporNo" class="form-control form-control-sm kr-i" /></td>
+                    </tr>
+                </table>
+
+                @* ===== SATIR: Label'lar ust, degerler alt - Musteri/Siparis/Cari ===== *@
+                <table class="kr-t" style="margin-top:-1px">
+                    <colgroup><col style="width:33.3%"/><col style="width:33.3%"/><col style="width:33.4%"/></colgroup>
+                    <tr>
+                        <td class="kr-l">Musteri Irsaliye No/<small>Customer Bill No</small></td>
+                        <td class="kr-l">Musteri Uretim Takip No/<small>Batch No</small></td>
+                        <td class="kr-l">Musteri No, Adi/<small>Customer No, Name</small></td>
+                    </tr>
+                  
+                    <tr>
+                        <td class="kr-v"><InputText @bind-Value="Model.SiparisNo" class="form-control form-control-sm kr-i" readonly /></td>
+                        <td class="kr-v"><InputText @bind-Value="Model.SiparisAciklama2" class="form-control form-control-sm kr-i" readonly /></td>
+                        <td class="kr-v">
+                            <InputText @bind-Value="Model.CariKodu" class="form-control form-control-sm kr-i mb-1" />
+                            <InputText @bind-Value="Model.CariUnvan" class="form-control form-control-sm kr-i" />
+                        </td>
+                    </tr>
+                    
+                </table>
+
+                @* ===== SATIR: Cevik Fatura / Miktar / Urun Referans + Belge/Satis/Birim/Stok ===== *@
+                <table class="kr-t" style="margin-top:-1px">
+                    <colgroup><col style="width:33.3%"/><col style="width:33.3%"/><col style="width:33.4%"/></colgroup>
+                    <tr>
+                        <td class="kr-l">Cevik Fatura No/<small>Bill No</small></td>
+                        <td class="kr-l">Miktar/<small>Quantity</small></td>
+                        <td class="kr-l">Urun Referansi No, Adi/<small>Part No, Name</small></td>
+                    </tr>
+                    <tr>
+                        <td class="kr-v"><InputText @bind-Value="Model.BelgeNo" class="form-control form-control-sm kr-i" readonly /></td>
+                        <td class="kr-v">
+                            <div class="d-flex gap-1">
+                                <InputNumber TValue="decimal?" @bind-Value="Model.SatisMiktari" class="form-control form-control-sm kr-i" readonly style="flex:1" />
+                                <InputText @bind-Value="Model.Birim1" class="form-control form-control-sm kr-i" style="width:90px" />
+                            </div>
+                        </td>
+                        <td class="kr-v">
+                            <InputText @bind-Value="Model.StokKodu" class="form-control form-control-sm kr-i mb-1" />
+                            <InputText @bind-Value="Model.StokIsmi" class="form-control form-control-sm kr-i" />
+                        </td>
+                    </tr>
+                    @* <tr>
+                        <td class="kr-l">Belge no</td>
+                        <td class="kr-l">
+                            <div class="d-flex">
+                                <span style="flex:1">Satis miktari</span>
+                                <span style="width:60px;text-align:center">Birim1</span>
+                            </div>
+                        </td>
+                        <td class="kr-l">Stok Kodu</td>
+                    </tr> *@
+                    @* <tr>
+                        <td class="kr-v"><InputText @bind-Value="Model.BelgeNo" class="form-control form-control-sm kr-i" readonly /></td>
+                        <td class="kr-v">
+                            <div class="d-flex gap-1">
+                                <InputNumber TValue="decimal?" @bind-Value="Model.SatisMiktari" class="form-control form-control-sm kr-i" readonly style="flex:1" />
+                                <InputText @bind-Value="Model.Birim1" class="form-control form-control-sm kr-i" style="width:60px" />
+                            </div>
+                        </td>
+                        <td class="kr-v"><InputText @bind-Value="Model.StokKodu" class="form-control form-control-sm kr-i" readonly /></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2"></td>
+                        <td class="kr-l">Stok ismi</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2"></td>
+                        <td class="kr-v"><InputText @bind-Value="Model.StokIsmi" class="form-control form-control-sm kr-i" readonly /></td>
+                    </tr> *@
+                </table>
+
+                @* ===== SATIR: Lak/Kaplama | Proses/Pasivasyon | Norm + Stok siniflandirma ===== *@
+                <table class="kr-t" style="margin-top:-1px">
+                    <colgroup>
+                        <col style="width:16.5%"/><col style="width:16.5%"/>
+                        <col style="width:33.5%"/>
+                        <col style="width:33.5%"/>
+                    </colgroup>
+                    <tr>
+                        <td class="kr-l">Lak Var, Yok/<small>Sealer Yes/No</small></td>
+                        <td class="kr-l">Kaplama Kalinligi/<small>Thickness</small></td>
+                        <td class="kr-l">Proses Adi/<small>Process Name</small><br/>Pasivasyon Rengi/<small>Coating Color</small></td>
+                        <td class="kr-l">Referans Norm, Standart/<small>Norm, Specification</small></td>
+                    </tr>
+                    <tr>
+                        <td class="kr-v"><InputText @bind-Value="Model.SezonAdi" class="form-control form-control-sm kr-i" /></td>
+                        <td class="kr-v"><InputText @bind-Value="Model.ModelAdi" class="form-control form-control-sm kr-i" /></td>
+                        <td class="kr-v">
+                            <InputText @bind-Value="Model.ReyonAdi" class="form-control form-control-sm kr-i mb-1" />
+                            <InputText @bind-Value="Model.AltGrupAdi" class="form-control form-control-sm kr-i" />
+                        </td>
+                        <td class="kr-v">
+                            <InputText @bind-Value="Model.UreticiAdi" class="form-control form-control-sm kr-i mb-1" readonly />
+                            <InputText @bind-Value="Model.AnaGrupAdi" class="form-control form-control-sm kr-i" readonly />
+                        </td>
+                    </tr>
+                    @* Stok siniflandirma satiri *@
+                   @*  <tr>
+                        <td class="kr-l">Stok sezon adi</td>
+                        <td class="kr-l">Stok model adi</td>
+                        <td class="kr-l">
+                            <div>Stok reyon ismi</div>
+                            <div>Stok alt grup ismi</div>
+                        </td>
+                        <td class="kr-l">
+                            <div>Stok uretici adi</div>
+                            <div>Stok ana grup ismi</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="kr-v"><InputText @bind-Value="Model.SezonAdi" class="form-control form-control-sm kr-i" readonly /></td>
+                        <td class="kr-v"><InputText @bind-Value="Model.ModelAdi" class="form-control form-control-sm kr-i" readonly /></td>
+                        <td class="kr-v">
+                            <InputText @bind-Value="Model.ReyonAdi" class="form-control form-control-sm kr-i mb-1" readonly />
+                            <InputText @bind-Value="Model.AltGrupAdi" class="form-control form-control-sm kr-i" readonly />
+                        </td>
+                        <td class="kr-v">
+                            <InputText @bind-Value="Model.UreticiAdi" class="form-control form-control-sm kr-i mb-1" readonly />
+                            <InputText @bind-Value="Model.AnaGrupAdi" class="form-control form-control-sm kr-i" readonly />
+                        </td>
+                    </tr> *@
+                </table>
+
+                @* ===== KONTROL TABLOSU ===== *@
+                <table class="kr-t kr-ct" style="margin-top:-1px">
+                    <colgroup>
+                        <col style="width:4%"/><col style="width:17%"/><col style="width:16%"/>
+                        <col style="width:15%"/><col style="width:10%"/><col style="width:12%"/><col style="width:14%"/>
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th rowspan="2"></th>
+                            <th rowspan="2">Kontrol Edilen Ozellikler<br/><small>Control Characteristics</small></th>
+                            <th rowspan="2">Olcu ve Tolerans<br/><small>Diameter / Tolerance</small></th>
+                            <th rowspan="2">Kontrol Metodu<br/><small>Control Methods</small></th>
+                            <th colspan="2" class="text-center">Numune / Sample</th>
+                            <th rowspan="2" class="text-center">Olcum<br/>Sonucu</th>
+                        </tr>
+                        <tr>
+                            <th class="text-center">Buyukluk<br/><small>Amount</small></th>
+                            <th class="text-center">Frekans<br/><small>Frequency</small></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-center fw-bold">1</td>
+                            <td>Kaplama Kalinligi<br/><small class="text-muted">Coating Thickness</small></td>
+                            <td><InputText @bind-Value="Model.Kontrol1_OlcuVeTolerans" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol1_KontrolMetodu" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol1_NumuneBuyuklugu" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol1_Frekans" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol1_OlcumSonucu" class="form-control form-control-sm kr-i" /></td>
+                        </tr>
+                        <tr>
+                            <td class="text-center fw-bold">2</td>
+                            <td>Kaplama Rengi<br/><small class="text-muted">Coating Color</small></td>
+                            <td><InputText @bind-Value="Model.Kontrol2_OlcuVeTolerans" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol2_KontrolMetodu" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol2_NumuneBuyuklugu" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol2_Frekans" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol2_OlcumSonucu" class="form-control form-control-sm kr-i" /></td>
+                        </tr>
+                        <tr>
+                            <td class="text-center fw-bold">3</td>
+                            <td>Lak Kontrolu<br/><small class="text-muted">Sealing Control</small></td>
+                            <td><InputText @bind-Value="Model.Kontrol3_OlcuVeTolerans" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol3_KontrolMetodu" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol3_NumuneBuyuklugu" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol3_Frekans" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol3_OlcumSonucu" class="form-control form-control-sm kr-i" /></td>
+                        </tr>
+                        <tr>
+                            <td class="text-center fw-bold">4</td>
+                            <td>Gorunum Kontrolu<br/><small class="text-muted">Visual Check</small></td>
+                            <td><InputText @bind-Value="Model.Kontrol4_OlcuVeTolerans" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol4_KontrolMetodu" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol4_NumuneBuyuklugu" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol4_Frekans" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol4_OlcumSonucu" class="form-control form-control-sm kr-i" /></td>
+                        </tr>
+                        <tr>
+                            <td class="text-center fw-bold">5</td>
+                            <td>Tuz Sisi Dayanimi-Beyaz<br/><small class="text-muted">Salt Spray Test-White</small></td>
+                            <td><InputText @bind-Value="Model.Kontrol5_OlcuVeTolerans" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol5_KontrolMetodu" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol5_NumuneBuyuklugu" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol5_Frekans" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol5_OlcumSonucu" class="form-control form-control-sm kr-i" /></td>
+                        </tr>
+                        <tr>
+                            <td class="text-center fw-bold">6</td>
+                            <td>Tuz Sisi Dayanimi-Kirmizi<br/><small class="text-muted">Salt Spray Test-Red</small></td>
+                            <td><InputText @bind-Value="Model.Kontrol6_OlcuVeTolerans" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol6_KontrolMetodu" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol6_NumuneBuyuklugu" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol6_Frekans" class="form-control form-control-sm kr-i" /></td>
+                            <td><InputText @bind-Value="Model.Kontrol6_OlcumSonucu" class="form-control form-control-sm kr-i" /></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                @* ===== ACIKLAMA / MESAJ ===== *@
+                <div class="kr-exp">
+                    <div style="font-size:0.84rem;margin-bottom:6px"><u>Aciklama /Explanation</u></div>
+                    <div class="kr-ml"><b>Mesaj 1</b><InputText @bind-Value="Model.Mesaj1" class="form-control form-control-sm kr-mf" /></div>
+                    <div class="kr-ml"><b>Mesaj 2</b><InputText @bind-Value="Model.Mesaj2" class="form-control form-control-sm kr-mf" /></div>
+                </div>
+
+                @* ===== FOOTER ===== *@
+                <table class="kr-t" style="margin-top:-1px">
+                    <tr>
+                        <td rowspan="2" style="width:36%;text-align:center;padding:10px;font-size:0.78rem;color:#555">
+                            <div>0224 441 34 64</div>
+                            <div style="color:#1d4ed8;text-decoration:underline">www.cevikkaplama.com</div>
+                            <div style="color:#1d4ed8;text-decoration:underline">scevik@@cevikkaplama.com</div>
+                        </td>
+                        <td style="width:16%;text-align:center;font-weight:700;font-size:0.82rem;padding:10px">KONTROL EDEN<br/><small style="font-weight:400">CHECKED BY</small></td>
+                        <td style="width:48%;padding:10px"><InputText @bind-Value="Model.KontrolEden" class="form-control form-control-sm kr-i" style="font-weight:600" /></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:center;font-weight:700;font-size:0.82rem;padding:10px">ONAY<br/><small style="font-weight:400">APPROVED BY</small></td>
+                        <td style="padding:10px"><InputText @bind-Value="Model.OnaylayanKisi" class="form-control form-control-sm kr-i" style="font-weight:600" /></td>
+                    </tr>
+                </table>
+
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(SaveMessage)) {
+                <div class="alert @(SaveSuccess ? "alert-success" : "alert-danger") mt-2 mb-0 py-2 mx-3">@SaveMessage</div>
+            }
+        </div>
+    </BodyContentTemplate>
+    <FooterContentTemplate>
+        <div class="d-flex justify-content-between w-100 px-3 py-2 kr-bar">
+            <button class="btn btn-outline-secondary" @onclick="ClosePopup">Kapat</button>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-info" @onclick="YazdirRapor"><span class="oi oi-print me-1"></span> Yazdir / PDF</button>
+                @if (Model.RaporDurumu != "Tamamlandi") {
+                    <button class="btn btn-primary" @onclick="SaveAsTaslak" disabled="@IsSaving">Taslak Kaydet</button>
+                    <button class="btn btn-success" @onclick="SaveAsTamamlandi" disabled="@IsSaving">Kaydet ve Tamamla</button>
+                } else {
+                    <span class="badge bg-success fs-6 d-flex align-items-center">Kontrol Tamamlandi</span>
+                }
+            </div>
+        </div>
+    </FooterContentTemplate>
+</DxPopup>
+
+@code {
+    [Parameter] public EventCallback OnKontrolKaydedildi { get; set; }
+    private bool PopupVisible; private FaturaRapor Model = new();
+    private bool IsSaving; private string SaveMessage = ""; private bool SaveSuccess;
+
+    public async Task ShowForm(FaturaRapor rapor) {
+        Model = rapor; SaveMessage = ""; IsSaving = false; PopupVisible = true;
+        await InvokeAsync(StateHasChanged);
+    }
+    private async Task SaveAsTaslak() { Model.RaporDurumu = "Taslak"; await DoSave(); }
+    private async Task SaveAsTamamlandi() { Model.RaporDurumu = "Tamamlandi"; await DoSave(); }
+    private async Task DoSave() {
+        try {
+            IsSaving = true; SaveMessage = ""; Model.GuncellemeTarihi = DateTime.Now;
+            var rs = await FatMng.SaveFaturaRapor(Model);
+            if (rs.Success) { SaveSuccess = true; SaveMessage = Model.RaporDurumu == "Tamamlandi" ? "Kontrol raporu tamamlandi." : "Taslak kaydedildi."; await OnKontrolKaydedildi.InvokeAsync(); }
+            else { SaveSuccess = false; SaveMessage = "Hata: " + rs.Message; }
+        } catch (Exception ex) { SaveSuccess = false; SaveMessage = "Hata: " + ex.Message; }
+        finally { IsSaving = false; }
+    }
+    private async Task YazdirRapor() {
+        try { await JS.InvokeVoidAsync("printKontrolRaporu"); }
+        catch(Exception ex) { }
+    }
+    private void ClosePopup() { PopupVisible = false; }
+}
+
+<style>
+    .kr-popup .dxbl-popup-body { overflow: hidden !important; padding: 0 !important; }
+    .kr-scroll { overflow-y: auto; overflow-x: hidden; max-height: calc(95vh - 130px); }
+    .kr-page { padding: 16px 20px; font-family: Arial, Helvetica, sans-serif; }
+
+    .kr-t { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .kr-t td, .kr-t th { border: 1px solid #333; padding: 4px 6px; vertical-align: middle; }
+
+    .kr-logo { background: #c00; color: #fff; font-weight: 900; font-size: 1.15rem; padding: 4px 20px; display: inline-block; letter-spacing: 2px; }
+    .kr-co { font-size: 0.72rem; color: #555; margin-top: 2px; }
+
+    .kr-l { font-weight: 600; font-size: 0.76rem; color: #333; font-style: italic; }
+    .kr-l small { color: #888; font-weight: 400; }
+    .kr-v { padding: 3px 5px; }
+
+    .kr-i { border: none !important; font-size: 0.8rem !important; padding: 2px 5px !important; height: 26px; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+
+    .kr-ct thead th { background: #f0f0f0; color: #c00; font-size: 0.74rem; text-align: center; padding: 4px; font-weight: 700; vertical-align: middle; }
+    .kr-ct thead th small { color: #555; font-weight: 400; }
+    .kr-ct tbody td { padding: 4px; }
+    .kr-ct .kr-i { font-size: 0.76rem !important; height: 24px; }
+
+    .kr-exp { border: 1px solid #333; border-top: none; padding: 8px 12px 10px; }
+    .kr-ml { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid #ddd; font-size: 0.84rem; }
+    .kr-ml:last-child { border-bottom: none; }
+    .kr-mf { flex: 1; border: none !important; background: transparent !important; border-radius: 0 !important; box-shadow: none !important; height: 24px; font-size: 0.82rem !important; }
+
+    .kr-bar { border-top: 1px solid #e9edf5; background: #fafbfc; }
+
+    @@media print {
+        * { overflow: visible !important; }
+        body * { visibility: hidden; }
+        #kr-print-area, #kr-print-area * { visibility: visible; }
+        #kr-print-area { position: absolute; left: 0; top: 0; width: 100%; }
+
+        .kr-scroll { overflow: visible !important; max-height: none !important; }
+        .kr-popup .dxbl-popup-header, .kr-popup .dxbl-popup-footer, .kr-bar, .alert { display: none !important; }
+        .kr-page { padding: 0 !important; }
+        .kr-page input, .kr-page textarea, .kr-page .kr-i {
+            border: none !important; background: transparent !important; box-shadow: none !important;
+            padding: 0 2px !important; font-size: 9pt !important; color: #000 !important; height: auto !important;
+        }
+        .kr-mf { border-bottom: 1px dotted #999 !important; }
+        .kr-t { font-size: 9pt !important; }
+        .kr-ct thead th, .kr-logo { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        @@page { size: A4 portrait; margin: 10mm; }
+    }
+</style>

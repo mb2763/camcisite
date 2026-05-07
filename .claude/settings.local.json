@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -n \"RemoteYazdirService\\\\|SiparisYazdirService\\\\|Compile Include=\\\\\"Services\\\\\\\\\" \"D:/Projelerimmm/FaturaYazdirma -Mikro -Camci/MyUI/MyUI.csproj\")",
+      "Bash(\"/c/Program Files/Microsoft Visual Studio/2022/Professional/MSBuild/Current/Bin/MSBuild.exe\" \"D:/Projelerimmm/FaturaYazdirma -Mikro -Camci/MyUI/MyUI.csproj\" -t:Build -p:Configuration=Debug -nologo -verbosity:minimal)"
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+@page "/stok-listesi"
+@using ByUI.Pages.BasePages
+@inherits BasePage
+
+<PageTitle>Stok Listesi</PageTitle>
+
+<ModulPlaceholder Baslik="STOK YÖNETİMİ"
+                  AltBaslik="Cam ve metal stoklarınızın takibi tek noktadan"
+                  Renk="rgba(77,184,255,0.55)"
+                  Icon="@_icon"
+                  Ozellikler="_ozellikler" />
+
+@code {
+    List<string> _ozellikler = new() {
+        "Mikro ERP entegrasyonlu canlı stok bakiyesi",
+        "Depo bazlı miktar takibi",
+        "Barkod ile arama ve giriş/çıkış",
+        "Stok kartı detayı ve hareket geçmişi"
+    };
+
+    string _icon = @"
+<svg width='68' height='68' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'>
+  <defs>
+    <linearGradient id='stk-g' x1='0' y1='0' x2='1' y2='1'>
+      <stop offset='0%' stop-color='#4db8ff' stop-opacity='0.8'/>
+      <stop offset='100%' stop-color='#0091ff' stop-opacity='0.95'/>
+    </linearGradient>
+  </defs>
+  <rect x='8' y='20' width='64' height='52' rx='4' fill='rgba(77,184,255,0.08)' stroke='url(#stk-g)' stroke-width='2.2'/>
+  <rect x='16' y='32' width='20' height='14' rx='1.5' fill='rgba(77,184,255,0.18)' stroke='rgba(77,184,255,0.6)' stroke-width='1.4'/>
+  <rect x='44' y='32' width='20' height='14' rx='1.5' fill='rgba(0,229,204,0.15)' stroke='rgba(0,229,204,0.55)' stroke-width='1.4'/>
+  <rect x='16' y='52' width='20' height='14' rx='1.5' fill='rgba(255,200,90,0.15)' stroke='rgba(255,200,90,0.5)' stroke-width='1.4'/>
+  <rect x='44' y='52' width='20' height='14' rx='1.5' fill='rgba(180,140,255,0.15)' stroke='rgba(180,140,255,0.5)' stroke-width='1.4'/>
+  <path d='M14 20 L40 6 L66 20' fill='none' stroke='url(#stk-g)' stroke-width='2.2' stroke-linejoin='round'/>
+  <circle cx='40' cy='6' r='3' fill='#4db8ff'/>
+</svg>";
+}

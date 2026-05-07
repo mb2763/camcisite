@@ -1,0 +1,224 @@
+@page "/cari-kart-acma"
+@using By.Business.Plasiyer
+@using By.Entities.Plasiyer
+@using ByUI.Pages.BasePages
+@inherits BasePage
+@inject ICariService CariSrv
+@inject NavigationManager Nav
+
+<PageTitle>Cari Kart Açma</PageTitle>
+
+<ByMessageBoxPop @ref="MsgBoxP" ByShowCancelButton="@MsgBoxShowCancelButton" />
+<DxToastProvider Name="ByToast" MaxToastCount="5" AnimationType="ToastAnimationType.Slide"
+                 HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalEdge.Bottom" />
+
+<div class="ck-page" data-form-nav>
+    <div class="ck-card">
+        <div class="ck-header">
+            <div>
+                <h3 class="ck-title">Cari Kart Açma</h3>
+                <div class="ck-subtitle">Yeni cari hesap oluştur — kod otomatik üretilir, Mikro aktarımı sonrası gerçek kod ile güncellenir</div>
+            </div>
+            <div class="ck-actions">
+                <button class="btn btn-outline-secondary" @onclick="Iptal">← Geri</button>
+                <button class="btn btn-success" @onclick="Kaydet" disabled="@IsSaving">
+                    @if (IsSaving) {
+                        <span class="spinner-border spinner-border-sm me-1"></span>
+                    }
+                    💾 Kaydet
+                </button>
+            </div>
+        </div>
+
+        <div class="ck-form-grid">
+            <div class="ck-field">
+                <label>Cari Kodu</label>
+                <div class="ck-kod-row">
+                    <input class="form-control" @bind="Mdl.CariKodu" placeholder="Otomatik (örn. M00001)" />
+                    <button class="btn btn-outline-primary btn-sm" @onclick="KodYenile" type="button" title="Sonraki kodu üret">↻</button>
+                </div>
+                <small class="ck-hint">Boş bırakırsanız otomatik atanır. Mikro aktarımı sonrasında gerçek kodla güncellenir.</small>
+            </div>
+
+            <div class="ck-field">
+                <label>Cari Ünvan <span class="ck-req">*</span></label>
+                <input class="form-control" @bind="Mdl.CariUnvan" placeholder="Şirket / kişi ünvanı" />
+            </div>
+
+            <div class="ck-field">
+                <label>Cari Ünvan 2</label>
+                <input class="form-control" @bind="Mdl.CariUnvan2" placeholder="(Opsiyonel)" />
+            </div>
+
+            <div class="ck-field">
+                <label>Vergi Dairesi</label>
+                <input class="form-control" @bind="Mdl.VergiDaire" />
+            </div>
+
+            <div class="ck-field">
+                <label>Vergi No / TCKN</label>
+                <input class="form-control" @bind="Mdl.VergiNo" />
+            </div>
+
+            <div class="ck-field">
+                <label>Cep Telefonu</label>
+                <input class="form-control" @bind="Mdl.CepNo" placeholder="0532..." />
+            </div>
+
+            <div class="ck-field">
+                <label>E-posta</label>
+                <input type="email" class="form-control" @bind="Mdl.Mail" placeholder="info@firma.com" />
+            </div>
+
+            <div class="ck-field">
+                <label>İl</label>
+                <input class="form-control" @bind="Mdl.Il" />
+            </div>
+
+            <div class="ck-field ck-col-2">
+                <label>Adres 1</label>
+                <input class="form-control" @bind="Mdl.Adres1" />
+            </div>
+
+            <div class="ck-field ck-col-2">
+                <label>Adres 2</label>
+                <input class="form-control" @bind="Mdl.Adres2" />
+            </div>
+
+            <div class="ck-field ck-col-2">
+                <label>Yetkili</label>
+                <input class="form-control" @bind="Mdl.Yetkili" />
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Mesaj)) {
+            <div class="alert @(MesajBasarili ? "alert-success" : "alert-danger") mt-3">@Mesaj</div>
+        }
+
+        <div class="ck-info">
+            <span class="ck-info-icon">ℹ</span>
+            <span>
+                Bu kart önce site veritabanına kaydedilir (<code>Ent=0</code>). PlasiyerWebConnect aktarım programı
+                kayıt yapıldıktan sonra Mikro'ya iletir, başarılı olunca <code>EntCode</code> alanını Mikro'da
+                üretilen gerçek kart koduyla doldurur ve <code>CariKodu</code>'nu da bu kodla günceller.
+            </span>
+        </div>
+    </div>
+</div>
+
+<style>
+    .ck-page {
+        padding: 1rem;
+        min-height: calc(100vh - 55px);
+        background: linear-gradient(160deg, #0f2540 0%, #173354 60%, #112a46 100%);
+        font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .ck-card {
+        background: rgba(14,34,66,0.96);
+        border: 1px solid rgba(77,184,255,0.18);
+        border-radius: 14px;
+        padding: 1.25rem 1.5rem 1.5rem;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.45);
+        max-width: 980px;
+        margin: 0 auto;
+    }
+
+    .ck-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .ck-title { margin: 0; font-size: 1.25rem; font-weight: 700; color: #dceeff; letter-spacing: .5px; }
+    .ck-subtitle { font-size: .8rem; color: rgba(148,200,232,0.55); margin-top: 4px; }
+    .ck-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .ck-actions .btn-success { background: linear-gradient(135deg,#15803d,#166534); border-color:#15803d; color:#fff; }
+    .ck-actions .btn-outline-secondary { border-color:rgba(148,200,232,0.35); color:#94c8e8; }
+    .ck-actions .btn-outline-secondary:hover { background:rgba(77,184,255,0.1); color:#dceeff; }
+
+    .ck-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .85rem 1.1rem; }
+    .ck-field { display: flex; flex-direction: column; gap: .25rem; }
+    .ck-field label { font-size: .78rem; color: rgba(148,200,232,0.7); font-weight: 500; }
+    .ck-col-2 { grid-column: span 2; }
+    .ck-req { color: #f87171; font-weight: 700; }
+    .ck-hint { font-size: .7rem; color: rgba(148,200,232,0.5); margin-top: 2px; }
+
+    .ck-card .form-control {
+        background: rgba(10,26,52,0.85);
+        border: 1px solid rgba(77,184,255,0.22);
+        color: #dceeff;
+        font-size: .88rem;
+    }
+    .ck-card .form-control:focus {
+        background: rgba(0,20,50,0.9);
+        border-color: rgba(77,184,255,0.55);
+        box-shadow: 0 0 0 3px rgba(77,184,255,0.12);
+        color: #fff;
+    }
+
+    .ck-kod-row { display: flex; gap: .35rem; }
+    .ck-kod-row .form-control { flex: 1; }
+    .ck-kod-row .btn-outline-primary { border-color: rgba(77,184,255,0.4); color: #4db8ff; padding: .25rem .55rem; }
+    .ck-kod-row .btn-outline-primary:hover { background: rgba(77,184,255,0.15); }
+
+    .ck-info {
+        margin-top: 1.25rem; padding: .75rem 1rem;
+        background: rgba(77,184,255,0.08);
+        border: 1px solid rgba(77,184,255,0.2);
+        border-radius: 8px;
+        font-size: .82rem; color: #b8d8ee;
+        display: flex; gap: .65rem; align-items: flex-start;
+    }
+    .ck-info-icon { color: #4db8ff; font-size: 1rem; flex-shrink: 0; }
+    .ck-info code { color: #4db8ff; background: rgba(0,30,70,0.4); padding: 0 6px; border-radius: 3px; font-size: .8rem; }
+
+    @@media (max-width: 768px) {
+        .ck-form-grid { grid-template-columns: 1fr; }
+        .ck-col-2 { grid-column: auto; }
+    }
+</style>
+
+@code {
+    Cari Mdl = new();
+    bool IsSaving;
+    string Mesaj = "";
+    bool MesajBasarili;
+    string KullaniciAdi = "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender) {
+        if (firstRender) {
+            var auth = await AuthTask;
+            KullaniciAdi = auth.User.Identity?.Name ?? "";
+            await KodYenile();
+            StateHasChanged();
+        }
+    }
+
+    async Task KodYenile() {
+        Mdl.CariKodu = await CariSrv.SonrakiSiteCariKodu("M", 5);
+        StateHasChanged();
+    }
+
+    async void Kaydet() {
+        Mesaj = "";
+        if (string.IsNullOrWhiteSpace(Mdl.CariUnvan)) {
+            MesajBasarili = false; Mesaj = "Cari ünvanı boş bırakılamaz.";
+            StateHasChanged(); return;
+        }
+        IsSaving = true; StateHasChanged();
+        var rs = await CariSrv.SiteCariEkle(Mdl, KullaniciAdi);
+        IsSaving = false;
+        if (rs.Success && rs.Data != null) {
+            MesajBasarili = true;
+            Mesaj = $"Cari kart kaydedildi (Kod: {rs.Data.CariKodu}). Aktarım programı çalıştığında Mikro'ya iletilecek.";
+            MesajOnayToast(Mesaj);
+            // Yeni boş forma dön
+            Mdl = new Cari();
+            await KodYenile();
+        } else {
+            MesajBasarili = false; Mesaj = "Hata: " + (rs.Message ?? "bilinmeyen");
+            MesajHataToast(rs.Message ?? "Kayıt başarısız");
+        }
+        StateHasChanged();
+    }
+
+    void Iptal() {
+        Nav.NavigateTo("/", false);
+    }
+}

@@ -1,0 +1,440 @@
+﻿@inject NavigationManager Nav ;
+<style>
+    /* Kart konteyneri stilini ayarla */
+    .by-card-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* Her satırda 4 kart */
+    gap: 20px; /* Kartlar arası boşluk */
+    padding: 20px;
+    max-width: 1200px; /* Konteyner genişliği */
+    margin: 0 auto; /* Ortala */
+    width: 80vw;
+    }
+
+    /* Kartın temel stilini ayarla */
+    .by-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0px 4px 8px 3px rgba(0, 0, 0, 0.1), 0px 2px 4px 6px rgba(0, 0, 0, 0.1);
+    /*box-shadow: 0px 4px 8px 3px rgba(0, 0, 0, 0.1), 0px 2px 4px 6px rgba(0, 0, 0, 0.1);*/
+    /*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);*/
+    transition: box-shadow 0.3s ease;
+    background-color: #fff;
+    opacity: 0; /* Başlangıçta kartı gizle */
+    transform: translateY(-50px); /* Başlangıç pozisyonu (yukarıda) */
+    }
+
+    /* Kartın üzerine gelindiğinde gölge efekti ekle */
+    .by-card:hover {
+    box-shadow: 0px 4px 8px 3px rgba(150, 110, 70, 0.3), 0px 2px 4px 6px rgba(150, 110, 70, 0.7);
+    /*box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);*/
+    }
+
+    /* Kart resmi konteyneri */
+    .by-card-image-container {
+    position: relative; /* Bildirimi konumlandırmak için */
+    }
+
+    /* Kart resmi stilini ayarla */
+    .by-card-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    }
+
+    /* Sayısal bildirim stilini ayarla */
+    .notification-badge {
+    position: absolute; /* Resmin üzerinde konumlandır */
+    top: 10px; /* Üstten boşluk */
+    right: 10px; /* Sağdan boşluk */
+    background-color: #ff4757; /* Kırmızı arka plan */
+    color: #fff; /* Beyaz yazı rengi */
+    border-radius: 50%; /* Yuvarlak şekil */
+    padding: 5px 10px; /* İç boşluk */
+    font-size: 14px; /* Yazı boyutu */
+    font-weight: bold; /* Kalın yazı */
+    }
+
+    /* Kart içeriği stilini ayarla */
+    .by-card-content {
+    padding: 16px;
+    }
+
+    /* Kart başlığı stilini ayarla */
+    .by-card-title {
+    font-size: 1.5rem;
+    left: 8px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    margin-left: 10px;
+    color: white;
+    }
+    /* Kart başlığı stilini ayarla */
+    .by-card-caption {
+    font-size: 1.5rem;
+    left: 8px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    margin-left: 10px;
+    color: white;
+    text-align: center;
+    }
+
+    /* Kart metni stilini ayarla */
+    .by-card-text {
+    font-size: 1rem;
+    color: #666;
+    margin-bottom: 16px;
+    min-height: 90px;
+    }
+
+    .by-card-barkod {
+    font-size: 0.8rem;
+    left: 8px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    margin-left: 10px;
+    color: var(--bs-white) !important;
+    text-align: center !important;
+    }
+
+
+
+    /* Kart butonu stilini ayarla ve sağ alta hizala */
+    .by-card-button {
+    display: inline-block;
+    padding: 8px 8px;
+    background-color: var(--bs-primary);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background-color 0.3s ease;
+    position: absolute; /* Butonu konumlandır */
+    right: 8px; /* Sağdan boşluk */
+    bottom: 8px; /* Alttan boşluk */
+    min-width: 150px;
+    text-align: center;
+    }
+    /* Butonun üzerine gelindiğinde renk değişimi */
+    .by-card-button:hover {
+    background-color: #0056b3;
+    }
+
+
+    .by-card-icon {
+    margin-left: 10px;
+    width: 2.0rem;
+    height: 2.0rem;
+    background-image: url('images/demos.svg');
+    background-size: cover;
+    }
+
+    .by-card-icon-x {
+    margin-left: 10px;
+    width: 2.0rem;
+    height: 2.0rem;
+    background-image: url('images/doc.svg');
+    background-size: cover;
+    }
+
+
+    .by-div-1 {
+    padding: 10px;
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(to right,#063,#090);
+    }
+
+    .by-div-2 {
+    padding: 10px;
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(to right,#2a5d44,#46906c);
+    }
+
+    .by-div-3 {
+    padding: 10px;
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(to right,#073d23,#19573a);
+    }
+
+    .by-div-4 {
+    padding: 10px;
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(to right,#3b7309,#334325);
+    }
+
+    .by-div-5 {
+    padding: 10px;
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(to right,#051c31,#18354f);
+    }
+
+    .by-div-6 {
+    padding: 10px;
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(to right,#0d588a,#20628e);
+    }
+
+    .by-div-7 {
+    padding: 10px;
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(to right,#036,#143e69);
+    }
+
+    .by-div-8 {
+    padding: 10px;
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(to right,#009,#1a1a95);
+    }
+
+    .by-div-9 {
+    padding: 10px;
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(to right,#900,#971b1b);
+    }
+
+    .by-div-10 {
+    padding: 10px;
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(to right,#85470b,#975f29);
+    }
+
+    .by-div-11 {
+    padding: 10px;
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(to right,#c86c12,#cc7724);
+    }
+
+    .by-div-12 {
+    padding: 10px;
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(to right,#303,#3e0a3e);
+    }
+
+    .by-div-x1 {
+    padding: 10px;
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(to right,#051c31,#074c4c);
+    }
+
+    .by-div-x2 {
+    padding: 10px;
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(to right,#12455f,#2f6a6a);
+    }
+
+
+    /* Animasyon tanımı */
+
+    @@keyframes slideIn {
+    from {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.8); /* Yukarıdan başla */
+    }
+
+    to {
+    opacity: 1;
+    transform: translateY(0); /* Aşagı kay */
+    }
+    }
+
+    @@keyframes slideUp {
+    from {
+    opacity: 0;
+    transform: translateY(+50px) scale(0.8); /* Aşagıdan başla */
+    }
+
+    to {
+    opacity: 1;
+    transform: translateY(0); /* Yukarı kay */
+    }
+    }
+
+
+    @@keyframes slideLeft {
+    from {
+    opacity: 0;
+    transform: translateX(-50px) scale(0.8); /* soldan başla */
+    }
+
+    to {
+    opacity: 1;
+    transform: translateX(0); /* sağa kay */
+    }
+    }
+
+    @@keyframes slideRight {
+    from {
+    opacity: 0;
+    transform: translateX(+50px) scale(0.8); /* sağdan başla */
+    }
+
+    to {
+    opacity: 1;
+    transform: translateX(0);
+    }
+    }
+
+    @@keyframes fadeIn {
+    from {
+    opacity: 0;
+    transform: scale(0.8);
+    }
+
+    to {
+    opacity: 1;
+    transform: translateX(0);
+    }
+    }
+
+    @@keyframes fadeOut {
+    from {
+    opacity: 1;
+    }
+
+    to {
+    opacity: 0;
+    transform: scale(0.8);
+    }
+    }
+
+    @@keyframes bounceIn {
+    0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.9);
+    }
+
+    20% {
+    transform: translateY(-10px) scale(0.8);
+    }
+
+    40% {
+    transform: translateY(0) scale(0.9);
+    }
+
+    60% {
+    transform: translateY(-5px) scale(0.8);
+    }
+
+    80% {
+    transform: translateY(0) scale(0.9);
+    }
+
+    100% {
+    opacity: 1;
+    transform: translateY(0);
+    }
+    }
+
+
+
+
+
+
+    /* Animasyonu kart için uygula */
+    .slide-in {
+    animation: slideIn 0.7s ease-in-out forwards; /* 1 saniye süren animasyon */
+    }
+
+    .slide-up {
+    animation: slideUp 0.7s ease-out forwards; /* 1 saniye süren animasyon */
+    }
+
+    .slide-left {
+    animation: slideLeft 0.5s linear forwards; /* 1 saniye süren animasyon */
+    }
+
+    .slide-right {
+    animation: slideRight 0.5s linear forwards; /* 1 saniye süren animasyon */
+    }
+
+    .fade-in {
+    animation: fadeIn 1s ease-out forwards; /* 1 saniye süren animasyon */
+    }
+
+    .fade-out {
+    animation: fadeOut 1s ease-in forwards;
+    }
+
+    .bounce-in {
+    animation: bounceIn 1s ease-in-out forwards; /* 1 saniye süren animasyon */
+    }
+
+    .bounce-in2 {
+    animation: bounceIn 1s cubic-bezier(.25,.75,.5,1) forwards; /* 1 saniye süren animasyon */
+    }
+
+
+    @@media (max-width: 1024px) {
+    .by-card-container {
+    grid-template-columns: repeat(3, 1fr); /* Mobilde 2 kart yan yana */
+    width: 90vw;
+    }
+    }
+
+    @@media (max-width: 768px) {
+    .by-card-container {
+    grid-template-columns: repeat(2, 1fr); /* Mobilde 2 kart yan yana */
+    gap: 10px; /* Kartlar arası boşluk */
+    padding: 10px;
+    width: 90vw;
+    }
+
+    .by-welcome-title .by-welcome-title-header {
+    font-size: 2rem;
+    font-weight: 500;
+    letter-spacing: 0em;
+    text-align: center;
+    }
+    }
+
+    @@media (max-width: 480px) {
+    .by-card-container {
+    grid-template-columns: 1fr; /* Çok küçük ekranlarda 1 kart */
+    gap: 10px; /* Kartlar arası boşluk */
+    padding: 10px;
+    width: 90vw;
+    }
+
+    .by-welcome-title .by-welcome-title-header {
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: 0em;
+    text-align: center;
+    }
+    }
+</style>
+<div class="by-card slide-left" style="animation-delay: 0.2s;">
+    <div class="by-card-image-container" @onclick=@ByClick>
+        <div class="by-div-@ByRenkNo">
+            <div class="by-card-icon" />
+            <h2 class="by-card-caption">@ByText</h2>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback ByClick { get; set; }
+
+    [Parameter]
+    public int ByRenkNo { get; set; } = 1;
+
+    [Parameter]
+    public string ByText { get; set; }
+
+}

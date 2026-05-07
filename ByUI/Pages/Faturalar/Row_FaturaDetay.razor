@@ -1,0 +1,73 @@
+﻿@using By.Entities
+@using By.Entities.Fatura
+@using By.Entities.Sysmond
+<div style="margin:1px;padding:1px;">
+    <div class="xcontainer">
+        <div class="xitem" style="font-size:12px; width:120px;">Tarih</div>
+        <div class="xitem" style="font-size:12px; "> : </div>
+        <div class="xitem" style="font-size:12px; "> @Model.Tarih.Value </div>
+    </div>
+    
+    <div class="xcontainer">
+        <div class="xitem" style="font-size:12px; width:120px;">Evrak No</div>
+        <div class="xitem" style="font-size:12px; "> : </div>
+        <div class="xitem" style="font-size:12px; "> @Model.FisNo </div>
+    </div>
+
+    <div class="xcontainer">
+        <div class="xitem" style="font-size:12px; width:120px;">Depo</div>
+        <div class="xitem" style="font-size:12px; "> : </div>
+        <div class="xitem" style="font-size:12px; "> @Model.DepoNo </div>
+    </div>
+
+    <div class="xcontainer">
+        <div class="xitem" style="font-size:12px; width:120px;">Toplam Ara Tutar</div>
+        <div class="xitem" style="font-size:12px; "> : </div>
+        <div class="xitem" style="font-size:12px; "> @Model.ToplamAraTutar </div>
+    </div>
+
+
+    <div class="xcontainer">
+        <div class="xitem" style="font-size:12px; width:120px;">Toplam Kdv</div>
+        <div class="xitem" style="font-size:12px; "> : </div>
+        <div class="xitem" style="font-size:12px; "> @Model.ToplamKdv </div>
+    </div>
+
+    <div class="xcontainer">
+        <div class="xitem" style="font-size:12px; width:120px;">Toplam Tutar</div>
+        <div class="xitem" style="font-size:12px; "> : </div>
+        <div class="xitem" style="font-size:12px; "> @Model.NetTutar </div>
+    </div>
+
+    <div class="xcontainer">
+        <div class="xitem" style="font-size:12px; width:120px;">Doviz</div>
+        <div class="xitem" style="font-size:12px; "> : </div>
+        <div class="xitem" style="font-size:12px; "> @Model.Doviz </div>
+    </div>
+
+    <div class="xcontainer">
+        <div class="xitem" style="font-size:12px; width:120px;">Kalem Sayısı</div>
+        <div class="xitem" style="font-size:12px; "> : </div>
+        <div class="xitem" style="font-size:12px; "> @Model.KalemSayisi </div>
+    </div>
+
+
+
+</div>
+@code {
+    [Parameter]
+    public Fatura? Model { get; set; }
+    string kalancss = "color:brown;";
+    
+}
+<style>
+    .xcontainer {
+        display: flex;
+        justify-content: start; /* Distributes space between items */
+    }
+
+    .xitem {
+        padding: 1px;
+    }
+
+</style>

@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Business\ApiService\NewFolder\**" />
+    <Compile Remove="Business\Dosyalar\**" />
+    <Compile Remove="Business\Geneller\Geneller\**" />
+    <Compile Remove="Business\_old\**" />
+    <Compile Remove="Entities\Dosyalar\**" />
+    <Compile Remove="Entities\Faturalar\**" />
+    <Compile Remove="Entities\_old\**" />
+    <EmbeddedResource Remove="Business\ApiService\NewFolder\**" />
+    <EmbeddedResource Remove="Business\Dosyalar\**" />
+    <EmbeddedResource Remove="Business\Geneller\Geneller\**" />
+    <EmbeddedResource Remove="Business\_old\**" />
+    <EmbeddedResource Remove="Entities\Dosyalar\**" />
+    <EmbeddedResource Remove="Entities\Faturalar\**" />
+    <EmbeddedResource Remove="Entities\_old\**" />
+    <None Remove="Business\ApiService\NewFolder\**" />
+    <None Remove="Business\Dosyalar\**" />
+    <None Remove="Business\Geneller\Geneller\**" />
+    <None Remove="Business\_old\**" />
+    <None Remove="Entities\Dosyalar\**" />
+    <None Remove="Entities\Faturalar\**" />
+    <None Remove="Entities\_old\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.72" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+    <PackageReference Include="RestSharp" Version="112.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="By.QueryBuilder.N8">
+      <HintPath>..\_Dll\By.QueryBuilder.N8.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

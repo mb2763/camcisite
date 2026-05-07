@@ -1,0 +1,353 @@
+@page "/login-v3"
+@layout _EmptyLayout
+@inject IJSRuntime js
+@inject AccountManager userService
+@inject AuthenticationStateProvider authStateProvider
+@inject NavigationManager navManager
+
+<DxToastProvider Name="ByToast" MaxToastCount="5" AnimationType="ToastAnimationType.Slide"
+                 HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalEdge.Top" />
+
+
+
+<div class="v3-page">
+    <div class="v3-orb v3-o1"></div>
+    <div class="v3-orb v3-o2"></div>
+
+    <div class="v3-container">
+
+        <!-- SOL: Form paneli (karanlık) -->
+        <div class="v3-form-panel">
+
+            <!-- Logo -->
+            <div class="v3-logo">
+                <svg width="38" height="38" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="4" y="4" width="40" height="40" rx="6" fill="rgba(77,184,255,0.08)" stroke="rgba(77,184,255,0.5)" stroke-width="2"/>
+                    <line x1="4" y1="24" x2="44" y2="24" stroke="rgba(77,184,255,0.4)" stroke-width="1.8"/>
+                    <line x1="24" y1="4" x2="24" y2="44" stroke="rgba(77,184,255,0.4)" stroke-width="1.8"/>
+                    <polygon points="24,20 20,24 24,28 28,24" fill="rgba(77,184,255,0.9)"/>
+                    <circle cx="24" cy="24" r="3.5" fill="rgba(200,240,255,0.9)"/>
+                </svg>
+                <span>CAM SİPARİŞ</span>
+            </div>
+
+            <div class="v3-form-head">
+                <h2>Hoş Geldiniz</h2>
+                <p>Devam etmek için hesabınıza giriş yapın</p>
+            </div>
+
+            <div class="v3-field">
+                <label>Kullanıcı Adı</label>
+                <div class="v3-inp-wrap">
+                    <svg class="v3-ico" width="15" height="15" viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="5" r="3" stroke="rgba(77,184,255,0.75)" stroke-width="1.5"/>
+                        <path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="rgba(77,184,255,0.75)" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                    <input @bind="model.UserName" class="v3-inp" placeholder="Kullanıcı adınız" autocomplete="username"/>
+                </div>
+            </div>
+
+            <div class="v3-field">
+                <label>Şifre</label>
+                <div class="v3-inp-wrap">
+                    <svg class="v3-ico" width="15" height="15" viewBox="0 0 16 16" fill="none">
+                        <rect x="3" y="7" width="10" height="7" rx="2" stroke="rgba(77,184,255,0.75)" stroke-width="1.5"/>
+                        <path d="M5 7V5a3 3 0 016 0v2" stroke="rgba(77,184,255,0.75)" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="8" cy="11" r="1.2" fill="rgba(77,184,255,0.75)"/>
+                    </svg>
+                    <input @bind="model.Password" type="password" class="v3-inp" placeholder="Şifreniz"
+                           @onkeydown="Enter" autocomplete="current-password"/>
+                </div>
+            </div>
+
+            <button @onclick="Authenticate" class="v3-btn" disabled="@IsLoading">
+                @if (IsLoading) {
+                    <span class="v3-spin"></span><span>Giriş yapılıyor...</span>
+                } else {
+                    <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
+                        <path d="M3 9h12M10 4l5 5-5 5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Giriş Yap</span>
+                }
+            </button>
+
+            <div class="v3-form-foot">Cam Sipariş Yönetim Sistemi © 2024</div>
+        </div>
+
+        <!-- SAĞ: Sanat paneli (teal/cyan aksan) -->
+        <div class="v3-art-panel">
+            <div class="v3-art-glow"></div>
+
+            <!-- Daha büyük, daha dramatik cam pencere — teal renk -->
+            <div class="v3-svg-wrap">
+                <svg class="v3-win" viewBox="0 0 380 480" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Dış çerçeve -->
+                    <rect x="8" y="8" width="364" height="464" rx="10"
+                          fill="none" stroke="rgba(0,229,204,0.55)" stroke-width="3"/>
+                    <!-- Yatay çubuklar -->
+                    <line x1="8" y1="168" x2="372" y2="168" stroke="rgba(0,229,204,0.4)" stroke-width="2.5"/>
+                    <line x1="8" y1="316" x2="372" y2="316" stroke="rgba(0,229,204,0.4)" stroke-width="2.5"/>
+                    <!-- Dikey çubuk -->
+                    <line x1="190" y1="8" x2="190" y2="472" stroke="rgba(0,229,204,0.4)" stroke-width="2.5"/>
+
+                    <!-- Panel 1 - Sol Üst -->
+                    <rect x="12" y="12" width="174" height="152" rx="5" fill="rgba(0,229,204,0.04)"/>
+                    <polygon points="12,12 80,12 12,80" fill="rgba(255,255,255,0.05)"/>
+                    <line x1="12" y1="70" x2="70" y2="12" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+                    <line x1="12" y1="110" x2="110" y2="12" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+
+                    <!-- Panel 2 - Sağ Üst (parlak) -->
+                    <rect x="194" y="12" width="174" height="152" rx="5" fill="rgba(0,229,204,0.08)"/>
+                    <polygon points="368,12 300,12 368,80" fill="rgba(255,255,255,0.06)"/>
+                    <line x1="300" y1="12" x2="368" y2="80" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+                    <line x1="230" y1="12" x2="368" y2="150" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+                    <!-- Panel 3 - Sol Orta -->
+                    <rect x="12" y="172" width="174" height="140" rx="5" fill="rgba(0,229,204,0.05)"/>
+                    <polygon points="12,172 85,172 12,245" fill="rgba(255,255,255,0.04)"/>
+                    <line x1="12" y1="230" x2="90" y2="172" stroke="rgba(255,255,255,0.10)" stroke-width="1.5"/>
+
+                    <!-- Panel 4 - Sağ Orta -->
+                    <rect x="194" y="172" width="174" height="140" rx="5" fill="rgba(0,229,204,0.07)"/>
+                    <polygon points="368,172 290,172 368,250" fill="rgba(255,255,255,0.05)"/>
+                    <line x1="250" y1="172" x2="368" y2="290" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+
+                    <!-- Panel 5 - Sol Alt -->
+                    <rect x="12" y="320" width="174" height="148" rx="5" fill="rgba(0,229,204,0.04)"/>
+                    <polygon points="12,320 75,320 12,383" fill="rgba(255,255,255,0.04)"/>
+                    <line x1="12" y1="375" x2="80" y2="320" stroke="rgba(255,255,255,0.09)" stroke-width="1.5"/>
+
+                    <!-- Panel 6 - Sağ Alt (en parlak) -->
+                    <rect x="194" y="320" width="174" height="148" rx="5" fill="rgba(0,229,204,0.11)"/>
+                    <polygon points="194,320 320,320 194,420" fill="rgba(255,255,255,0.07)"/>
+                    <line x1="340" y1="320" x2="368" y2="348" stroke="rgba(255,255,255,0.20)" stroke-width="2"/>
+                    <line x1="260" y1="320" x2="368" y2="428" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+                    <!-- Kavşak elmasları -->
+                    <polygon points="190,164 184,168 190,172 196,168" fill="rgba(0,229,204,0.8)"/>
+                    <polygon points="190,312 184,316 190,320 196,316" fill="rgba(0,229,204,0.8)"/>
+                    <polygon points="4,168 12,164 4,172" fill="rgba(0,229,204,0.5)"/>
+                    <polygon points="376,168 368,164 376,172" fill="rgba(0,229,204,0.5)"/>
+
+                    <!-- Merkez ışık -->
+                    <circle cx="190" cy="242" r="30" fill="rgba(0,229,204,0.06)"/>
+                    <circle cx="190" cy="242" r="18" fill="rgba(0,229,204,0.10)"/>
+                    <circle cx="190" cy="242" r="8"  fill="rgba(0,229,204,0.30)"/>
+                    <circle cx="190" cy="242" r="3.5" fill="rgba(200,255,245,0.95)"/>
+                    <line x1="190" y1="208" x2="190" y2="222" stroke="rgba(0,229,204,0.55)" stroke-width="1.5"/>
+                    <line x1="190" y1="262" x2="190" y2="276" stroke="rgba(0,229,204,0.55)" stroke-width="1.5"/>
+                    <line x1="155" y1="242" x2="170" y2="242" stroke="rgba(0,229,204,0.55)" stroke-width="1.5"/>
+                    <line x1="210" y1="242" x2="225" y2="242" stroke="rgba(0,229,204,0.55)" stroke-width="1.5"/>
+                </svg>
+            </div>
+
+            <!-- Marka yazısı -->
+            <div class="v3-art-brand">
+                <div class="v3-art-diamond">◆</div>
+                <h1 class="v3-art-title">CAM SİPARİŞ</h1>
+                <p class="v3-art-desc">Profesyonel Cam Yönetim Sistemi</p>
+                <div class="v3-art-dots">
+                    <span></span><span class="active"></span><span></span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@code {
+    [Inject] IToastNotificationService ToastService { get; set; }
+    private LoginDTo model = new LoginDTo();
+    bool IsLoading = false;
+
+    private async Task Authenticate() {
+        if (IsLoading) return;
+        IsLoading = true; StateHasChanged();
+        try {
+            var rsUsr = await userService.UserLoginAsyn(model);
+            if (rsUsr.IsError) { MesajHataToast(rsUsr.Message); return; }
+            Kullanici pers = rsUsr.Data;
+            string rolu = pers.Admin ? RolTuru.admin.ToString() : rsUsr.Data.Rolu.ToString();
+            var authProvider = (ByAuthService)authStateProvider;
+            await authProvider.LoginAsync(new UserSession {
+                id = pers.Id.ToString(), UserName = pers.KullaniciAdi,
+                Name = pers.Adi, SurName = pers.Soyadi, Role = rolu, Subesi = pers.Subesi,
+            }, new List<UserPermission>());
+            MesajSuccessToast("Giriş Yapıldı");
+            navManager.NavigateTo("/", true);
+        } finally { IsLoading = false; StateHasChanged(); }
+    }
+
+    public async void Enter(KeyboardEventArgs e) {
+        if (e.Code == "Enter" || e.Code == "NumpadEnter") await Authenticate();
+    }
+    public void MesajHataToast(string mesaj, string baslik = "Hata") {
+        ToastService.ShowToast(new ToastOptions {
+            ProviderName = "ByToast", Title = baslik, Text = mesaj,
+            ThemeMode = ToastThemeMode.Pastel, RenderStyle = ToastRenderStyle.Danger,
+        }); StateHasChanged();
+    }
+    private void MesajSuccessToast(string mesaj, string baslik = "Onay") {
+        ToastService.ShowToast(new ToastOptions {
+            ProviderName = "ByToast", Title = baslik, Text = mesaj,
+            ThemeMode = ToastThemeMode.Pastel, RenderStyle = ToastRenderStyle.Success,
+        }); StateHasChanged();
+    }
+}
+
+<style>
+    .v3-page {
+        min-height: 100vh;
+        background: radial-gradient(ellipse at 70% 40%, #0c2040 0%, #040d1e 55%, #020810 100%);
+        display: flex; align-items: center; justify-content: center;
+        position: relative; overflow: hidden;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        padding: 20px;
+    }
+
+    .v3-orb { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(100px); }
+    .v3-o1 {
+        width: 500px; height: 500px; top: -120px; right: 30%;
+        background: radial-gradient(circle, rgba(0,229,204,0.10) 0%, transparent 70%);
+    }
+    .v3-o2 {
+        width: 400px; height: 400px; bottom: -80px; left: 30%;
+        background: radial-gradient(circle, rgba(0,100,200,0.12) 0%, transparent 70%);
+    }
+
+    .v3-container {
+        position: relative; z-index: 2;
+        display: grid; grid-template-columns: 400px 1fr;
+        max-width: 1040px; width: 100%; min-height: 600px;
+        border: 1px solid rgba(0,229,204,0.16);
+        border-radius: 22px; overflow: hidden;
+        box-shadow: 0 40px 80px rgba(0,0,0,0.65), 0 0 0 1px rgba(0,229,204,0.06);
+        animation: v3-fade .75s ease both;
+    }
+    @@keyframes v3-fade { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ── Form paneli (SOL) ── */
+    .v3-form-panel {
+        padding: 44px 40px;
+        background: linear-gradient(180deg, rgba(8,22,48,0.98) 0%, rgba(4,12,28,0.99) 100%);
+        border-right: 1px solid rgba(0,229,204,0.1);
+        display: flex; flex-direction: column; justify-content: center;
+    }
+
+    .v3-logo {
+        display: flex; align-items: center; gap: 10px; margin-bottom: 32px;
+        font-size: .82rem; font-weight: 800; letter-spacing: 1.5px; color: #dceeff;
+    }
+
+    .v3-form-head { margin-bottom: 28px; }
+    .v3-form-head h2 { margin: 0 0 6px; font-size: 1.65rem; font-weight: 800; color: #fff; }
+    .v3-form-head p { margin: 0; font-size: .84rem; color: rgba(148,200,232,0.5); }
+
+    .v3-field { margin-bottom: 18px; }
+    .v3-field label {
+        display: block; margin-bottom: 7px; font-size: .75rem; font-weight: 700;
+        color: rgba(148,200,232,0.65); letter-spacing: .6px;
+    }
+    .v3-inp-wrap { position: relative; }
+    .v3-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+    .v3-inp {
+        width: 100%; padding: 13px 14px 13px 38px;
+        background: rgba(5,15,38,0.8);
+        border: 1px solid rgba(77,184,255,0.22);
+        border-radius: 11px; color: #dceeff; font-size: .92rem;
+        outline: none; transition: all .2s; font-family: inherit;
+    }
+    .v3-inp:focus {
+        border-color: rgba(0,229,204,0.55);
+        background: rgba(0,20,55,0.85);
+        box-shadow: 0 0 0 3px rgba(0,229,204,0.1);
+    }
+    .v3-inp::placeholder { color: rgba(148,200,232,0.25); }
+
+    .v3-btn {
+        width: 100%; padding: 14px;
+        background: linear-gradient(135deg, #0d7055, #0ea5e9);
+        border: none; border-radius: 12px; color: #fff;
+        font-size: .95rem; font-weight: 700; font-family: inherit;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        cursor: pointer; margin-top: 8px;
+        box-shadow: 0 6px 22px rgba(0,180,130,0.3);
+        transition: all .22s;
+    }
+    .v3-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(0,200,150,0.45);
+    }
+    .v3-btn:disabled { opacity: .65; cursor: not-allowed; }
+    .v3-spin {
+        width: 15px; height: 15px; border-radius: 50%;
+        border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff;
+        animation: v3-sp .7s linear infinite; display: inline-block;
+    }
+    @@keyframes v3-sp { to { transform: rotate(360deg); } }
+
+    .v3-form-foot {
+        margin-top: 30px; font-size: .72rem;
+        color: rgba(148,200,232,0.28); text-align: center;
+    }
+
+    /* ── Sanat paneli (SAĞ) ── */
+    .v3-art-panel {
+        position: relative; overflow: hidden;
+        background: linear-gradient(160deg, rgba(0,50,40,0.18) 0%, rgba(0,20,40,0.12) 100%);
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        padding: 32px 24px; gap: 24px;
+    }
+
+    .v3-art-glow {
+        position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(ellipse at 60% 40%, rgba(0,229,204,0.08) 0%, transparent 65%);
+    }
+
+    .v3-svg-wrap {
+        filter: drop-shadow(0 0 28px rgba(0,229,204,0.28));
+        animation: v3-float 7s ease-in-out infinite;
+        position: relative; z-index: 1; max-width: 300px; width: 100%;
+    }
+    .v3-win { width: 100%; height: auto; display: block; }
+    @@keyframes v3-float {
+        0%,100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+    }
+
+    .v3-art-brand { text-align: center; position: relative; z-index: 1; }
+    .v3-art-diamond {
+        font-size: 1.3rem; color: #00e5cc;
+        text-shadow: 0 0 20px rgba(0,229,204,0.8);
+        animation: v3-glow 3s ease-in-out infinite;
+        margin-bottom: 6px;
+    }
+    @@keyframes v3-glow {
+        0%,100% { text-shadow: 0 0 16px rgba(0,229,204,0.6); }
+        50% { text-shadow: 0 0 36px rgba(0,229,204,1), 0 0 50px rgba(0,229,204,0.4); }
+    }
+    .v3-art-title {
+        margin: 0; font-size: 1.85rem; font-weight: 900; letter-spacing: 3px;
+        color: #fff; text-shadow: 0 0 24px rgba(0,229,204,0.35);
+    }
+    .v3-art-desc { margin: 6px 0 0; font-size: .78rem; color: rgba(0,229,204,0.55); letter-spacing: 0.5px; }
+    .v3-art-dots { display: flex; gap: 7px; justify-content: center; margin-top: 14px; }
+    .v3-art-dots span {
+        width: 6px; height: 6px; border-radius: 50%;
+        background: rgba(0,229,204,0.2);
+    }
+    .v3-art-dots span.active { background: #00e5cc; width: 18px; border-radius: 3px; }
+
+    /* Responsive */
+    @@media (max-width: 860px) {
+        .v3-container { grid-template-columns: 1fr; }
+        .v3-art-panel { min-height: 260px; padding: 24px; }
+        .v3-svg-wrap { max-width: 200px; }
+        .v3-form-panel { padding: 32px 28px; }
+    }
+    @@media (max-width: 480px) {
+        .v3-page { padding: 12px; }
+        .v3-container { border-radius: 16px; }
+    }
+</style>

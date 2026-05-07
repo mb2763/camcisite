@@ -1,0 +1,87 @@
+﻿
+@inherits BasePagePopup
+@inject IKullaniciService personelService
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+<ByMessageBoxWin @ref="@MsgBoxW" ByShowCancelButton="MsgBoxShowCancelButton" />
+@if (!ShowPopup) {
+
+} else if (IsLoaded) {
+    <ByLoadingV1 />
+} else {
+
+    <ByPopup IsShowPopup="@ShowPopup" ByPageHeader="Şifre Değiştir" ByOkButtonText="Kaydet" ByWindowButtonClick="@WindowButton_Click"
+             ByWidth="@windowWidth" ByHeight="300" ByShowCancelButton="@true" ByShowOkButton="@kaydetButonuGoster">
+        <PageContent>
+            <ByGridLayout ByColumnCount="3" ByRowCount="6" ByColumnWidths="@ColumnWidths( "130","130")" ByRowHeights="@RowHeights()">
+                <Items>
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="3" ByRowIndex="0">
+                        <Items>
+                            <ByTextBox ByCaption="Kullanici Adi" @bind-Value="@Model.KullaniciAdi" ByReadOnly="true" />
+                        </Items>
+                    </ByGridLayoutItem>
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="3" ByRowIndex="1">
+                        <Items>
+                            <ByTextBox ByCaption="Adı" @bind-Value="@Model.Adi" ByReadOnly="true" />
+                        </Items>
+                    </ByGridLayoutItem>
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="3" ByRowIndex="2">
+                        <Items>
+                            <ByTextBox ByCaption="Soyadı" @bind-Value="@Model.Soyadi" ByReadOnly="true" />
+                        </Items>
+                    </ByGridLayoutItem>
+
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="3" ByRowIndex="3">
+                        <Items>
+                            <ByTextBox ByCaption="Eski Şifre" @bind-Value="@eskiSifre" ByReadOnly="false" IsPassword="true" />
+                        </Items>
+                    </ByGridLayoutItem>
+
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="3" ByRowIndex="4">
+                        <Items>
+                            <ByTextBox ByCaption="Yeni Şifre" @bind-Value="yeniSifre" ByReadOnly="false" IsPassword="true" />
+                        </Items>
+                    </ByGridLayoutItem>
+
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="3" ByRowIndex="5">
+                        <Items>
+                            <ByTextBox ByCaption="Yeni Şifre Tekrar" @bind-Value="@yeniSifreDogrula" ByReadOnly="false" IsPassword="true" />
+                        </Items>
+                    </ByGridLayoutItem>
+                </Items>
+            </ByGridLayout>
+        </PageContent>
+
+    </ByPopup>
+}
+@code {
+    Kullanici Model = new Kullanici(true);
+    bool kaydetButonuGoster = true;
+    string eskiSifre = "";
+    string yeniSifre = "";
+    string yeniSifreDogrula = "";
+    string AdiSoyadi = "";
+    string UserName = "";
+    string windowWidth = "90%";
+    protected override void OnInitialized () {
+
+        if (IsMobile) {
+            windowWidth = "95%";
+        } else {
+            windowWidth = "600";
+        }
+        IsLoaded = false;
+    }
+
+    async void WindowButton_Click(bool OkOrCancel) {
+        if (OkOrCancel) {
+            var rs = await KullaniciSifreGuncelle();
+            if (rs) {
+                ShowPopup = false;
+                this.StateHasChanged();
+            }
+        } else {
+            ShowPopup = false;
+            this.StateHasChanged();
+        }
+    }
+} 

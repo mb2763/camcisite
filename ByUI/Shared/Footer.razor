@@ -1,0 +1,56 @@
+﻿<div class="@CssClass cam-footer-host">
+    <div class="cam-footer-glow"></div>
+    <div class="cam-footer-inner">
+        <span class="cam-footer-brand">
+            <svg width="11" height="11" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="12,2 22,9 19,20 5,20 2,9" fill="rgba(77,184,255,0.3)" stroke="#4db8ff" stroke-width="1.8" />
+            </svg>
+            CAM SİPARİŞ PROJESİ
+        </span>
+        <span class="cam-footer-ip">@IpAdres</span>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public string? IpAdres { get; set; }
+}
+
+<style>
+    .footer {
+        position: fixed;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        background: linear-gradient(90deg, #0f2540 0%, #173354 60%, #0f2540 100%);
+        color: #6a9ab8;
+        font-size: 0.75rem;
+        z-index: 50;
+    }
+
+    .cam-footer-glow {
+        height: 1px;
+        background: linear-gradient(90deg, transparent 0%, rgba(77,184,255,0.45) 30%, rgba(0,229,255,0.65) 50%, rgba(77,184,255,0.45) 70%, transparent 100%);
+    }
+
+    .cam-footer-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 16px;
+    }
+
+    .cam-footer-brand {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #7ab8d8;
+        letter-spacing: 0.8px;
+        font-weight: 500;
+    }
+
+    .cam-footer-ip {
+        color: #4a7a95;
+        font-size: 0.7rem;
+    }
+</style>

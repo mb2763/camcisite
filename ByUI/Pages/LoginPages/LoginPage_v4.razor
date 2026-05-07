@@ -1,0 +1,282 @@
+@page "/login-v4"
+@layout _EmptyLayout
+@inject IJSRuntime js
+@inject AccountManager userService
+@inject AuthenticationStateProvider authStateProvider
+@inject NavigationManager navManager
+
+<DxToastProvider Name="ByToast" MaxToastCount="5" AnimationType="ToastAnimationType.Slide"
+                 HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalEdge.Top" />
+
+
+
+<div class="v4-page">
+
+    <!-- Arka plan dekorasyon -->
+    <div class="v4-bg-left"></div>
+    <div class="v4-bg-right"></div>
+
+    <div class="v4-center">
+
+        <!-- Logo alanı -->
+        <div class="v4-logo-wrap">
+            <div class="v4-logo-icon">
+                <svg width="36" height="36" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="5" y="5" width="50" height="50" rx="8"
+                          fill="rgba(26,111,212,0.1)" stroke="#1a6fd4" stroke-width="2"/>
+                    <line x1="5"  y1="30" x2="55" y2="30" stroke="rgba(26,111,212,0.5)" stroke-width="2"/>
+                    <line x1="30" y1="5"  x2="30" y2="55" stroke="rgba(26,111,212,0.5)" stroke-width="2"/>
+                    <polygon points="30,26 26,30 30,34 34,30" fill="#1a6fd4"/>
+                    <circle cx="30" cy="30" r="3.5" fill="rgba(200,230,255,0.9)"/>
+                </svg>
+            </div>
+            <div class="v4-logo-text">
+                <div class="v4-logo-name">CAM SİPARİŞ</div>
+                <div class="v4-logo-sub">Yönetim Sistemi</div>
+            </div>
+        </div>
+
+        <!-- Kart -->
+        <div class="v4-card">
+
+            <!-- Üst mavi çizgi -->
+            <div class="v4-card-bar"></div>
+
+            <div class="v4-card-inner">
+                <div class="v4-card-head">
+                    <h2>Giriş Yap</h2>
+                    <p>Hesabınıza erişmek için bilgilerinizi girin</p>
+                </div>
+
+                <div class="v4-field">
+                    <label for="v4u">Kullanıcı Adı</label>
+                    <div class="v4-inp-wrap">
+                        <svg class="v4-ico" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <circle cx="8" cy="5" r="3" stroke="#64748b" stroke-width="1.5"/>
+                            <path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                        <input id="v4u" @bind="model.UserName" class="v4-inp" placeholder="Kullanıcı adınız" autocomplete="username"/>
+                    </div>
+                </div>
+
+                <div class="v4-field">
+                    <label for="v4p">Şifre</label>
+                    <div class="v4-inp-wrap">
+                        <svg class="v4-ico" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <rect x="3" y="7" width="10" height="7" rx="2" stroke="#64748b" stroke-width="1.5"/>
+                            <path d="M5 7V5a3 3 0 016 0v2" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+                            <circle cx="8" cy="11" r="1.2" fill="#64748b"/>
+                        </svg>
+                        <input id="v4p" @bind="model.Password" type="password" class="v4-inp" placeholder="Şifreniz"
+                               @onkeydown="Enter" autocomplete="current-password"/>
+                    </div>
+                </div>
+
+                <button @onclick="Authenticate" class="v4-btn" disabled="@IsLoading">
+                    @if (IsLoading) {
+                        <span class="v4-spin"></span><span>Giriş yapılıyor...</span>
+                    } else {
+                        <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
+                            <path d="M3 9h12M10 4l5 5-5 5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>Giriş Yap</span>
+                    }
+                </button>
+
+                <div class="v4-divider"><span>Cam Sipariş Yönetim Sistemi</span></div>
+
+                <div class="v4-features">
+                    <div class="v4-feat">
+                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                            <rect x="2" y="2" width="16" height="16" rx="3" fill="rgba(26,111,212,0.12)" stroke="rgba(26,111,212,0.6)" stroke-width="1.4"/>
+                            <line x1="2" y1="10" x2="18" y2="10" stroke="rgba(26,111,212,0.4)" stroke-width="1.2"/>
+                            <line x1="10" y1="2" x2="10" y2="18" stroke="rgba(26,111,212,0.4)" stroke-width="1.2"/>
+                        </svg>
+                        <span>Sipariş Takibi</span>
+                    </div>
+                    <div class="v4-feat">
+                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                            <rect x="4" y="2" width="12" height="16" rx="2" stroke="rgba(26,111,212,0.6)" stroke-width="1.4" fill="rgba(26,111,212,0.12)"/>
+                            <line x1="7" y1="7" x2="13" y2="7" stroke="rgba(26,111,212,0.5)" stroke-width="1.2"/>
+                            <line x1="7" y1="10" x2="13" y2="10" stroke="rgba(26,111,212,0.35)" stroke-width="1"/>
+                            <line x1="7" y1="13" x2="11" y2="13" stroke="rgba(26,111,212,0.35)" stroke-width="1"/>
+                        </svg>
+                        <span>Fatura Yönetimi</span>
+                    </div>
+                    <div class="v4-feat">
+                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                            <path d="M10 2L18 7V13L10 18L2 13V7Z" fill="rgba(26,111,212,0.1)" stroke="rgba(26,111,212,0.6)" stroke-width="1.4"/>
+                            <circle cx="10" cy="10" r="3" fill="rgba(26,111,212,0.4)"/>
+                        </svg>
+                        <span>Kontrol Raporu</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="v4-foot">© 2024 Cam Sipariş Projesi — Tüm hakları saklıdır</div>
+    </div>
+</div>
+
+@code {
+    [Inject] IToastNotificationService ToastService { get; set; }
+    private LoginDTo model = new LoginDTo();
+    bool IsLoading = false;
+
+    private async Task Authenticate() {
+        if (IsLoading) return;
+        IsLoading = true; StateHasChanged();
+        try {
+            var rsUsr = await userService.UserLoginAsyn(model);
+            if (rsUsr.IsError) { MesajHataToast(rsUsr.Message); return; }
+            Kullanici pers = rsUsr.Data;
+            string rolu = pers.Admin ? RolTuru.admin.ToString() : rsUsr.Data.Rolu.ToString();
+            var authProvider = (ByAuthService)authStateProvider;
+            await authProvider.LoginAsync(new UserSession {
+                id = pers.Id.ToString(), UserName = pers.KullaniciAdi,
+                Name = pers.Adi, SurName = pers.Soyadi, Role = rolu, Subesi = pers.Subesi,
+            }, new List<UserPermission>());
+            MesajSuccessToast("Giriş Yapıldı");
+            navManager.NavigateTo("/", true);
+        } finally { IsLoading = false; StateHasChanged(); }
+    }
+
+    public async void Enter(KeyboardEventArgs e) {
+        if (e.Code == "Enter" || e.Code == "NumpadEnter") await Authenticate();
+    }
+    public void MesajHataToast(string mesaj, string baslik = "Hata") {
+        ToastService.ShowToast(new ToastOptions {
+            ProviderName = "ByToast", Title = baslik, Text = mesaj,
+            ThemeMode = ToastThemeMode.Pastel, RenderStyle = ToastRenderStyle.Danger,
+        }); StateHasChanged();
+    }
+    private void MesajSuccessToast(string mesaj, string baslik = "Onay") {
+        ToastService.ShowToast(new ToastOptions {
+            ProviderName = "ByToast", Title = baslik, Text = mesaj,
+            ThemeMode = ToastThemeMode.Pastel, RenderStyle = ToastRenderStyle.Success,
+        }); StateHasChanged();
+    }
+}
+
+<style>
+    .v4-page {
+        min-height: 100vh;
+        background: #f1f5f9;
+        display: flex; align-items: center; justify-content: center;
+        position: relative; overflow: hidden;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        padding: 20px;
+    }
+
+    /* Dekoratif açık mavi köşeler */
+    .v4-bg-left {
+        position: absolute; top: 0; left: 0; width: 45%; height: 100%;
+        background: linear-gradient(135deg, rgba(219,234,254,0.6) 0%, transparent 60%);
+        pointer-events: none;
+    }
+    .v4-bg-right {
+        position: absolute; bottom: 0; right: 0; width: 40%; height: 60%;
+        background: linear-gradient(315deg, rgba(186,230,255,0.4) 0%, transparent 55%);
+        pointer-events: none;
+    }
+
+    .v4-center {
+        position: relative; z-index: 2;
+        display: flex; flex-direction: column; align-items: center;
+        width: 100%; max-width: 420px;
+    }
+
+    /* Logo */
+    .v4-logo-wrap {
+        display: flex; align-items: center; gap: 14px;
+        margin-bottom: 28px;
+    }
+    .v4-logo-icon {
+        width: 52px; height: 52px; display: flex; align-items: center; justify-content: center;
+        background: #fff; border-radius: 14px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .v4-logo-name { font-size: 1.05rem; font-weight: 800; letter-spacing: 1.5px; color: #0d1b2a; }
+    .v4-logo-sub  { font-size: .75rem; color: #64748b; letter-spacing: 0.3px; }
+
+    /* Kart */
+    .v4-card {
+        width: 100%; background: #fff;
+        border-radius: 20px; overflow: hidden;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.12), 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .v4-card-bar { height: 4px; background: linear-gradient(90deg, #1a6fd4, #38bdf8, #0ea5e9); }
+    .v4-card-inner { padding: 32px 32px 28px; }
+
+    .v4-card-head { margin-bottom: 26px; }
+    .v4-card-head h2 { margin: 0 0 6px; font-size: 1.6rem; font-weight: 800; color: #0d1b2a; }
+    .v4-card-head p  { margin: 0; font-size: .84rem; color: #64748b; }
+
+    .v4-field { margin-bottom: 18px; }
+    .v4-field label {
+        display: block; margin-bottom: 7px; font-size: .78rem; font-weight: 700;
+        color: #334155; letter-spacing: .2px;
+    }
+    .v4-inp-wrap { position: relative; }
+    .v4-ico { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+    .v4-inp {
+        width: 100%; padding: 13px 14px 13px 40px;
+        background: #f8fafc;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 11px; color: #0d1b2a; font-size: .93rem;
+        outline: none; transition: all .2s; font-family: inherit;
+    }
+    .v4-inp:focus {
+        border-color: #1a6fd4; background: #fff;
+        box-shadow: 0 0 0 4px rgba(26,111,212,0.1);
+    }
+    .v4-inp::placeholder { color: #94a3b8; }
+
+    .v4-btn {
+        width: 100%; padding: 14px;
+        background: linear-gradient(135deg, #1a6fd4, #0ea5e9);
+        border: none; border-radius: 11px; color: #fff;
+        font-size: .95rem; font-weight: 700; font-family: inherit;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        cursor: pointer; margin-top: 6px;
+        box-shadow: 0 6px 18px rgba(26,111,212,0.35);
+        transition: all .22s; letter-spacing: .3px;
+    }
+    .v4-btn:hover:not(:disabled) {
+        transform: translateY(-2px); box-shadow: 0 10px 28px rgba(26,111,212,0.48);
+    }
+    .v4-btn:disabled { opacity: .65; cursor: not-allowed; }
+    .v4-spin {
+        width: 15px; height: 15px; border-radius: 50%;
+        border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff;
+        animation: v4-sp .7s linear infinite; display: inline-block;
+    }
+    @@keyframes v4-sp { to { transform: rotate(360deg); } }
+
+    .v4-divider {
+        display: flex; align-items: center; gap: 10px;
+        margin: 22px 0 18px; font-size: .73rem; color: #94a3b8;
+    }
+    .v4-divider::before, .v4-divider::after {
+        content: ''; flex: 1; height: 1px; background: #e2e8f0;
+    }
+
+    .v4-features { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .v4-feat {
+        display: flex; align-items: center; gap: 6px;
+        font-size: .75rem; color: #64748b;
+        background: #f8fafc; border: 1px solid #e2e8f0;
+        border-radius: 8px; padding: 6px 10px;
+    }
+
+    .v4-foot {
+        margin-top: 22px; font-size: .72rem;
+        color: #94a3b8; text-align: center;
+    }
+
+    @@media (max-width: 480px) {
+        .v4-card-inner { padding: 24px 20px 20px; }
+        .v4-features { display: none; }
+    }
+</style>

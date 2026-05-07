@@ -1,0 +1,300 @@
+@using By.Business.Managers
+@using By.Entities.CamSiparis
+@using ByUI.Pages.BasePages
+@using System.Text.Json
+@inherits BasePagePopup
+@inject SatisSiparisManager SipMng
+
+<ByMessageBoxWin @ref="@MsgBoxW" ByShowCancelButton="MsgBoxShowCancelButton" />
+
+@if (ShowPopup && Mdl != null) {
+    <div class="dze-overlay" @onclick:stopPropagation>
+        <div class="dze-panel">
+            <div class="dze-header">
+                <h5 class="dze-title">@(IsYeni ? "Yeni Dizayn" : "Dizayn Düzenle") — @Mdl.Adi</h5>
+                <div class="dze-header-acts">
+                    <button class="btn btn-sm btn-outline-info" @onclick="OnizlemeYap">👁 Önizle</button>
+                    <button class="btn btn-sm btn-success" @onclick="Kaydet" disabled="@IsSaving">💾 Kaydet</button>
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="Kapat">✕ Kapat</button>
+                </div>
+            </div>
+
+            <div class="dze-tabs">
+                <button class="dze-tab @(Tab == "genel" ? "active" : "")" @onclick='() => Tab = "genel"'>Genel</button>
+                <button class="dze-tab @(Tab == "sirket" ? "active" : "")" @onclick='() => Tab = "sirket"'>Şirket / Başlık</button>
+                <button class="dze-tab @(Tab == "bilgi" ? "active" : "")" @onclick='() => Tab = "bilgi"'>Bilgi Alanları</button>
+                <button class="dze-tab @(Tab == "sutun" ? "active" : "")" @onclick='() => Tab = "sutun"'>Sütunlar</button>
+                <button class="dze-tab @(Tab == "altbilgi" ? "active" : "")" @onclick='() => Tab = "altbilgi"'>Toplam / İmza / Sayfa</button>
+            </div>
+
+            <div class="dze-body">
+                @* ── GENEL ── *@
+                @if (Tab == "genel") {
+                    <div class="dze-form-grid">
+                        <div class="dze-field"><label>Dizayn Adı</label>
+                            <input class="form-control" @bind="Mdl.Adi" placeholder="örn. Standart Sipariş" /></div>
+                        <div class="dze-field"><label>Dizayn Tipi</label>
+                            <select class="form-select" @bind="Mdl.DizaynTipi">
+                                <option value="Siparis">Sipariş Fişi (fiyatlı)</option>
+                                <option value="Ucretsiz">Teslim Fişi (fiyatsız)</option>
+                            </select></div>
+                        <div class="dze-field dze-col-2"><label>Açıklama</label>
+                            <input class="form-control" @bind="Mdl.Aciklama" /></div>
+                        <div class="dze-field"><label class="dze-cb"><input type="checkbox" @bind="Mdl.VarsayilanMi" /> Bu tip için varsayılan</label></div>
+                        <div class="dze-field"><label class="dze-cb"><input type="checkbox" @bind="Mdl.Aktif" /> Aktif</label></div>
+                    </div>
+                }
+
+                @* ── SIRKET / BASLIK ── *@
+                @if (Tab == "sirket") {
+                    <div class="dze-form-grid">
+                        <div class="dze-field"><label>Şirket Başlık</label><input class="form-control" @bind="Cfg.Sirket.Baslik" /></div>
+                        <div class="dze-field"><label>Alt Başlık</label><input class="form-control" @bind="Cfg.Sirket.AltBaslik" /></div>
+                        <div class="dze-field"><label>Fiş Başlığı</label><input class="form-control" @bind="Cfg.Sirket.FisBaslik" /></div>
+                        <div class="dze-field"><label>Fiş Başlık Rengi</label><input type="color" class="form-control form-control-color" @bind="Cfg.Sirket.BaslikRengi" /></div>
+                        <div class="dze-field dze-col-2"><label>Logo URL</label><input class="form-control" @bind="Cfg.Sirket.LogoUrl" placeholder="/images/TMG-logo.png" /></div>
+                        <div class="dze-field"><label class="dze-cb"><input type="checkbox" @bind="Cfg.Sirket.LogoGoster" /> Logo göster</label></div>
+                    </div>
+                }
+
+                @* ── BILGI ALANLARI ── *@
+                @if (Tab == "bilgi") {
+                    <div class="dze-cb-grid">
+                        <label class="dze-cb"><input type="checkbox" @bind="Cfg.Bilgi.SipNoGoster" /> Sipariş No</label>
+                        <label class="dze-cb"><input type="checkbox" @bind="Cfg.Bilgi.TarihGoster" /> Tarih</label>
+                        <label class="dze-cb"><input type="checkbox" @bind="Cfg.Bilgi.TeslimTarihGoster" /> Teslim Tarihi</label>
+                        <label class="dze-cb"><input type="checkbox" @bind="Cfg.Bilgi.CariUnvanGoster" /> Cari Ünvanı</label>
+                        <label class="dze-cb"><input type="checkbox" @bind="Cfg.Bilgi.MusteriAdiGoster" /> Müşteri Adı</label>
+                        <label class="dze-cb"><input type="checkbox" @bind="Cfg.Bilgi.BelgeNoGoster" /> Belge No</label>
+                        <label class="dze-cb"><input type="checkbox" @bind="Cfg.Bilgi.AciklamaGoster" /> Açıklama</label>
+                    </div>
+                }
+
+                @* ── SUTUNLAR ── *@
+                @if (Tab == "sutun") {
+                    <div class="dze-sutun-toolbar">
+                        <small class="text-muted">Sütunları aktif/pasif yap, başlık/genişlik düzenle, sırayı yukarı-aşağı butonlarıyla değiştir.</small>
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="VarsayilanaDon">↺ Varsayılan Sütunlar</button>
+                    </div>
+                    <table class="dze-sutun-tbl">
+                        <thead>
+                            <tr>
+                                <th style="width:40px">Sıra</th>
+                                <th style="width:55px">Görünür</th>
+                                <th>Alan</th>
+                                <th>Başlık</th>
+                                <th style="width:90px">Genişlik (mm)</th>
+                                <th style="width:110px">Hizalama</th>
+                                <th style="width:90px"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ var sirali = Cfg.Sutunlar.OrderBy(s => s.Sira).ToList(); }
+                            @for (int i = 0; i < sirali.Count; i++) {
+                                var s = sirali[i];
+                                var idx = i;
+                                <tr>
+                                    <td class="dze-sira">@s.Sira</td>
+                                    <td class="text-center"><input type="checkbox" @bind="s.Gorunur" /></td>
+                                    <td><code>@s.Alan</code></td>
+                                    <td><input class="form-control form-control-sm" @bind="s.Baslik" /></td>
+                                    <td><input type="number" min="4" max="80" class="form-control form-control-sm" @bind="s.GenislikMm" /></td>
+                                    <td>
+                                        <select class="form-select form-select-sm" @bind="s.Hizalama">
+                                            <option value="left">Sol</option>
+                                            <option value="center">Orta</option>
+                                            <option value="right">Sağ</option>
+                                        </select>
+                                    </td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-outline-secondary" disabled="@(idx == 0)" @onclick="() => Yukari(idx)" title="Yukarı">▲</button>
+                                        <button class="btn btn-sm btn-outline-secondary" disabled="@(idx == sirali.Count - 1)" @onclick="() => Asagi(idx)" title="Aşağı">▼</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+
+                @* ── TOPLAM / IMZA / SAYFA ── *@
+                @if (Tab == "altbilgi") {
+                    <div class="dze-section">
+                        <h6>Toplamlar</h6>
+                        <div class="dze-cb-grid">
+                            <label class="dze-cb"><input type="checkbox" @bind="Cfg.Toplamlar.Goster" /> Toplam alanını göster</label>
+                            <label class="dze-cb"><input type="checkbox" @bind="Cfg.Toplamlar.AraToplamGoster" /> Ara Toplam</label>
+                            <label class="dze-cb"><input type="checkbox" @bind="Cfg.Toplamlar.KdvGoster" /> KDV</label>
+                            <label class="dze-cb"><input type="checkbox" @bind="Cfg.Toplamlar.GenelToplamGoster" /> Genel Toplam</label>
+                        </div>
+                    </div>
+                    <div class="dze-section">
+                        <h6>İmza Alanı</h6>
+                        <div class="dze-form-grid">
+                            <div class="dze-field"><label class="dze-cb"><input type="checkbox" @bind="Cfg.Imza.Goster" /> İmza alanını göster</label></div>
+                            <div class="dze-field"></div>
+                            <div class="dze-field"><label>Sol Etiket</label><input class="form-control" @bind="Cfg.Imza.Sol" /></div>
+                            <div class="dze-field"><label>Sağ Etiket</label><input class="form-control" @bind="Cfg.Imza.Sag" /></div>
+                        </div>
+                    </div>
+                    <div class="dze-section">
+                        <h6>Footer / Notlar</h6>
+                        <div class="dze-form-grid">
+                            <div class="dze-field"><label class="dze-cb"><input type="checkbox" @bind="Cfg.Footer.Goster" /> Footer'ı göster</label></div>
+                            <div class="dze-field"></div>
+                            <div class="dze-field dze-col-2"><label>Footer Notu</label><input class="form-control" @bind="Cfg.Footer.Not" placeholder="örn. iade kabul edilmez" /></div>
+                        </div>
+                    </div>
+                    <div class="dze-section">
+                        <h6>Sayfa Ayarları</h6>
+                        <div class="dze-form-grid">
+                            <div class="dze-field"><label>Yönlendirme</label>
+                                <select class="form-select" @bind="Cfg.Sayfa.Yon">
+                                    <option value="Portrait">Dikey (A4)</option>
+                                    <option value="Landscape">Yatay (A4)</option>
+                                </select></div>
+                            <div class="dze-field"><label>Kenar Boşluğu (mm)</label>
+                                <input type="number" min="0" max="30" class="form-control" @bind="Cfg.Sayfa.KenarBoslukMm" /></div>
+                            <div class="dze-field"><label>Yazı Boyutu (pt)</label>
+                                <input type="number" min="6" max="14" class="form-control" @bind="Cfg.Sayfa.FontPt" /></div>
+                        </div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(MesajMetni)) {
+                    <div class="alert @(MesajBasarili ? "alert-success" : "alert-danger") mt-2">@MesajMetni</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <Pop_SatisSiparisYazdirDinamik @ref="popOnizleme" />
+}
+
+<style>
+    .dze-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 1060; display: flex; align-items: center; justify-content: center; }
+    .dze-panel { background: #fff; width: 95vw; max-width: 1100px; height: 90vh; display: flex; flex-direction: column; border-radius: 10px; box-shadow: 0 12px 48px rgba(0,0,0,.4); overflow: hidden; }
+    .dze-header { padding: .65rem 1rem; background: #0f2540; color: #dceeff; display: flex; justify-content: space-between; align-items: center; }
+    .dze-title { margin: 0; font-size: 1rem; font-weight: 600; }
+    .dze-header-acts { display: flex; gap: .4rem; }
+    .dze-header-acts .btn-success { background: #00875a; border-color: #00875a; }
+
+    .dze-tabs { display: flex; border-bottom: 1px solid #dee2e6; background: #f5f7fa; padding: 0 .5rem; overflow-x: auto; }
+    .dze-tab { background: transparent; border: none; padding: .55rem 1rem; font-size: .88rem; color: #555; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+    .dze-tab:hover { color: #1565c0; }
+    .dze-tab.active { color: #1565c0; border-bottom-color: #1565c0; font-weight: 600; }
+
+    .dze-body { flex: 1; overflow: auto; padding: 1rem 1.25rem; background: #fafbfc; }
+
+    .dze-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem 1rem; }
+    .dze-field { display: flex; flex-direction: column; gap: .2rem; }
+    .dze-field label { font-size: .78rem; color: #555; font-weight: 500; }
+    .dze-col-2 { grid-column: span 2; }
+    .dze-cb { display: flex; align-items: center; gap: .4rem; font-size: .88rem; cursor: pointer; user-select: none; }
+    .dze-cb input { width: 16px; height: 16px; }
+
+    .dze-cb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .5rem .9rem; }
+
+    .dze-section { margin-bottom: 1.25rem; padding: .75rem 1rem; background: #fff; border: 1px solid #e6eaf0; border-radius: 6px; }
+    .dze-section h6 { margin: 0 0 .6rem 0; font-size: .92rem; color: #1565c0; font-weight: 600; }
+
+    .dze-sutun-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
+    .dze-sutun-tbl { width: 100%; border-collapse: collapse; font-size: .85rem; background: #fff; border: 1px solid #e6eaf0; }
+    .dze-sutun-tbl th { background: #f5f7fa; border-bottom: 1px solid #d0d6de; padding: .45rem .5rem; text-align: left; font-weight: 600; color: #444; font-size: .8rem; }
+    .dze-sutun-tbl td { border-bottom: 1px solid #eef1f5; padding: .35rem .5rem; vertical-align: middle; }
+    .dze-sutun-tbl code { background: #f0f4f8; padding: 1px 6px; border-radius: 3px; color: #1565c0; font-size: .82rem; }
+    .dze-sutun-tbl .dze-sira { text-align: center; font-weight: 600; color: #1565c0; }
+    .dze-sutun-tbl .form-control-sm, .dze-sutun-tbl .form-select-sm { font-size: .82rem; padding: .15rem .4rem; height: 28px; }
+</style>
+
+@code {
+    [Parameter] public EventCallback OnKaydedildi { get; set; }
+
+    YazdirmaDizayni? Mdl;
+    YazdirmaDizayniModel Cfg = new();
+    bool IsYeni;
+    bool IsSaving;
+    string Tab = "genel";
+    string MesajMetni = "";
+    bool MesajBasarili;
+    string KullaniciAdi = "";
+    Pop_SatisSiparisYazdirDinamik? popOnizleme;
+
+    public async Task Ac(YazdirmaDizayni dizayn, string kullanici) {
+        KullaniciAdi = kullanici;
+        IsYeni = dizayn.Id == Guid.Empty;
+        Mdl = dizayn;
+        Cfg = ParseDizayn(dizayn);
+        Tab = "genel";
+        MesajMetni = "";
+        ShowPopup = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    YazdirmaDizayniModel ParseDizayn(YazdirmaDizayni d) {
+        if (string.IsNullOrWhiteSpace(d.DizaynJson))
+            return YazdirmaDizayniModel.Varsayilan(d.DizaynTipi);
+        try {
+            var m = JsonSerializer.Deserialize<YazdirmaDizayniModel>(d.DizaynJson);
+            return m ?? YazdirmaDizayniModel.Varsayilan(d.DizaynTipi);
+        } catch {
+            return YazdirmaDizayniModel.Varsayilan(d.DizaynTipi);
+        }
+    }
+
+    void Kapat() { ShowPopup = false; Mdl = null; StateHasChanged(); }
+
+    void Yukari(int idx) {
+        var sirali = Cfg.Sutunlar.OrderBy(s => s.Sira).ToList();
+        if (idx <= 0 || idx >= sirali.Count) return;
+        (sirali[idx].Sira, sirali[idx - 1].Sira) = (sirali[idx - 1].Sira, sirali[idx].Sira);
+        StateHasChanged();
+    }
+
+    void Asagi(int idx) {
+        var sirali = Cfg.Sutunlar.OrderBy(s => s.Sira).ToList();
+        if (idx < 0 || idx >= sirali.Count - 1) return;
+        (sirali[idx].Sira, sirali[idx + 1].Sira) = (sirali[idx + 1].Sira, sirali[idx].Sira);
+        StateHasChanged();
+    }
+
+    void VarsayilanaDon() {
+        var fiyatli = !string.Equals(Mdl?.DizaynTipi, "Ucretsiz", StringComparison.OrdinalIgnoreCase);
+        Cfg.Sutunlar = YazdirmaDizayniModel.VarsayilanSutunlar(fiyatli);
+        StateHasChanged();
+    }
+
+    async Task OnizlemeYap() {
+        if (Mdl == null || popOnizleme == null) return;
+        // Onizleme icin gecici olarak Cfg'yi Mdl'ye serialize et
+        Mdl.DizaynJson = JsonSerializer.Serialize(Cfg);
+        await popOnizleme.GosterOnizleme(Mdl);
+    }
+
+    async void Kaydet() {
+        if (Mdl == null) return;
+        if (string.IsNullOrWhiteSpace(Mdl.Adi)) {
+            MesajMetni = "Dizayn adı zorunludur.";
+            MesajBasarili = false;
+            StateHasChanged();
+            return;
+        }
+
+        IsSaving = true;
+        Mdl.DizaynJson = JsonSerializer.Serialize(Cfg);
+        var rs = await SipMng.SaveDizayn(Mdl, KullaniciAdi);
+        IsSaving = false;
+
+        if (rs.Success) {
+            MesajMetni = "Dizayn kaydedildi.";
+            MesajBasarili = true;
+            await OnKaydedildi.InvokeAsync();
+            StateHasChanged();
+            await Task.Delay(700);
+            Kapat();
+        } else {
+            MesajMetni = "Hata: " + rs.Message;
+            MesajBasarili = false;
+            StateHasChanged();
+        }
+    }
+}

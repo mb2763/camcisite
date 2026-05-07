@@ -1,0 +1,190 @@
+﻿@using By.Business
+@using By.Business.ApiService
+@using By.Business.Ayarlar
+@using By.Business.Managers
+@using By.Entities.Ayarlar
+@using By.Entities.Sysmond
+@using ByUI.Pages.BarkodOkuma
+@* API yaklaşımı için aktif edilebilir: @inject ApiGenelService ApiSrv *@
+@* API yaklaşımı için aktif edilebilir: @inject ApiDbService ApiDb *@
+
+@inherits BasePagePopup
+
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+<ByMessageBoxWin @ref="@MsgBoxW" ByShowCancelButton="MsgBoxShowCancelButton" />
+<DxToastProvider Name="ByToast" MaxToastCount="5" AnimationType="ToastAnimationType.Slide" HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalEdge.Top" />
+
+
+@if (!ShowPopup) {
+    } else if (IsLoaded) {
+        <ByLoadingV1 />
+    } else {
+        <div class="by-card-container">
+            <ByWindow IsShowPopup="@ShowPopup" ByPageHeader="@PageHeader" ByOkButtonText="Seç" ByWindowButtonClick="@WindowButton_Click"
+            ByWidth="@windowWidth" ByHeight="670" ByShowCancelButton="@true" ByShowOkButton="@kaydetButonuGoster" ByShowDeleteButton="true" ByDeleteButtonText="Temizle" ByDeleteButtonClick="TemizleButton_Click">
+                <PageContent>
+                    <div style="min-height:300px; width:100%;">
+                        <DxFormLayout CssClass="m-2">
+                            <DxFormLayoutItem ColSpanMd="7" ColSpanXs="12">
+                                <ByTextBox ByCaption="Ara" @bind-Value="@Ara" ByKeyDown="TxtAra_KeyDown" ByInputBindValueMode="BindValueMode.OnDelayedInput" ByClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
+                            </DxFormLayoutItem>
+                            <DxFormLayoutItem ColSpanMd="2" ColSpanXs="6">
+                            @if (IsMobile) {
+                                        <button class="btn btn-success" style="margin-left:120px; min-width:150px;" @onclick="@BtnAra_Click">
+                                            Ara
+                                        </button>
+                                } else {
+                                        <button class="btn btn-success" style="margin-left:5px; min-width:100px;" @onclick="@BtnAra_Click">
+                                            Ara
+                                        </button>
+                                } 
+                            </DxFormLayoutItem>
+                            <DxFormLayoutItem ColSpanMd="2" ColSpanXs="6">
+                                <button class="btn btn-warning" style="margin-left:10px; min-width:70px;" @onclick="@BtnBarkod_Click">
+                                    Bar
+                                </button>
+                            </DxFormLayoutItem>
+
+                            <DxFormLayoutItem ColSpanMd="12" Context="grdcontext">
+                                 <div style="margin-top:5px ;  max-height:500px; min-height:300px;">
+                                <DxGrid Data="@hareketList" @ref="Grid1.Grid" CssClass="w-100 my-h-450"
+                                LayoutAutoSaving="Grid1.Grid_LayoutAutoSaving"
+                                LayoutAutoLoading="Grid1.Grid_LayoutAutoLoading"
+                                FocusedRowEnabled="true"
+                                VirtualScrollingEnabled=true
+                                ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
+                                FilterMenuButtonDisplayMode="GridFilterMenuButtonDisplayMode.Always"
+                                RowClick="Grid_RowClick"
+                                RowDoubleClick="Grid_RowDoubleClick"
+                                CustomizeElement="Grid_CustomizeElement"
+                                FocusedRowChanged="Grid_FocusedRowChanged"
+                            @oncontextmenu:preventDefault>
+                                    <ToolbarTemplate>
+                                        <DxToolbar ItemRenderStyleMode="ToolbarRenderStyleMode.Plain">
+                                            <DxToolbarItem Name="Oto" Alignment="ToolbarItemAlignment.Right" Text="Oto Sığdır" Click="Grid1.SutunOtoSigdir_Click" IconCssClass="grid-toolbar-icon oi oi-align-center" />
+                                            <DxToolbarItem Name="Ayar" Alignment="ToolbarItemAlignment.Right" Text="" Tooltip="Ayarlar" IconCssClass="grid-toolbar-icon oi oi-cog">
+                                                <Items>
+                                                    <DxToolbarItem Name="GridAyar" Text="Sutunlar Sec" Click="Grid1.ColumnChooserItem_Click" IconCssClass="grid-toolbar-icon oi oi-layers" />
+                                                    <DxToolbarItem Name="GridAyar" Text="Oto Sığdır" Click="Grid1.SutunOtoSigdir_Click" IconCssClass="grid-toolbar-icon oi oi-loop" />
+                                                    <DxToolbarItem Name="GridAyar" Text="Tbl.Ayar Sil" Click="Grid1.ResetLayoutButton_Click" IconCssClass="grid-toolbar-icon oi oi-loop" />
+                                                    <DxToolbarItem Name="GridAyar" Text="Sayfa Yenile" Click="Grid1.ReloadsPageButton_Click" IconCssClass="grid-toolbar-icon oi oi-reload" />
+                                                    <DxToolbarItem Name="Export" Tooltip="Export" Text="Export" IconCssClass="grid-toolbar-icon oi oi-share">
+                                                        <Items>
+                                                            <DxToolbarItem Name="Export" Text="xlsx" BeginGroup="true" Click="@Grid1.ExportXlsxItm_Click" IconCssClass="grid-toolbar-icon oi oi-share-boxed" />
+                                                            <DxToolbarItem Name="Export" Text=".xls" BeginGroup="true" Click="@Grid1.ExportXlsItem_Click" IconCssClass="grid-toolbar-icon oi oi-share-boxed" />
+                                                            <DxToolbarItem Name="Export" Text=".csv" BeginGroup="true" Click="@Grid1.ExportCsvItem_Click" IconCssClass="grid-toolbar-icon oi oi-share-boxed" />
+                                                        </Items>
+                                                    </DxToolbarItem>
+                                                </Items>
+                                            </DxToolbarItem>
+                                        </DxToolbar>
+                                    </ToolbarTemplate>
+                                    <Columns>
+                                        <DxGridDataColumn FieldName="@nameof(SysmondStokFiyatGor.STOK_ID)" Caption="Id" AllowSort="false" Width="70" ExportEnabled="false" Visible=false> </DxGridDataColumn>
+                                        <DxGridDataColumn FieldName="@nameof(SysmondStokFiyatGor.STOK_KODU)" Width="100" MinWidth="80" />
+                                        <DxGridDataColumn FieldName="@nameof(SysmondStokFiyatGor.STOK_ADI)" Width="80" MinWidth="80" />
+                                        <DxGridDataColumn FieldName="@nameof(SysmondStokFiyatGor.STOK_BIRIMI)" Width="150" MinWidth="100" />
+                                        <DxGridDataColumn FieldName="@nameof(SysmondStokFiyatGor.FIYAT)" Width="100" MinWidth="80" />
+                                        <DxGridDataColumn FieldName="@nameof(SysmondStokFiyatGor.BARKODU)" Width="100" MinWidth="80" />
+                                    </Columns>
+                                </DxGrid>
+                                </div>
+                            </DxFormLayoutItem>
+                        </DxFormLayout>
+
+                    </div>
+                    <div style="margin-top:5px; max-height:30px; min-height:20px;">
+                        <small class="text-muted">Kayıt: @kayitSayisi | Kaynak: Local DB</small>
+                    </div>
+                </PageContent>
+
+            </ByWindow>
+        </div>
+        <Pop_BarkodOku @ref="@frmBarkod" ReturnEvent="SelectBarkodEvent" />
+    }
+@code {
+
+    Pop_BarkodOku frmBarkod;
+
+    [Parameter] public EventCallback<SysmondStokFiyatGor> SelectEvent { get; set; }
+    [Parameter] public EventCallback<bool> TemizleEvent { get; set; }
+    [Parameter] public string CariFiltrele { get; set; }
+    /**/
+    List<SysmondStokFiyatGor>? hareketList;
+    SysmondStokFiyatGor aktifModel;
+    GridSettings Grid1;
+    string Ara = "";
+
+    bool kaydetButonuGoster = true;
+    bool showDeleteButton = true;
+    string barkod = "";
+    double kayitSayisi = 0;
+    string PageHeader = "Stok Sec";
+    string gridName = "Pop-Stok-Sec";
+    string windowWidth = "90%";
+    string captionWithStr = "150px";
+    protected override void OnInitialized() {
+        Grid1 = new GridSettings(LocalStorage, JS, gridName);
+        if (IsMobile) {
+            windowWidth = "95%";
+            } else {
+            windowWidth = "600";
+            }
+
+        IsLoaded = false;
+
+        }
+    void WindowButton_Click(bool OkOrCancel) {
+        if (OkOrCancel) {
+            ModelSec();
+            } else {
+            ShowPopup = false;
+            this.StateHasChanged();
+            }
+        }
+    async void TemizleButton_Click() {
+        await TemizleEvent.InvokeAsync();
+        ShowPopup = false;
+        this.StateHasChanged();
+
+        }
+    async void ModelSec() {
+        await SelectEvent.InvokeAsync(aktifModel);
+        hareketList?.Clear();
+        hareketList = new();
+        Ara = "";
+        kayitSayisi = 0;
+        ShowPopup = false;
+        this.StateHasChanged();
+        }
+    async void ModelSec(SysmondStokFiyatGor mdl) {
+        await SelectEvent.InvokeAsync(mdl);
+        hareketList?.Clear();
+        hareketList = new();
+        Ara = "";
+        kayitSayisi = 0;
+        ShowPopup = false;
+        this.StateHasChanged();
+        }
+    void SelectBarkodEvent(string _barkod) {
+        barkod = _barkod;
+        bool bulundu = false;
+        if (hareketList != null && hareketList.Count > 0) {
+            var fnd = hareketList.Find(c => c.BARKODU == barkod.Trim());
+            if (fnd != null) {
+                bulundu = true;
+                ModelSec(fnd);
+                }
+            }
+
+        if (!bulundu) {
+             BarkoddanBul(barkod); 
+            }
+        this.StateHasChanged();
+        }
+
+
+
+
+
+} 

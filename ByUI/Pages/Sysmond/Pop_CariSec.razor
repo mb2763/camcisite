@@ -1,0 +1,148 @@
+﻿@using By.Business
+@using By.Business.Ayarlar
+@using By.Entities.Ayarlar
+@using By.Entities.Sysmond
+@using ByUI.Pages.BarkodOkuma
+@inherits BasePagePopup
+
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+<ByMessageBoxWin @ref="@MsgBoxW" ByShowCancelButton="MsgBoxShowCancelButton" />
+<DxToastProvider Name="ByToast" MaxToastCount="5" AnimationType="ToastAnimationType.Slide" HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalEdge.Bottom" />
+
+
+@if (!ShowPopup) {
+} else if (IsLoaded) {
+    <ByLoadingV1 />
+} else {
+    <div class="by-card-container">
+
+        <ByWindow IsShowPopup="@ShowPopup" ByPageHeader="@PageHeader" ByOkButtonText="Seç" ByWindowButtonClick="@WindowButton_Click"
+                  ByWidth="@windowWidth" ByHeight="670" ByShowCancelButton="@true" ByShowOkButton="@kaydetButonuGoster">
+            <PageContent>
+                <div style="min-height:300px; width:100%;">
+                    <DxFormLayout CssClass="m-2">
+                        <DxFormLayoutItem ColSpanMd="12">
+                            <div style="display:flex;">
+                                <ByTextBox ByCaption="Ara" @bind-Value="@Ara" ByKeyDown="TxtAra_KeyDown" ByInputBindValueMode="BindValueMode.OnDelayedInput"
+                                           ByClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" ByCaptionWithInt="70" />
+                                <button class="btn btn-success" style="min-width:50px;height:30px;padding-top: 1px;margin-left: 2px;" @onclick="@BtnAra_Click">
+                                    Ara
+                                </button>
+                            </div>
+                        </DxFormLayoutItem>
+                        <DxFormLayoutItem ColSpanMd="12" Context="grdcontextCari">
+                            <DxGrid Data="@hareketList" @ref="Grid1.Grid" CssClass="w-100 my-55h"
+                                    LayoutAutoSaving="Grid1.Grid_LayoutAutoSaving"
+                                    LayoutAutoLoading="Grid1.Grid_LayoutAutoLoading"
+                                    FocusedRowEnabled="true"
+                                    VirtualScrollingEnabled=true
+                                    ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
+                                    FilterMenuButtonDisplayMode="GridFilterMenuButtonDisplayMode.Always"
+                                    RowClick="Grid_RowClick"
+                                    RowDoubleClick="Grid_RowDoubleClick"
+                                    CustomizeElement="Grid_CustomizeElement"
+                                    FocusedRowChanged="Grid_FocusedRowChanged"
+                            @oncontextmenu:preventDefault>
+                                <ToolbarTemplate>
+                                    <DxToolbar ItemRenderStyleMode="ToolbarRenderStyleMode.Plain">
+                                        <DxToolbarItem Name="Oto" Alignment="ToolbarItemAlignment.Right" Text="Oto Sığdır" Click="Grid1.SutunOtoSigdir_Click" IconCssClass="grid-toolbar-icon oi oi-align-center" />
+                                        <DxToolbarItem Name="Ayar" Alignment="ToolbarItemAlignment.Right" Text="" Tooltip="Ayarlar" IconCssClass="grid-toolbar-icon oi oi-cog">
+                                            <Items>
+                                                <DxToolbarItem Name="GridAyar" Text="Sutunlar Sec" Click="Grid1.ColumnChooserItem_Click" IconCssClass="grid-toolbar-icon oi oi-layers" />
+                                                <DxToolbarItem Name="GridAyar" Text="Oto Sığdır" Click="Grid1.SutunOtoSigdir_Click" IconCssClass="grid-toolbar-icon oi oi-loop" />
+                                                <DxToolbarItem Name="GridAyar" Text="Tbl.Ayar Sil" Click="Grid1.ResetLayoutButton_Click" IconCssClass="grid-toolbar-icon oi oi-loop" />
+                                                <DxToolbarItem Name="GridAyar" Text="Sayfa Yenile" Click="Grid1.ReloadsPageButton_Click" IconCssClass="grid-toolbar-icon oi oi-reload" />
+                                                <DxToolbarItem Name="Export" Tooltip="Export" Text="Export" IconCssClass="grid-toolbar-icon oi oi-share">
+                                                    <Items>
+                                                        <DxToolbarItem Name="Export" Text="xlsx" BeginGroup="true" Click="@Grid1.ExportXlsxItm_Click" IconCssClass="grid-toolbar-icon oi oi-share-boxed" />
+                                                        <DxToolbarItem Name="Export" Text=".xls" BeginGroup="true" Click="@Grid1.ExportXlsItem_Click" IconCssClass="grid-toolbar-icon oi oi-share-boxed" />
+                                                        <DxToolbarItem Name="Export" Text=".csv" BeginGroup="true" Click="@Grid1.ExportCsvItem_Click" IconCssClass="grid-toolbar-icon oi oi-share-boxed" />
+                                                    </Items>
+                                                </DxToolbarItem>
+                                            </Items>
+                                        </DxToolbarItem>
+                                    </DxToolbar>
+                                </ToolbarTemplate>
+                                <Columns>
+                                    <DxGridDataColumn FieldName="@nameof(CariModel.CARI_ID)" Caption="Id" AllowSort="false" Width="70" ExportEnabled="false" Visible=false> </DxGridDataColumn>
+                                    <DxGridDataColumn FieldName="@nameof(CariModel.CARI_KODU)" Width="80" MinWidth="80" FilterMenuButtonDisplayMode="GridFilterMenuButtonDisplayMode.Always" />
+                                    <DxGridDataColumn FieldName="@nameof(CariModel.CARI_UNVAN)" Width="150" MinWidth="100" FilterMenuButtonDisplayMode="GridFilterMenuButtonDisplayMode.Always" />
+                                    <DxGridDataColumn FieldName="@nameof(CariModel.CARI_TIP)" Width="100" MinWidth="80" FilterMenuButtonDisplayMode="GridFilterMenuButtonDisplayMode.Never" />
+                                </Columns>
+                            </DxGrid>
+
+                        </DxFormLayoutItem>
+                    </DxFormLayout>
+
+                </div>
+                <div style="margin-top:5px ;  max-height:30px; min-height:20px;">
+                    <p>KayitSayisi : @kayitSayisi </p>
+                </div>
+            </PageContent>
+
+        </ByWindow>
+    </div>
+
+}
+@code {
+
+    [Parameter] public EventCallback<CariModel> SelectEvent { get; set; }
+    [Parameter] public string SorguEk { get; set; }
+    /**/
+    List<CariModel>? hareketList;
+    CariModel aktifModel;
+    GridSettings Grid1;
+    string Ara = "";
+
+
+
+    bool kaydetButonuGoster = true;
+    bool showDeleteButton = true;
+
+    double kayitSayisi = 0;
+    string PageHeader = "Cari Sec";
+    string gridName = "Pop-Cari-Sec";
+    string windowWidth = "90%";
+    string captionWithStr = "150px";
+    protected override void OnInitialized() {
+        Grid1 = new GridSettings(LocalStorage, JS, gridName);
+        if (IsMobile) {
+            windowWidth = "95%";
+        } else {
+            windowWidth = "600";
+        }
+     
+        IsLoaded = false;
+    }
+
+
+
+
+    async void WindowButton_Click(bool OkOrCancel) {
+        if (OkOrCancel) {
+            ModelSec();
+        } else {
+            ShowPopup = false;
+            this.StateHasChanged();
+        }
+    }
+    async void ModelSec() {
+        await SelectEvent.InvokeAsync(aktifModel);
+        hareketList?.Clear();
+        hareketList = new();
+        Ara = "";
+        ShowPopup = false;
+        this.StateHasChanged();
+    }
+
+
+    [Inject] public IKullaniciIzinService serviceYetki { get; set; }
+    async void GetYetkiler() {
+        // KullaniciYetkiler yetkiler;
+        // var usr = await AuthState.GetUserBilgi("Pop_MikroCariSec");
+        // var UserName = usr.UserName;
+
+    }
+
+
+} 

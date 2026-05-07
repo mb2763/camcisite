@@ -1,0 +1,482 @@
+@inject IKullaniciIzinService service
+@inject SiteAyarManager siteAyar
+<DxToastProvider Name="ByToast" MaxToastCount="5" AnimationType="ToastAnimationType.Slide" HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalEdge.Top" />
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+@if (acilisbitti) {
+    <Pop_KullaniciSifreDegis @ref="@frmKullaniciSifreDegis" />
+}
+@if (!IsLoad) {
+    <div class="sidebar @BarCssClass @StateCssClass">
+        <div class="cam-sidebar-panel">
+            <AuthorizeView>
+                <Authorized>
+                    <nav class="cam-nav">
+
+                        <!-- LOGO / FİRMA BÖLÜMÜ -->
+                        <div class="cam-nav-brand">
+                            <div class="cam-nav-brand-logo">
+                                <img src="/images/TMG-logo.png" alt="Logo" />
+                            </div>
+                            <div class="cam-nav-brand-text">
+                                <div class="cam-nav-brand-name">@siteAyar.SiteAyari.SiteAdi</div>
+                                <div class="cam-nav-brand-sub">CAM YÖNETİM SİSTEMİ</div>
+                            </div>
+                        </div>
+
+                        <!-- Ana Sayfa -->
+                        <a class="cam-nav-item cam-nav-home" href="./" @onclick="OnToggleClick">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="currentColor" stroke-width="1.7" fill="rgba(77,184,255,0.05)" />
+                                <polyline points="9,22 9,12 15,12 15,22" stroke="currentColor" stroke-width="1.7" fill="none" />
+                            </svg>
+                            <span>Ana Sayfa</span>
+                        </a>
+
+                        <!-- ANA MODÜLLER -->
+                        <div class="cam-nav-section-head">
+                            <span class="cam-nav-line"></span>
+                            <span>ANA MODÜLLER</span>
+                            <span class="cam-nav-line"></span>
+                        </div>
+
+                        <!-- Cari Kart Açma -->
+                        <a class="cam-mod cam-mod-mint" href="cari-kart-acma" @onclick="OnToggleClick">
+                            <div class="cam-mod-ico">
+                                <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="3" y="6" width="22" height="17" rx="1.6" fill="rgba(122,217,122,0.12)" stroke="currentColor" stroke-width="1.6"/>
+                                    <circle cx="10" cy="13" r="2.5" fill="rgba(122,217,122,0.25)" stroke="currentColor" stroke-width="1.3"/>
+                                    <path d="M5.5 19 Q5.5 15.5 10 15.5 Q14.5 15.5 14.5 19" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                                    <line x1="17" y1="11" x2="22" y2="11" stroke="currentColor" stroke-width="1.4"/>
+                                    <line x1="17" y1="14" x2="22" y2="14" stroke="currentColor" stroke-width="1.2" opacity=".7"/>
+                                    <line x1="17" y1="17" x2="20" y2="17" stroke="currentColor" stroke-width="1.2" opacity=".5"/>
+                                </svg>
+                            </div>
+                            <div class="cam-mod-label">
+                                <span class="cam-mod-title">Cari Kart Açma</span>
+                                <span class="cam-mod-desc">Yeni cari hesap oluştur</span>
+                            </div>
+                            <span class="cam-mod-arrow">›</span>
+                        </a>
+
+                        <!-- Site Sipariş -->
+                        <a class="cam-mod cam-mod-cyan" href="cam-siparis-listesi" @onclick="OnToggleClick">
+                            <div class="cam-mod-ico">
+                                <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="3" y="3" width="22" height="22" rx="1.6" fill="rgba(108,196,255,0.10)" stroke="currentColor" stroke-width="1.6"/>
+                                    <line x1="3" y1="14" x2="25" y2="14" stroke="currentColor" stroke-width="1.4"/>
+                                    <line x1="14" y1="3" x2="14" y2="25" stroke="currentColor" stroke-width="1.4"/>
+                                    <polygon points="3,3 9,3 3,9" fill="rgba(255,255,255,0.18)"/>
+                                    <polygon points="14,14 20,14 14,20" fill="rgba(255,255,255,0.10)"/>
+                                    <circle cx="14" cy="14" r="2.4" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <div class="cam-mod-label">
+                                <span class="cam-mod-title">Site Sipariş</span>
+                                <span class="cam-mod-desc">Cam ölçü &amp; sipariş girişi</span>
+                            </div>
+                            <span class="cam-mod-arrow">›</span>
+                        </a>
+
+                        <!-- Fatura -->
+                        <a class="cam-mod cam-mod-teal" href="cam-fatura-listesi" @onclick="OnToggleClick">
+                            <div class="cam-mod-ico">
+                                <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="5" y="2" width="18" height="24" rx="2" fill="rgba(0,229,204,0.12)" stroke="currentColor" stroke-width="1.6"/>
+                                    <line x1="9" y1="9" x2="19" y2="9" stroke="currentColor" stroke-width="1.5"/>
+                                    <line x1="9" y1="13" x2="19" y2="13" stroke="currentColor" stroke-width="1.2" opacity=".75"/>
+                                    <line x1="9" y1="17" x2="15" y2="17" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+                                </svg>
+                            </div>
+                            <div class="cam-mod-label">
+                                <span class="cam-mod-title">Fatura</span>
+                                <span class="cam-mod-desc">Fatura listesi &amp; faturalama</span>
+                            </div>
+                            <span class="cam-mod-arrow">›</span>
+                        </a>
+
+                        <!-- Yazdırma Dizaynları -->
+                        <a class="cam-mod cam-mod-amber" href="yazdirma-dizaynlar" @onclick="OnToggleClick">
+                            <div class="cam-mod-ico">
+                                <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="14" cy="14" r="10" fill="rgba(255,180,80,0.12)" stroke="currentColor" stroke-width="1.6"/>
+                                    <circle cx="9" cy="11" r="1.6" fill="#ff7d7d"/>
+                                    <circle cx="14" cy="9" r="1.6" fill="#ffd454"/>
+                                    <circle cx="19" cy="11" r="1.6" fill="#7ad97a"/>
+                                    <circle cx="20" cy="16" r="1.6" fill="#7abfff"/>
+                                    <path d="M14 14 l3 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <div class="cam-mod-label">
+                                <span class="cam-mod-title">Yazdırma Dizaynları</span>
+                                <span class="cam-mod-desc">Sipariş fişi şablonları</span>
+                            </div>
+                            <span class="cam-mod-arrow">›</span>
+                        </a>
+
+                        <!-- Personel -->
+                        <a class="cam-mod cam-mod-mint" href="personel-listesi" @onclick="OnToggleClick">
+                            <div class="cam-mod-ico">
+                                <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="14" cy="10" r="5" fill="rgba(122,217,122,0.18)" stroke="currentColor" stroke-width="1.6"/>
+                                    <path d="M4 24 Q4 18 14 18 Q24 18 24 24" fill="rgba(122,217,122,0.10)" stroke="currentColor" stroke-width="1.6"/>
+                                </svg>
+                            </div>
+                            <div class="cam-mod-label">
+                                <span class="cam-mod-title">Personel</span>
+                                <span class="cam-mod-desc">Personel kart yönetimi</span>
+                            </div>
+                            <span class="cam-mod-arrow">›</span>
+                        </a>
+
+                        <!-- Kullanıcılar -->
+                        <a class="cam-mod cam-mod-violet" href="kullanici-listesi" @onclick="OnToggleClick">
+                            <div class="cam-mod-ico">
+                                <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="10" cy="10" r="4" fill="rgba(180,140,255,0.18)" stroke="currentColor" stroke-width="1.5"/>
+                                    <path d="M2 22 Q2 16 10 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    <circle cx="20" cy="10" r="3.5" fill="rgba(180,140,255,0.14)" stroke="currentColor" stroke-width="1.3" opacity=".75"/>
+                                    <path d="M13 22 Q13.5 17 20 17 Q26 17 26 22" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".75"/>
+                                </svg>
+                            </div>
+                            <div class="cam-mod-label">
+                                <span class="cam-mod-title">Kullanıcılar</span>
+                                <span class="cam-mod-desc">Kullanıcı &amp; yetki yönetimi</span>
+                            </div>
+                            <span class="cam-mod-arrow">›</span>
+                        </a>
+
+                        <!-- AYARLAR -->
+                        <div class="cam-nav-section">
+                            <div class="cam-nav-section-title">
+                                <svg width="13" height="13" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="14" cy="14" r="4" fill="rgba(77,184,255,0.15)" stroke="rgba(77,184,255,0.55)" stroke-width="1.4"/>
+                                    <circle cx="14" cy="14" r="9" fill="none" stroke="rgba(77,184,255,0.3)" stroke-width="1" stroke-dasharray="3,2.5"/>
+                                </svg>
+                                <span>AYARLAR</span>
+                            </div>
+                            <a class="cam-nav-item cam-nav-sub" href="update" @onclick="OnToggleClick">
+                                <span class="cam-nav-dot"></span>
+                                <span>DbUpdate</span>
+                            </a>
+                        </div>
+
+                        <!-- Kullanıcı & Çıkış -->
+                        <div class="cam-user-bar">
+                            <div class="cam-user-info">
+                                <svg width="15" height="15" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="14" cy="10" r="5" fill="rgba(77,184,255,0.15)" stroke="rgba(77,184,255,0.6)" stroke-width="1.4"/>
+                                    <path d="M4 24 Q4 18 14 18 Q24 18 24 24" fill="rgba(77,184,255,0.1)" stroke="rgba(77,184,255,0.5)" stroke-width="1.4" fill-rule="evenodd"/>
+                                </svg>
+                                <span class="cam-user-name">@userName</span>
+                            </div>
+                            <button class="cam-logout-btn" @onclick="Logout" title="Çıkış Yap">
+                                <svg width="15" height="15" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M11 6H6a1 1 0 00-1 1v14a1 1 0 001 1h5" fill="none" stroke="rgba(255,100,100,0.8)" stroke-width="1.8" stroke-linecap="round"/>
+                                    <polyline points="18,9 23,14 18,19" fill="none" stroke="rgba(255,100,100,0.9)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <line x1="23" y1="14" x2="10" y2="14" stroke="rgba(255,100,100,0.9)" stroke-width="1.8" stroke-linecap="round"/>
+                                </svg>
+                                <span>Çıkış</span>
+                            </button>
+                        </div>
+
+                        @if (IsMobile) {
+                            <div class="cam-nav-section">
+                                <div class="cam-nav-section-title">
+                                    <span class="oi oi-person" style="color:rgba(77,184,255,0.6);font-size:0.7rem;"></span>
+                                    <span>KULLANICI</span>
+                                </div>
+                                <button class="cam-nav-item cam-nav-sub cam-nav-btn" @onclick="ShowKullanici">
+                                    <span class="cam-nav-dot"></span>
+                                    <span>Şifre Değiştir</span>
+                                </button>
+                                <button class="cam-nav-item cam-nav-sub cam-nav-btn" @onclick="Logout">
+                                    <span class="cam-nav-dot cam-nav-dot-red"></span>
+                                    <span>Çıkış Yap</span>
+                                </button>
+                            </div>
+                        }
+                    </nav>
+                </Authorized>
+            </AuthorizeView>
+        </div>
+    </div>
+}
+
+<style>
+    /* Sidebar paneli */
+    .cam-sidebar-panel {
+        background: linear-gradient(180deg, #0a1c38 0%, #0f2540 50%, #102b4a 100%);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-right: 1px solid rgba(77,184,255,0.12);
+        box-shadow: 3px 0 24px rgba(0,0,0,0.45);
+    }
+
+    .cam-sidebar-panel nav.cam-nav {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(77,184,255,0.2) transparent;
+        padding: 0 0 60px;
+    }
+    .cam-sidebar-panel nav.cam-nav::-webkit-scrollbar { width: 4px; }
+    .cam-sidebar-panel nav.cam-nav::-webkit-scrollbar-track { background: transparent; }
+    .cam-sidebar-panel nav.cam-nav::-webkit-scrollbar-thumb { background: rgba(77,184,255,0.2); border-radius: 2px; }
+
+    /* ── BRAND / LOGO bölümü ── */
+    .cam-nav-brand {
+        display: flex; align-items: center; gap: 10px;
+        padding: 14px 14px 12px;
+        border-bottom: 1px solid rgba(77,184,255,0.12);
+        background: linear-gradient(135deg, rgba(77,184,255,0.05), transparent 70%);
+        margin-bottom: 8px;
+    }
+    .cam-nav-brand-logo {
+        width: 38px; height: 38px;
+        border-radius: 8px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(77,184,255,0.22);
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 0 14px rgba(77,184,255,0.18);
+    }
+    .cam-nav-brand-logo img { width: 28px; height: 28px; object-fit: contain; }
+    .cam-nav-brand-text { display: flex; flex-direction: column; min-width: 0; }
+    .cam-nav-brand-name {
+        font-size: .82rem; font-weight: 700; color: #dceeff;
+        letter-spacing: .5px; line-height: 1.15;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        text-shadow: 0 0 12px rgba(77,184,255,0.25);
+    }
+    .cam-nav-brand-sub {
+        font-size: .58rem; letter-spacing: 2px; font-weight: 600;
+        color: rgba(77,184,255,0.55);
+    }
+
+    /* ── Section header (ANA MODÜLLER vb.) ── */
+    .cam-nav-section-head {
+        display: flex; align-items: center; gap: 8px;
+        padding: 14px 14px 8px;
+        font-size: .6rem; letter-spacing: 2.5px; font-weight: 700;
+        color: rgba(77,184,255,0.55); text-transform: uppercase;
+    }
+    .cam-nav-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(77,184,255,0.3), transparent); }
+
+    /* ── ANA MODÜL kartları ── */
+    .cam-mod {
+        display: flex; align-items: center; gap: 10px;
+        margin: 4px 8px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        text-decoration: none !important;
+        background: linear-gradient(135deg, rgba(20,40,72,0.85), rgba(15,35,68,0.85));
+        border: 1px solid rgba(77,184,255,0.10);
+        color: #b8d8ee;
+        position: relative;
+        overflow: hidden;
+        transition: border-color .2s, transform .2s, box-shadow .2s, background .2s;
+    }
+    .cam-mod::before {
+        content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+        background: var(--mod-color, rgba(77,184,255,0.5));
+        opacity: 0; transition: opacity .2s;
+    }
+    .cam-mod:hover {
+        background: linear-gradient(135deg, rgba(30,60,100,0.95), rgba(20,45,80,0.95));
+        border-color: var(--mod-color, rgba(77,184,255,0.45));
+        transform: translateX(2px);
+        box-shadow: 0 4px 14px rgba(0,0,0,0.35), inset 0 0 24px rgba(77,184,255,0.04);
+    }
+    .cam-mod:hover::before { opacity: 1; }
+
+    .cam-mod-blue   { --mod-color: rgba(77,184,255,0.7);  color: #4db8ff; }
+    .cam-mod-teal   { --mod-color: rgba(0,229,204,0.7);   color: #00e5cc; }
+    .cam-mod-cyan   { --mod-color: rgba(108,196,255,0.7); color: #6cc4ff; }
+    .cam-mod-amber  { --mod-color: rgba(255,180,80,0.75); color: #ffb84a; }
+    .cam-mod-mint   { --mod-color: rgba(122,217,122,0.75); color: #7ad97a; }
+    .cam-mod-violet { --mod-color: rgba(180,140,255,0.75); color: #c4a8ff; }
+
+    .cam-mod-ico {
+        width: 38px; height: 38px;
+        border-radius: 9px;
+        background: rgba(0,0,0,0.25);
+        border: 1px solid currentColor;
+        opacity: .85;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+        box-shadow: inset 0 0 12px rgba(255,255,255,0.04);
+    }
+    .cam-mod:hover .cam-mod-ico { opacity: 1; box-shadow: 0 0 12px var(--mod-color), inset 0 0 12px rgba(255,255,255,0.06); }
+
+    .cam-mod-label { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .cam-mod-title { font-size: .94rem; font-weight: 700; color: #dceeff; letter-spacing: .3px; line-height: 1.2; }
+    .cam-mod-desc {
+        font-size: .68rem; color: rgba(148,200,232,0.55);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cam-mod-arrow {
+        color: var(--mod-color); opacity: .4;
+        font-size: 1.5rem; line-height: 1; font-weight: 300;
+        transition: opacity .2s, transform .2s;
+    }
+    .cam-mod:hover .cam-mod-arrow { opacity: .9; transform: translateX(2px); }
+
+    /* Aktif route highlight */
+    .cam-mod.active {
+        background: linear-gradient(135deg, rgba(40,80,140,0.95), rgba(30,60,110,0.95));
+        border-color: var(--mod-color);
+    }
+    .cam-mod.active::before { opacity: 1; }
+
+    /* ── AYARLAR / FATURA bölümleri ── */
+    .cam-nav-section { margin-top: 6px; }
+    .cam-nav-section-title {
+        display: flex; align-items: center; gap: 7px;
+        padding: 10px 14px 4px;
+        color: rgba(77,184,255,0.5);
+        font-size: .6rem; font-weight: 700;
+        letter-spacing: 1.5px; text-transform: uppercase;
+        user-select: none;
+    }
+
+    .cam-nav-item {
+        display: flex; align-items: center; gap: 9px;
+        padding: 8px 14px;
+        color: #8ec8e8 !important;
+        text-decoration: none !important;
+        cursor: pointer;
+        border: none;
+        border-left: 3px solid transparent;
+        background: none; width: 100%; text-align: left;
+        font-size: .86rem; font-family: inherit;
+        transition: background .18s, color .18s, border-color .18s;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cam-nav-item:hover {
+        background: rgba(77,184,255,0.08) !important;
+        color: #d8f0ff !important;
+        border-left-color: rgba(77,184,255,0.5) !important;
+    }
+    .cam-nav-item:focus { outline: none; }
+    .cam-nav-sub { padding-left: 28px; font-size: .82rem; }
+    .cam-nav-btn { font-family: 'Segoe UI', sans-serif; }
+
+    .cam-nav-home {
+        margin: 4px 8px 4px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        border-left: none !important;
+        background: rgba(77,184,255,0.04);
+        color: #4db8ff !important;
+        border: 1px solid rgba(77,184,255,0.15);
+    }
+    .cam-nav-home:hover { background: rgba(77,184,255,0.12) !important; border-color: rgba(77,184,255,0.4); }
+
+    .cam-nav-dot {
+        width: 5px; height: 5px; border-radius: 50%;
+        background: rgba(77,184,255,0.38);
+        flex-shrink: 0;
+        transition: background .18s, box-shadow .18s;
+    }
+    .cam-nav-item:hover .cam-nav-dot { background: #4db8ff; box-shadow: 0 0 6px rgba(77,184,255,0.7); }
+    .cam-nav-dot-red { background: rgba(255,80,80,0.4) !important; }
+    .cam-nav-item:hover .cam-nav-dot-red { background: #ff6060 !important; box-shadow: 0 0 6px rgba(255,80,80,0.5) !important; }
+
+    /* ── Kullanıcı barı ── */
+    .cam-user-bar {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 8px 12px;
+        margin: 8px 8px 4px;
+        border-radius: 8px;
+        border: 1px solid rgba(77,184,255,0.12);
+        background: rgba(10,22,44,0.55);
+        gap: 8px;
+    }
+    .cam-user-info { display: flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; }
+    .cam-user-name {
+        color: #7ab8d8; font-size: .78rem; font-weight: 500;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cam-logout-btn {
+        display: flex; align-items: center; gap: 5px;
+        background: rgba(255,80,80,0.07);
+        border: 1px solid rgba(255,80,80,0.22);
+        border-radius: 6px;
+        color: rgba(255,120,120,0.85);
+        font-size: .78rem; font-family: inherit;
+        padding: 5px 10px; cursor: pointer; white-space: nowrap;
+        transition: background .18s, border-color .18s, color .18s, box-shadow .18s;
+        flex-shrink: 0;
+    }
+    .cam-logout-btn:hover {
+        background: rgba(255,80,80,0.16);
+        border-color: rgba(255,80,80,0.5);
+        color: #ff8080;
+        box-shadow: 0 0 8px rgba(255,80,80,0.2);
+    }
+</style>
+
+@code {
+
+    Pop_KullaniciSifreDegis frmKullaniciSifreDegis;
+
+    [Parameter] public bool ToggleOn { get; set; }
+    [Parameter] public EventCallback<bool> ToggleOnChanged { get; set; }
+    async Task OnToggleClick() => await Toggle();
+    async Task Toggle(bool? value = null) {
+        var newValue = value ?? !ToggleOn;
+        if (ToggleOn != newValue) {
+            ToggleOn = newValue;
+            await ToggleOnChanged.InvokeAsync(ToggleOn);
+        }
+    }
+
+    bool acilisbitti = false;
+    [Parameter] public string? StateCssClass { get; set; }
+    string NodeCssClass = "";
+    string BarCssClass = "";
+    bool IsMobile = false;
+    bool IsLoad = true;
+
+    protected override void OnInitialized() {
+        IsLoad = true;
+        BaglaYetkiler();
+    }
+    async void ShowKullanici() {
+        await frmKullaniciSifreDegis.ShowForm();
+    }
+    protected override Task OnAfterRenderAsync(bool firstRender) {
+        acilisbitti = true;
+        return base.OnAfterRenderAsync(firstRender);
+    }
+
+    #region yetkiler
+    [Inject] public AuthenticationStateProvider Auth { get; set; }
+    [Inject] NavigationManager Nav { get; set; }
+    string userName = "";
+    bool adminmi = false;
+    RolTuru Rol = RolTuru.yok;
+    bool personelYonetimiIzin = false;
+    bool raporlarIzin = false;
+    KullaniciYetkiler yetkiler;
+    async void BaglaYetkiler() {
+        userName = await Auth.GetUserName();
+        Rol = await Auth.GetRole();
+        if (string.IsNullOrEmpty(userName)) return;
+        var rs = await service.GetKullaniciYetkiler(userName);
+        if (rs.Success) yetkiler = rs.Data;
+        else yetkiler = new();
+        if (Rol == RolTuru.admin) yetkiler.SetAdmin();
+        if (yetkiler.Personel_PersonelKartlari) personelYonetimiIzin = true;
+        IsLoad = false;
+        StateHasChanged();
+    }
+    private async Task Logout() {
+        await Auth.LogoutAsync();
+        Nav.NavigateTo("/", true);
+    }
+    #endregion
+}

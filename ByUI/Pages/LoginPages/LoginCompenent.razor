@@ -1,0 +1,36 @@
+﻿<div class="d-flex flex-fill pt-1 pb-2 w-100">
+    <DxFormLayout CssClass="w-100"> 
+        <DxFormLayoutItem CaptionPosition="CaptionPosition.Vertical" ColSpanMd="12">
+            <a style="text-decoration:none; color: rgb(75 124 197); " href="javascript:;"><span><i class="oi oi-briefcase"></i> </span>  &nbsp;  Subesi:@Subesi.ToString() &nbsp;   </a>
+        </DxFormLayoutItem> 
+        <DxFormLayoutItem CaptionPosition="CaptionPosition.Vertical" ColSpanMd="12">
+            <a style="text-decoration:none;color: rgb(75 124 197); "  href="javascript:;"><span><i class="oi oi-person"></i> </span>  &nbsp;  Kullanıcı:@UserName.ToString() &nbsp;   </a>
+        </DxFormLayoutItem>
+        <DxFormLayoutItem CaptionPosition="CaptionPosition.Vertical" ColSpanMd="12">
+            <a style="text-decoration:none; color: rgb(75 124 197); " href="javascript:;"><span><i class="oi oi-fork"></i> </span>  &nbsp;  Yetki:@Rolu.ToString() &nbsp;   </a>
+        </DxFormLayoutItem>
+        <DxFormLayoutItem CaptionPosition="CaptionPosition.Vertical" ColSpanMd="12">
+            <a style="text-decoration:none; color: rgb(75 124 197); " href="javascript:;" @onclick="@ShowKullanici"><span><i class="oi oi-key"></i> </span>  &nbsp;  Şifre Değiştir &nbsp;   </a>
+        </DxFormLayoutItem>
+        <DxFormLayoutItem CaptionPosition="CaptionPosition.Vertical" ColSpanMd="12">
+            <a style="text-decoration:none; color: rgb(75 124 197);" href="javascript:;" @onclick="@Logout"><span><i class="oi oi-account-logout"></i> </span>  &nbsp;  Çıkış &nbsp;   </a>
+        </DxFormLayoutItem>
+    </DxFormLayout>
+</div>
+
+@code {
+    [Parameter] public EventCallback ShowKullaniciEvent { get; set; }
+    [Parameter] public EventCallback LogoutEvent { get; set; }
+    [Parameter] public string UserName { get; set; } 
+    [Parameter] public string Subesi { get; set; }  
+    [Parameter] public string Rolu { get; set; }
+    [Inject] AuthenticationStateProvider Auth { get; set; }
+    [Inject] NavigationManager Nav { get; set; }
+    async void ShowKullanici() {
+        await ShowKullaniciEvent.InvokeAsync() ;
+    } 
+    private async Task Logout() {
+        await Auth.LogoutAsync();
+        Nav.NavigateTo("/", true);
+    }
+}

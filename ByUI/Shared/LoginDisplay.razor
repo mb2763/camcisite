@@ -1,0 +1,64 @@
+﻿ 
+
+<AuthorizeView>
+    <Authorized>
+        <Pop_KullaniciSifreDegis @ref="@frmKullaniciSifreDegis" />
+        <a style="text-decoration:none; " href="javascript:;"><span><i class="oi oi-person"></i> </span>&nbsp;@UserName.ToString() &nbsp;&nbsp;&nbsp;</a>
+        <div id="dropdown-customization-target-container">
+            <a style="text-decoration:none; " href="javascript:;" @onclick="@ShowDropDown"><span><i class="oi oi-cog"></i> </span>&nbsp;</a>
+        </div>
+        <DxDropDown @bind-IsOpen="@IsOpen"
+                    MinWidth="max(15vw, 150px)"
+                    PositionMode="DropDownPositionMode.Bottom"
+                    PositionTarget="#dropdown-customization-target-container"
+                    RestrictionTarget="#Navigation-DropDown-Customization"
+                    CloseMode="DropDownCloseMode.Close"
+                    PreventCloseOnPositionTargetClick="true"
+                    HeaderVisible="true"
+                    HeaderText="Kullanici"
+                    FooterVisible="true" Context="popcontext">
+            <BodyContentTemplate>
+                <div class="d-flex flex-fill pt-1 pb-2 w-100">
+                    <LoginCompenent UserName="@UserName" Rolu="@Role"   Subesi="@Subesi"  ShowKullaniciEvent="@ShowKullanici" LogoutEvent="@Logout"></LoginCompenent>
+                </div> 
+            </BodyContentTemplate>
+            <FooterContentTemplate>
+                <DxButton CssClass="popup-button my-1 ms-2" RenderStyle="ButtonRenderStyle.Secondary" Text="Kapat" Click="@HideDropDown" />
+            </FooterContentTemplate>
+        </DxDropDown>
+    </Authorized>
+    <NotAuthorized>
+        <a href="Login"> Giriş  &nbsp;<span><i class="oi oi-account-login"></i> </span></a>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    Pop_KullaniciSifreDegis frmKullaniciSifreDegis;
+    // [CascadingParameter]  public Task<AuthenticationState> AuthTask { get; set; }
+    [Inject] AuthenticationStateProvider Auth { get; set; }
+    [Inject] NavigationManager Nav { get; set; }
+    string UserName = "";
+    string Role = ""; 
+    string Subesi = ""; 
+
+    protected async override Task OnInitializedAsync() {
+        UserName = await Auth.GetUserName();
+        Role = await Auth.GetRoleString(); 
+        Subesi = await Auth.GetSubesi(); 
+    }
+    bool IsOpen = false;
+    private void ShowDropDown() {
+        IsOpen = !IsOpen;
+    }
+    private void HideDropDown() {
+        IsOpen = false;
+    }
+    private async void ShowKullanici() {
+        await  frmKullaniciSifreDegis.ShowForm() ;
+    }
+    private async Task Logout() {
+        await Auth.LogoutAsync();
+        Nav.NavigateTo("/", true);
+    }
+   
+}

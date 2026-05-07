@@ -1,0 +1,159 @@
+﻿@using BlazorBarcodeScanner.ZXing.JS
+@inherits BasePagePopup
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile"  />
+@if (!ShowPopup) {
+} else if (IsLoaded) {
+    <ByLoadingV1 />
+} else {
+    <ByMessageBoxWin @ref="@MsgBoxW" ByShowCancelButton="MsgBoxShowCancelButton" />
+    <ByWindow IsShowPopup="@ShowPopup" ByPageHeader="Barkod Oku" ByOkButtonText="Onay" ByWindowButtonClick="@WindowButton_Click"
+    ByWidth="@windowWidth" ByHeight="600" ByShowCancelButton="@true" ByShowOkButton="@kaydetButonuGoster">
+        <PageContent>
+            <DxFormLayout CssClass="m-2">
+                <DxFormLayoutItem ColSpanMd="12">
+                    <BlazorBarcodeScanner.ZXing.JS.BarcodeReader @ref="_reader"
+                    OnBarcodeReceived="LocalReceivedBarcodeText" LabelVideoDeviceListText="Kamera"
+                     Title="" ButtonStartText="Başlat" ButtonStopText="Durdur" ButtonToggleTorchText="Işık"
+                     ShowReset=false ShowResult=false StartCameraAutomatically=true />
+                </DxFormLayoutItem>
+                <DxFormLayoutItem ColSpanMd="12">
+                    <ByLabel ByCaption="Barkod" Value="@Barkod" ByIkiNoktaVisible=false ByCaptionWithStr="80px:"> </ByLabel>
+                </DxFormLayoutItem>
+                <DxFormLayoutItem ColSpanMd="12">
+                    <ByLabel ByCaption="Ekran" Value="@EkranSize" ByIkiNoktaVisible=false ByCaptionWithStr ="80px:"> </ByLabel>
+                </DxFormLayoutItem>
+            </DxFormLayout> 
+        </PageContent> 
+    </ByWindow>
+}
+@code {
+    [Parameter] public EventCallback<string?> ReturnEvent { get; set; }
+    bool kaydetButonuGoster = true;
+    bool showDeleteButton = false;
+    public string? Barkod { get; set; }
+    private string LocalBarcodeText;
+    string windowWidth = "90%";
+    string captionWidth = "150px";
+    private BarcodeReader _reader;
+    protected override async Task OnInitializedAsync() {
+        if (IsMobile) {
+            windowWidth = "95%";
+        } else {
+            windowWidth = "500";
+        } 
+        await GetEkranSize();
+        KameraAyarla();
+        IsLoaded = false;
+    }
+    async void WindowButton_Click(bool OkOrCancel) {
+        if (OkOrCancel) {
+            await ReturnEvent.InvokeAsync(Barkod);
+            ShowPopup = false;
+            this.StateHasChanged();
+        } else {
+            ShowPopup = false;
+            this.StateHasChanged();
+        }
+    }
+    protected override void OnAfterRender(bool firstRender) {
+        if (firstRender) {
+            KameraAyarla();
+        }
+    }
+    private async void LocalReceivedBarcodeText(BarcodeReceivedEventArgs args) {
+        try {
+            this.LocalBarcodeText = args.BarcodeText;
+            if (!string.IsNullOrWhiteSpace(LocalBarcodeText)) {
+                Barkod = LocalBarcodeText;
+                await ReturnEvent.InvokeAsync(Barkod);
+                ShowPopup = false;
+                this.StateHasChanged();
+            }
+        } catch (Exception e) {
+        }
+        this.StateHasChanged();
+    }
+    void KameraAyarla() {
+        try {
+            if (_reader == null) {
+                return;
+            }
+            _reader.LabelVideoDeviceListText = "Kamera";
+            _reader.ButtonStartText = "Başlat";
+            _reader.ButtonResetText = "Yenile";
+            _reader.ButtonStopText = "Durdur";
+            _reader.ButtonToggleTorchText = "Işık";
+            _reader.Title = "";
+            if (Width < 500 && Width > 300) { // Height
+                _reader.VideoWidth = Width - 50;
+                _reader.VideoHeight = 450;
+            } else {
+                _reader.VideoWidth = 450;
+                _reader.VideoHeight = 350;
+            }
+            _reader.StartCameraAutomatically = true;
+            _reader.ShowStart = true;
+            _reader.ShowStop = true;
+            _reader.ShowReset = false;
+            _reader.ShowToggleTorch = true;
+            _reader.ShowVideoDeviceList = true;
+            _reader.DecodedPictureCapture = false;
+            _reader.ShowResult = true;
+            _reader.FullWidthVideo = false;
+        } catch (Exception ex) {
+        }
+    }
+    public int Height { get; set; }
+    public int Width { get; set; }
+    public string EkranSize { get; set; } = "";
+    private async Task GetEkranSize() {
+        var dimension = await JS.InvokeAsync<WindowDimension>("getWindowDimensions");
+        Width = dimension.Width;
+        Height = dimension.Height;
+
+        EkranSize = "  " +  Width.ToString() + "X" + Height.ToString();
+        this.StateHasChanged();
+    }
+    public class WindowDimension {
+        public int Width { get; set; }
+        public int Height { get; set; }
+    }
+}
+<style>
+    video {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+    }
+    .video-cover {
+        width: 50vw;
+        height: 50vw;
+        margin: 2rem;
+        background: #2c3e50;
+    }
+    .zxing-button {
+        width: 70px;
+        height: 30px;
+        margin-left: 8px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        overflow: hidden;
+        box-shadow: 0px 4px 8px 3px rgba(0, 0, 0, 0.1), 0px 2px 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .start {
+        background-color: var(--bs-success);
+        color: var(--bs-white);
+    }
+    .stop {
+        background-color: var(--bs-danger);
+        color: var(--bs-white);
+    }
+    .reset {
+        background-color: var(--bs-primary);
+        color: var(--bs-white);
+    }
+    .torch {
+        background-color: var(--bs-secondary);
+        color: var(--bs-white);
+    }
+</style>

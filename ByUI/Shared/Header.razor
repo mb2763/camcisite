@@ -1,0 +1,178 @@
+﻿@inject SiteAyarManager siteAyar
+
+<nav class="cam-header-nav">
+    <div class="cam-header-inner">
+        <div class="cam-header-left">
+            <button class="cam-hamburger" @onclick="OnToggleClick" title="Menü">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <a href="/" class="cam-home-btn" title="Ana Sayfa">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="#4db8ff" stroke-width="1.8" fill="rgba(77,184,255,0.08)" />
+                    <polyline points="9,22 9,12 15,12 15,22" stroke="#4db8ff" stroke-width="1.8" fill="none" />
+                </svg>
+            </a>
+            <div class="cam-brand">
+                <svg class="cam-brand-gem" width="22" height="22" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="16,2 29,11 24,28 8,28 3,11" fill="rgba(77,184,255,0.12)" stroke="#4db8ff" stroke-width="1.5" />
+                    <polygon points="16,2 29,11 16,8 3,11" fill="rgba(77,184,255,0.22)" />
+                    <line x1="3" y1="11" x2="29" y2="11" stroke="rgba(77,184,255,0.5)" stroke-width="0.8" />
+                    <line x1="16" y1="8" x2="16" y2="28" stroke="rgba(77,184,255,0.3)" stroke-width="0.8" />
+                    <line x1="3" y1="11" x2="8" y2="28" stroke="rgba(77,184,255,0.18)" stroke-width="0.6" />
+                    <line x1="29" y1="11" x2="24" y2="28" stroke="rgba(77,184,255,0.18)" stroke-width="0.6" />
+                    <circle cx="16" cy="2.5" r="1.8" fill="#4db8ff" />
+                </svg>
+                <span class="cam-brand-name">@siteAyar.SiteAyari.SiteAdi</span>
+            </div>
+        </div>
+        <div class="cam-header-right">
+            <LoginDisplay />
+        </div>
+    </div>
+    <div class="cam-header-bottom-line"></div>
+</nav>
+
+<style>
+    .cam-header-nav {
+        background: linear-gradient(90deg, #0f2540 0%, #173354 55%, #1b3660 100%);
+        border-bottom: 1px solid rgba(77, 184, 255, 0.1);
+        position: relative;
+        z-index: 100;
+        box-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .cam-header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 14px;
+        height: 50px;
+        position: relative;
+    }
+
+    .cam-header-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .cam-header-right {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .cam-header-right a,
+    .cam-header-right span,
+    .cam-header-right i {
+        color: #94c8e8 !important;
+        text-decoration: none !important;
+        font-size: 0.88rem;
+    }
+
+    .cam-header-right a:hover,
+    .cam-header-right span:hover {
+        color: #4db8ff !important;
+    }
+
+    .cam-hamburger {
+        background: transparent;
+        border: 1px solid rgba(77, 184, 255, 0.2);
+        border-radius: 6px;
+        padding: 7px 9px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+        min-width: 36px;
+    }
+
+    .cam-hamburger:hover {
+        background: rgba(77, 184, 255, 0.1);
+        border-color: rgba(77, 184, 255, 0.45);
+        box-shadow: 0 0 10px rgba(77, 184, 255, 0.18);
+    }
+
+    .cam-hamburger span {
+        display: block;
+        width: 18px;
+        height: 2px;
+        background: #4db8ff;
+        border-radius: 2px;
+        transition: background 0.2s;
+    }
+
+    .cam-home-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        border: 1px solid rgba(77, 184, 255, 0.18);
+        background: rgba(77, 184, 255, 0.04);
+        transition: background 0.2s, border-color 0.2s;
+        text-decoration: none !important;
+    }
+
+    .cam-home-btn:hover {
+        background: rgba(77, 184, 255, 0.12);
+        border-color: rgba(77, 184, 255, 0.4);
+    }
+
+    .cam-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding-left: 2px;
+    }
+
+    .cam-brand-gem {
+        filter: drop-shadow(0 0 5px rgba(77, 184, 255, 0.55));
+        animation: cam-gem-pulse 3.5s ease-in-out infinite;
+        flex-shrink: 0;
+    }
+
+    @@keyframes cam-gem-pulse {
+        0%, 100% { filter: drop-shadow(0 0 4px rgba(77, 184, 255, 0.45)); }
+        50%       { filter: drop-shadow(0 0 9px rgba(77, 184, 255, 0.9)); }
+    }
+
+    .cam-brand-name {
+        font-size: 0.875rem;
+        font-weight: 700;
+        letter-spacing: 1.6px;
+        color: #dceeff;
+        text-transform: uppercase;
+        text-shadow: 0 0 12px rgba(77, 184, 255, 0.3);
+        white-space: nowrap;
+    }
+
+    .cam-header-bottom-line {
+        height: 1px;
+        background: linear-gradient(90deg, transparent 0%, rgba(77,184,255,0.55) 25%, rgba(0,229,255,0.8) 50%, rgba(77,184,255,0.55) 75%, transparent 100%);
+    }
+</style>
+
+@code {
+    [Parameter] public bool ToggleOn { get; set; }
+    [Parameter] public EventCallback<bool> ToggleOnChanged { get; set; }
+    async Task OnToggleClick() => await Toggle();
+    async Task Toggle(bool? value = null)
+    {
+        var newValue = value ?? !ToggleOn;
+        if (ToggleOn != newValue)
+        {
+            ToggleOn = newValue;
+            await ToggleOnChanged.InvokeAsync(ToggleOn);
+        }
+    }
+    protected override Task OnInitializedAsync()
+    {
+        return base.OnInitializedAsync();
+    }
+}

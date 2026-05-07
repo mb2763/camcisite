@@ -1,0 +1,146 @@
+﻿@inherits BasePagePopup
+@inject IKullaniciService serviceKullanici
+@inject IKullaniciIzinService service
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+<ByMessageBoxWin @ref="@MsgBoxW" ByShowCancelButton="MsgBoxShowCancelButton" />
+@if (!ShowPopup) {
+
+} else if (IsLoaded) {
+    <ByLoadingV1 />
+} else {
+    <ByWindow IsShowPopup="@ShowPopup" ByPageHeader="Şifre Değiştir" ByOkButtonText="Kaydet" ByWindowButtonClick="@WindowButton_Click"  
+              ByWidth="@windowWidth" ByHeight="650" ByShowCancelButton="@true" ByShowOkButton="@kaydetButonuGoster" ByShowDeleteButton="@false">
+        <PageContent>
+            <ByGridLayout ByColumnCount="3" ByRowCount="1" ByColumnWidths="@ColumnWidths( "130","130")" ByRowHeights="@RowHeights()">
+                <Items>
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="3" ByRowIndex="0">
+                        <Items>
+                            <ByTextBox ByCaption="Kullanici Adi" @bind-Value="@Model.KullaniciAdi" ByEnabled="@false" />
+                        </Items>
+                    </ByGridLayoutItem> 
+                </Items>
+            </ByGridLayout>
+            <div style="margin-top:5px ;  max-height:450px; min-height:300px;">
+                <DxLoadingPanel @bind-Visible="loadPanelGoster" IsContentBlocked="true" ApplyBackgroundShading="true" IndicatorAreaVisible="false" Text="Data Yükleniyor...">
+                    <DxGrid Data="@Izinler" @ref="Grid1.Grid" CssClass="w-100 my-h-450"
+                            LayoutAutoSaving="Grid1.Grid_LayoutAutoSaving"
+                            LayoutAutoLoading="Grid1.Grid_LayoutAutoLoading"
+                            SearchText="" 
+                            ShowSearchBox="false"
+                            ShowGroupPanel="false"
+                            FocusedRowEnabled="true"
+                            VirtualScrollingEnabled=true
+                            ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
+                            FilterMenuButtonDisplayMode="GridFilterMenuButtonDisplayMode.Always"
+                            FocusedRowChanged="Grid_FocusedRowChanged"
+                            EditMode="GridEditMode.EditCell"
+
+                    @oncontextmenu:preventDefault>
+                        <ToolbarTemplate>
+
+                            <DxToolbar ItemRenderStyleMode="ToolbarRenderStyleMode.Plain"> 
+                                <DxToolbarItem Name="Ayar" Alignment="ToolbarItemAlignment.Right" Text="" Tooltip="Ayarlar" IconCssClass="grid-toolbar-icon oi oi-cog">
+                                    <Items>
+                                        <DxToolbarItem Name="GridAyar" Text="Sutunlar Sec" Click="Grid1.ColumnChooserItem_Click" IconCssClass="grid-toolbar-icon oi oi-layers" />
+                                        <DxToolbarItem Name="GridAyar" Text="Oto Sığdır" Click="Grid1.SutunOtoSigdir_Click" IconCssClass="grid-toolbar-icon oi oi-loop" />
+                                        <DxToolbarItem Name="GridAyar" Text="Tbl.Ayar Sil" Click="Grid1.ResetLayoutButton_Click" IconCssClass="grid-toolbar-icon oi oi-loop" />
+                                        <DxToolbarItem Name="GridAyar" Text="Sayfa Yenile" Click="Grid1.ReloadsPageButton_Click" IconCssClass="grid-toolbar-icon oi oi-reload" />
+                                        <DxToolbarItem Name="Export" Tooltip="Export" Text="Export" IconCssClass="grid-toolbar-icon oi oi-share">
+                                            <Items>
+                                                <DxToolbarItem Name="Export" Text="xlsx" BeginGroup="true" Click="@Grid1.ExportXlsxItm_Click" IconCssClass="grid-toolbar-icon oi oi-share-boxed" />
+                                                <DxToolbarItem Name="Export" Text=".xls" BeginGroup="true" Click="@Grid1.ExportXlsItem_Click" IconCssClass="grid-toolbar-icon oi oi-share-boxed" />
+                                                <DxToolbarItem Name="Export" Text=".csv" BeginGroup="true" Click="@Grid1.ExportCsvItem_Click" IconCssClass="grid-toolbar-icon oi oi-share-boxed" />
+                                            </Items>
+                                        </DxToolbarItem>
+                                    </Items>
+                                </DxToolbarItem>
+                            </DxToolbar>
+
+                        </ToolbarTemplate>
+                        <Columns>
+                            <DxGridDataColumn FieldName="@nameof(KullaniciIzinModel.Id)" Caption="Id" AllowSort="false" Width="70" ExportEnabled="false" Visible=false> </DxGridDataColumn>
+                          @*   <DxGridDataColumn FieldName="@nameof(KullaniciIzinModel.Durum)" Width="100" MinWidth="80" ReadOnly="false" />  *@
+                            <DxGridDataColumn FieldName="Durum" Caption="Durum" MinWidth="100" >
+                                <CellEditTemplate>
+                                    @{
+                                        var row = (KullaniciIzinModel)context.EditModel;
+                                    }
+                                    <ByCheckBox ByCaptionVisible="true"
+                                        @bind-Value="@row.Durum" Data="row" CheckStateAndDataInvoke="ChcDurum_Changed"
+                                                CheckType="CheckType.Checkbox" Alignment="CheckBoxContentAlignment.Center">  </ByCheckBox>
+                                    
+                                </CellEditTemplate>
+                            </DxGridDataColumn>
+                            <DxGridDataColumn FieldName="@nameof(KullaniciIzinModel.Modul)" Width="100" MinWidth="80" ReadOnly="true" />
+                            <DxGridDataColumn FieldName="@nameof(KullaniciIzinModel.Kodu)" Width="100" MinWidth="80" ReadOnly="true" />
+                            <DxGridDataColumn FieldName="@nameof(KullaniciIzinModel.Aciklama)" Width="250" MinWidth="120" ReadOnly="true" />
+
+                        </Columns>
+
+                    </DxGrid>
+                </DxLoadingPanel>
+            </div>
+        </PageContent>
+
+    </ByWindow>
+}
+@code {
+
+    GridSettings Grid1;
+    [Parameter] public EventCallback RefreshBasePage { get; set; }
+    Kullanici Model = new Kullanici(true);
+    List<KullaniciIzinModel> Izinler = new List<KullaniciIzinModel>();
+    IReadOnlyList<object> SelectedDataItems { get; set; }
+    GridSelectAllCheckboxMode CurrentSelectAllCheckboxMode { get; set; }
+    KullaniciIzinModel aktifModel;
+
+    bool loadPanelGoster = false;
+    bool kaydetButonuGoster = true; 
+    bool adminDegil = true; // false ile admin  yetki ve adini devredışı bırak
+    string Sifre = "";
+    string AdiSoyadi = "";
+    string UserName = "";
+    string windowWidth = "90%";
+    string gridName = "KullaniciYetki-Kayit";
+
+    protected override void OnInitialized() {
+        Grid1 = new GridSettings(LocalStorage, JS, gridName);
+        if (IsMobile) {
+            windowWidth = "95%";
+        } else {
+            windowWidth = "600";
+        }
+        IsLoaded = false;
+    }
+
+    async void WindowButton_Click(bool OkOrCancel) {
+        if (OkOrCancel) {
+            var rs = await KullaniciKaydet();
+            if (rs) {
+                ShowPopup = false;
+                this.StateHasChanged();
+            }
+        } else {
+            ShowPopup = false;
+            this.StateHasChanged();
+        }
+    }
+
+    async void CmbRolu_Changed(string data) { }
+    async void CmbGorevi_Changed(string data) { }
+    async void ChcDurum_Changed(bool durum,object? data) {
+        var dt = (KullaniciIzinModel)data;
+        foreach (var item in Izinler) {
+            if (dt.YetId==item.YetId) {
+                item.Durum = durum;
+            }
+        }   
+    }
+    private void Grid_FocusedRowChanged(GridFocusedRowChangedEventArgs e) {
+        if (e.DataItem != null) {
+            aktifModel = (KullaniciIzinModel)e.DataItem;
+        } else {
+
+        }
+    }
+} 

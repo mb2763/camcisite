@@ -1,0 +1,761 @@
+﻿@using By.Business.Managers
+@using By.Entities.CamSiparis
+@using By.Entities.Sysmond
+@using ByUI.Pages.BasePages
+@using ByUI.Pages.Sysmond
+@inherits BasePagePopup
+@inject SatisSiparisManager SipMng
+@inject SiteAyarManager AyarMng
+@inject IJSRuntime JS
+
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+<ByMessageBoxWin @ref="@MsgBoxW" ByShowCancelButton="MsgBoxShowCancelButton" />
+<DxToastProvider Name="ByToast" MaxToastCount="5" AnimationType="ToastAnimationType.Slide"
+                 HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalEdge.Bottom" />
+
+<Pop_CariSec @ref="popCariSec" SelectEvent="OnCariSecildi" />
+<Pop_SysmondStokSec @ref="popStokSec" SelectEvent="OnStokSecildi" />
+<Pop_SatisSiparisYazdir @ref="popYazdir" />
+<Pop_SatisSiparisUcetsizYazdir @ref="popYazdirUcretsiz" />
+
+@if (ShowPopup) {
+    <div class="cs-popup-overlay" @onclick:stopPropagation>
+        <div class="cs-popup-panel">
+            <!-- BAŞLIK -->
+            <div class="cs-popup-header">
+                <div>
+                    <span class="cs-popup-title">@(Model.Id == Guid.Empty ? "Yeni Sipariş" : $"Sipariş: {Model.SipNo}")</span>
+                    <span class="badge @DurumBadge(Model.Durum) ms-2">@Model.Durum</span>
+                </div>
+                <div class="cs-popup-header-btns">
+                    <button class="btn btn-sm btn-outline-light" @onclick="Kapat">✕ Kapat</button>
+                </div>
+            </div>
+
+            <!-- HEADER FORMU -->
+            <div class="cs-header-form">
+                <div class="cs-hf-row">
+                    <div class="cs-hf-group">
+                        <label>Cari Kodu</label>
+                        <div class="input-group input-group-sm">
+                            <input class="form-control" value="@Model.CariKodu" readonly placeholder="Cari seç..." />
+                            <button class="btn btn-outline-primary btn-sm" @onclick="CariSecAc">Seç</button>
+                        </div>
+                    </div>
+                    <div class="cs-hf-group cs-hf-xwide">
+                        <label>Cari Unvan</label>
+                        <input class="form-control form-control-sm" value="@Model.CariUnvan" readonly />
+                    </div>
+                    <div class="cs-hf-group">
+                        <label>Müşteri Adı</label>
+                        <input class="form-control form-control-sm" @bind="Model.MusteriAdi" placeholder="İletişim kişisi..." />
+                    </div>
+                    <div class="cs-hf-group">
+                        <label>Belge No</label>
+                        <input class="form-control form-control-sm" @bind="Model.BelgeNo" placeholder="Belge / Referans No..." />
+                    </div>
+                    <div class="cs-hf-group">
+                        <label>Sipariş Tarihi</label>
+                        <InputDate TValue="DateTime" @bind-Value="Model.Tarih" class="form-control form-control-sm" />
+                    </div>
+                    <div class="cs-hf-group">
+                        <label>Teslim Tarihi</label>
+                        <InputDate TValue="DateTime?" @bind-Value="Model.TeslimTarihi" class="form-control form-control-sm" />
+                    </div>
+                    <div class="cs-hf-group cs-hf-wide">
+                        <label>Açıklama <small class="text-muted">(otomatik: BoyxEn)</small></label>
+                        <input class="form-control form-control-sm" value="@AciklamaOzet()" readonly title="Sipariş kalemlerine göre otomatik üretilir" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- SATIRLAR GRİD -->
+            <div class="cs-grid-area">
+                <div class="cs-grid-toolbar">
+                    <button class="btn btn-sm btn-outline-primary" @onclick="SatirEkle">+ Satır Ekle</button>
+                    <button class="btn btn-sm btn-outline-danger" @onclick="SeciliSatiriSil"
+                            disabled="@(SeciliSatirIdx < 0)">🗑️ Satır Sil</button>
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="YuksekligeSirala">↕ Boy'a Göre Sırala</button>
+                    <span class="ms-auto cs-toplam-text">
+                        Satır: <b>@Satirlar.Count</b> |
+                        Alan: <b>@Satirlar.Sum(s => s.ToplamAlan).ToString("N3") m²</b> |
+                        Adet: <b>@Satirlar.Sum(s => s.Adet)</b> |
+                        KDV Dahil: <b>@Satirlar.Sum(s => s.NetTutar).ToString("N2") ₺</b>
+                    </span>
+                </div>
+
+                <div class="cs-grid-scroll">
+                    <table class="cs-grid-table">
+                        <thead>
+                            <tr>
+                                <th style="width:30px">#</th>
+                                <th style="width:120px">Stok Kodu</th>
+                                <th style="min-width:150px">Stok Adı</th>
+                                <th style="width:72px" title="Genişlik mm">En</th>
+                                <th style="width:72px" title="Yükseklik mm">Boy</th>
+                                <th style="width:52px">Adet</th>
+                                <th style="width:52px">Poz</th>
+                                <th style="width:68px">m²</th>
+                                <th style="width:72px">T.Alan</th>
+                                <th style="width:52px">KDV%</th>
+                                <th style="width:82px">Fiyat/m²</th>
+                                <th style="width:82px">KDV Dahil</th>
+                                <th style="width:28px" title="Menfez">Me</th>
+                                <th style="width:28px" title="Kesim">Ke</th>
+                                <th style="width:28px" title="Düşük Opt.">DO</th>
+                                <th style="width:28px" title="Şablon">Şb</th>
+                                <th style="width:28px" title="Argon">Ar</th>
+                                <th style="width:28px" title="Delik">De</th>
+                                <th style="width:28px" title="Std. Dışı">St</th>
+                                <th style="width:28px" title="Karolaj">Kr</th>
+                                <th style="width:28px" title="Rodaj">Ro</th>
+                                <th style="width:28px" title="Kanal">Ka</th>
+                                <th style="width:28px" title="Bondin">Bn</th>
+                                <th style="width:28px" title="Bizote">Bz</th>
+                                <th style="width:28px" title="Not">No</th>
+                                <th style="min-width:90px">Açıklama</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int idx = 0; idx < Satirlar.Count; idx++) {
+                                var satir = Satirlar[idx];
+                                var localIdx = idx;
+                                <tr class="@(SeciliSatirIdx == localIdx ? "cs-row-selected" : "")"
+                                    @onclick="() => SeciliSatirIdx = localIdx">
+                                    <td class="text-center cs-cell-no">@(localIdx + 1)</td>
+                                    <td>
+                                        <div class="d-flex">
+                                            <input class="form-control cs-inp-sm flex-fill" value="@satir.StokKodu"
+                                                   @onchange="e => StokKodDegisti(localIdx, e.Value?.ToString() ?? string.Empty)" />
+                                            <button class="btn btn-outline-secondary btn-xxs ms-1"
+                                                    @onclick="() => StokSecAc(localIdx)">…</button>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input class="form-control form-control-sm cs-inp-stokadi" @bind="satir.StokAdi" />
+                                    </td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm cs-inp-num"
+                                               @bind="satir.En" @bind:after="() => HesapYap(satir)" min="0" step="1" />
+                                    </td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm cs-inp-num"
+                                               @bind="satir.Boy" @bind:after="() => HesapYap(satir)" min="0" step="1" />
+                                    </td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm cs-inp-num"
+                                               @bind="satir.Adet" @bind:after="() => HesapYap(satir)" min="1" step="1" />
+                                    </td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm cs-inp-num"
+                                               @bind="satir.Pozisyon"  />
+                                    </td>
+                                    <td class="text-end cs-readonly-cell">@satir.BirimAlan.ToString("N3")</td>
+                                    <td class="text-end cs-readonly-cell">@satir.ToplamAlan.ToString("N3")</td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm cs-inp-num"
+                                               @bind="satir.Kdv" @bind:after="() => HesapYap(satir)" min="0" step="1" />
+                                    </td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm cs-inp-num"
+                                               @bind="satir.Fiyat" @bind:after="() => HesapYap(satir)" min="0" step="0.01" />
+                                    </td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm cs-inp-num"
+                                               value="@satir.NetTutar"
+                                               @onchange="e => NetTutarDegisti(satir, e.Value?.ToString() ?? string.Empty)"
+                                               @onkeydown="@(e => SonKolonKeyDown(e, localIdx))"
+                                               min="0" step="0.01" />
+                                    </td>
+                                    <td class="text-center"><input type="checkbox" @bind="satir.Menfez" /></td>
+                                    <td class="text-center"><input type="checkbox" @bind="satir.Kesim" /></td>
+                                    <td class="text-center"><input type="checkbox" @bind="satir.DusukO" /></td>
+                                    <td class="text-center"><input type="checkbox" @bind="satir.Sablon" /></td>
+                                    <td class="text-center"><input type="checkbox" @bind="satir.Argon" /></td>
+                                    <td class="text-center"><input type="checkbox" @bind="satir.Delik" /></td>
+                                    <td class="text-center"><input type="checkbox" @bind="satir.StdDisi" /></td>
+                                    <td class="text-center"><input type="checkbox" @bind="satir.Karolaj" /></td>
+                                    <td class="text-center"><input type="checkbox" @bind="satir.Rodaj" /></td>
+                                    <td class="text-center"><input type="checkbox" @bind="satir.Kanal" /></td>
+                                    <td class="text-center"><input type="checkbox" @bind="satir.Bondin" /></td>
+                                    <td class="text-center"><input type="checkbox" @bind="satir.Bizote" /></td>
+                                    <td class="text-center">
+                                        <input type="checkbox" @bind="satir.NotVar"
+                                               @onkeydown="@(e => SonKolonKeyDown(e, localIdx))" />
+                                    </td>
+                                    <td>
+                                        <input class="form-control form-control-sm" @bind="satir.Aciklama" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ESKİ GİZLİ YAZDIR ALANI - artik Pop_SatisSiparisYazdir kullaniliyor; geriye donuk uyumluluk icin saklanmiyor -->
+            @if (false) {
+            <div id="cs-giris-print-area" style="position:absolute;left:-99999px;top:0;visibility:hidden;">
+                <div class="cs-fis-page">
+                    <div class="cs-fis-header">
+                        <div class="cs-fis-sirket">@AyarMng.SiteAyari.FirmaAdi</div>
+                        <div class="cs-fis-adres">@AyarMng.SiteAyari.SiteAdi</div>
+                        <div class="cs-fis-title">ABT CAM SİPARİŞ FİŞİ</div>
+                    </div>
+                    <div class="cs-fis-info-box">
+                        <table class="cs-fis-info-tbl">
+                            <tr>
+                                <td class="cs-fis-lbl">SipNo:</td><td class="cs-fis-val">@Model.SipNo</td>
+                                <td class="cs-fis-lbl">SiparisTarihi:</td><td class="cs-fis-val">@Model.Tarih.ToString("dd.MM.yyyy")</td>
+                            </tr>
+                            <tr>
+                                <td class="cs-fis-lbl">CariUnvan:</td><td class="cs-fis-val">@Model.CariUnvan</td>
+                                <td class="cs-fis-lbl">TeslimTarihi:</td><td class="cs-fis-val">@(Model.TeslimTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <td class="cs-fis-lbl">Müşterisi:</td><td class="cs-fis-val" colspan="3">@Model.MusteriAdi</td>
+                            </tr>
+                            @if (!string.IsNullOrWhiteSpace(Model.Aciklama)) {
+                                <tr>
+                                    <td class="cs-fis-lbl">Açıklama:</td><td class="cs-fis-val" colspan="3">@Model.Aciklama</td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+                    <table class="cs-fis-tbl">
+                        <thead>
+                            <tr>
+                                <th>StokNo</th>
+                                <th>StokAdı</th>
+                                <th>Gen</th>
+                                <th>Yük</th>
+                                <th>Adet</th>
+                                <th>BrAlan</th>
+                                <th>T.Alan</th>
+                                <th title="Menfez">M</th>
+                                <th title="Delik">D</th>
+                                <th title="Şablon">S</th>
+                                <th title="Kesim">K</th>
+                                <th title="Bondin">B</th>
+                                <th title="Karolaj">Krj</th>
+                                <th>Açıklama</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in Satirlar.OrderByDescending(x => x.Boy)) {
+                                <tr>
+                                    <td>@h.StokKodu</td>
+                                    <td>@h.StokAdi@(h.Sablon ? " (SAB)" : "")@(h.StdDisi ? " (STD)" : "")</td>
+                                    <td class="text-end">@((int)h.En)</td>
+                                    <td class="text-end">@((int)h.Boy)</td>
+                                    <td class="text-center">@h.Adet</td>
+                                    <td class="text-end">@h.BirimAlan.ToString("N3")</td>
+                                    <td class="text-end">@h.ToplamAlan.ToString("N3")</td>
+                                    <td class="text-center">@(h.Menfez ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Delik ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Sablon ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Kesim ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Bondin ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Karolaj ? "Ø" : "")</td>
+                                    <td>@h.Aciklama</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="cs-fis-toplam">
+                                <td colspan="4" class="text-end"><b>Toplamlar:</b></td>
+                                <td class="text-center"><b>@Satirlar.Sum(h => h.Adet)</b></td>
+                                <td></td>
+                                <td class="text-end"><b>@Satirlar.Sum(h => h.ToplamAlan).ToString("N3")</b></td>
+                                <td colspan="7"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <div class="cs-fis-imza">
+                        <div class="cs-fis-imza-box">
+                            <div class="cs-fis-imza-line"></div>
+                            <div class="cs-fis-imza-lbl">Teslim Eden</div>
+                        </div>
+                        <div class="cs-fis-imza-box">
+                            <div class="cs-fis-imza-line"></div>
+                            <div class="cs-fis-imza-lbl">Teslim Alan</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            }
+
+            <!-- ALT BUTONLAR -->
+            <div class="cs-popup-footer">
+                <div class="cs-footer-info">
+                    <span>Alan: <b>@Satirlar.Sum(s => s.ToplamAlan).ToString("N3") m²</b></span>
+                    <span>Ara Top: <b>@Satirlar.Sum(s => s.Tutar).ToString("N2") ₺</b></span>
+                    <span>KDV: <b>@Satirlar.Sum(s => s.KdvTutar).ToString("N2") ₺</b></span>
+                    <span>Genel: <b>@Satirlar.Sum(s => s.NetTutar).ToString("N2") ₺</b></span>
+                </div>
+                <div class="cs-footer-btns">
+                    <button class="btn btn-secondary btn-sm" @onclick="Kapat" disabled="@IsKayitEdiliyor">
+                        <span class="cs-btn-full">Kapat</span><span class="cs-btn-short">✕</span>
+                    </button>
+                    <button class="btn btn-warning btn-sm" @onclick="TaslakKaydet" disabled="@IsKayitEdiliyor">
+                        <span class="cs-btn-full">💾 Taslak</span><span class="cs-btn-short">💾</span>
+                    </button>
+                    <button class="btn btn-success btn-sm" @onclick="SiparisKaydet" disabled="@IsKayitEdiliyor">
+                        <span class="cs-btn-full">📋 Sipariş Kaydet</span><span class="cs-btn-short">📋</span>
+                    </button>
+                    <button class="btn btn-info btn-sm text-white" @onclick="YazdirFis" disabled="@IsKayitEdiliyor" title="Sipariş Fişi (fiyatlı)">
+                        <span class="cs-btn-full">🧾 Sipariş Fişi</span><span class="cs-btn-short">🧾</span>
+                    </button>
+                    <button class="btn cs-btn-teslim btn-sm" @onclick="YazdirFisUcretsiz" disabled="@IsKayitEdiliyor" title="Teslim Fişi (fiyatsız)">
+                        <span class="cs-btn-full">🚚 Teslim Fişi</span><span class="cs-btn-short">🚚</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    /* ── Overlay ── */
+    .cs-popup-overlay {
+        position: fixed; inset: 0;
+        background: rgba(5,18,40,0.75);
+        z-index: 1000; display: flex; align-items: center; justify-content: center;
+        backdrop-filter: blur(3px);
+    }
+
+    /* ── Panel ── */
+    .cs-popup-panel {
+        background: linear-gradient(180deg, #173354 0%, #0f2540 100%);
+        border: 1px solid rgba(77,184,255,0.18);
+        border-radius: 12px;
+        width: 98vw; max-width: 1700px; height: 95vh;
+        display: flex; flex-direction: column;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(77,184,255,0.08);
+        overflow: hidden;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    /* ── Başlık ── */
+    .cs-popup-header {
+        background: linear-gradient(90deg, #1b3660 0%, #112a46 100%);
+        border-bottom: 1px solid rgba(77,184,255,0.22);
+        color: #dceeff;
+        padding: .5rem 1rem;
+        display: flex; justify-content: space-between; align-items: center;
+        flex-shrink: 0;
+    }
+    .cs-popup-title { font-size: .98rem; font-weight: 700; letter-spacing: .4px; }
+    .cs-popup-header-btns { display: flex; gap: .5rem; }
+    .cs-popup-header .btn-outline-light {
+        border-color: rgba(148,200,232,0.35); color: #94c8e8; font-size: .8rem; padding: 3px 10px;
+    }
+    .cs-popup-header .btn-outline-light:hover { background: rgba(77,184,255,0.12); color: #dceeff; }
+
+    /* ── Header formu ── */
+    .cs-header-form {
+        padding: .4rem .75rem;
+        background: rgba(12,30,58,0.85);
+        border-bottom: 1px solid rgba(77,184,255,0.12);
+        flex-shrink: 0;
+    }
+    .cs-hf-row { display: flex; gap: .6rem; flex-wrap: wrap; }
+    .cs-hf-group { display: flex; flex-direction: column; min-width: 140px; }
+    .cs-hf-group label { font-size: .7rem; color: rgba(148,200,232,0.6); margin-bottom: .15rem; }
+    .cs-hf-wide  { min-width: 200px; }
+    .cs-hf-xwide { min-width: 280px; flex: 1; }
+
+    /* Input override for header form */
+    .cs-header-form .form-control,
+    .cs-header-form .input-group .form-control {
+        background: rgba(4,10,22,0.85);
+        border: 1px solid rgba(77,184,255,0.2);
+        color: #dceeff; font-size: .82rem; padding: 2px 7px; height: 28px;
+    }
+    .cs-header-form .form-control:focus {
+        background: rgba(0,15,40,0.9);
+        border-color: rgba(77,184,255,0.5);
+        box-shadow: 0 0 0 2px rgba(77,184,255,0.1); color: #fff;
+    }
+    .cs-header-form .form-control[readonly] { color: rgba(148,200,232,0.7); }
+    .cs-header-form .btn-outline-primary {
+        border-color: rgba(77,184,255,0.35); color: #4db8ff; font-size: .78rem; padding: 1px 8px;
+    }
+    .cs-header-form .btn-outline-primary:hover { background: rgba(77,184,255,0.12); }
+
+    /* ── Grid alanı ── */
+    .cs-grid-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: .25rem .5rem; }
+
+    .cs-grid-toolbar {
+        display: flex; align-items: center; gap: .4rem; padding: .3rem 0; flex-wrap: wrap; flex-shrink: 0;
+    }
+    .cs-grid-toolbar .btn-outline-primary  { border-color:rgba(77,184,255,0.35); color:#4db8ff; font-size:.78rem; padding:2px 9px; }
+    .cs-grid-toolbar .btn-outline-primary:hover  { background:rgba(77,184,255,0.1); }
+    .cs-grid-toolbar .btn-outline-danger   { border-color:rgba(255,80,80,0.35); color:#f87171; font-size:.78rem; padding:2px 9px; }
+    .cs-grid-toolbar .btn-outline-danger:hover   { background:rgba(255,80,80,0.1); }
+    .cs-grid-toolbar .btn-outline-secondary{ border-color:rgba(148,200,232,0.3); color:#94c8e8; font-size:.78rem; padding:2px 9px; }
+    .cs-grid-toolbar .btn-outline-secondary:hover{ background:rgba(77,184,255,0.08); }
+
+    .cs-toplam-text { font-size: .77rem; color: #94c8e8; }
+    .cs-toplam-text b { color: #4db8ff; }
+
+    /* ── Grid tablo ── */
+    .cs-grid-scroll {
+        overflow: auto; flex: 1;
+        border: 1px solid rgba(77,184,255,0.15);
+        border-radius: 6px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(77,184,255,0.2) transparent;
+    }
+    .cs-grid-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .cs-grid-scroll::-webkit-scrollbar-thumb { background: rgba(77,184,255,0.2); border-radius: 3px; }
+
+    .cs-grid-table { border-collapse: collapse; width: max-content; min-width: 100%; font-size: .76rem; }
+
+    .cs-grid-table thead tr {
+        background: linear-gradient(90deg, rgba(0,30,70,0.98), rgba(5,15,40,0.98));
+        color: #94c8e8; position: sticky; top: 0; z-index: 2;
+    }
+    .cs-grid-table th {
+        border: 1px solid rgba(0,50,100,0.7);
+        padding: 3px 4px; white-space: nowrap; text-align: center;
+        font-weight: 600; letter-spacing: .3px;
+    }
+    .cs-grid-table td {
+        border: 1px solid rgba(77,184,255,0.07);
+        padding: 2px 3px; white-space: nowrap;
+        background: rgba(14,34,66,0.7); color: #b8d8ee;
+    }
+    .cs-grid-table tbody tr:hover td { background: rgba(77,184,255,0.07) !important; color: #dceeff; }
+    .cs-row-selected td { background: rgba(0,80,180,0.25) !important; color: #ffffff !important; }
+    /* Secili satirdaki input ve readonly hucrelerin yazisi da okunabilir olsun */
+    .cs-row-selected td .form-control,
+    .cs-row-selected td .cs-inp-sm,
+    .cs-row-selected td .cs-inp-stokadi,
+    .cs-row-selected td .cs-inp-num,
+    .cs-row-selected td input[type="text"],
+    .cs-row-selected td input[type="number"] {
+        background: rgba(0,40,95,0.9) !important;
+        color: #ffffff !important;
+        border-color: rgba(77,184,255,0.45) !important;
+    }
+    .cs-row-selected td .form-control:focus,
+    .cs-row-selected td .cs-inp-num:focus,
+    .cs-row-selected td .cs-inp-sm:focus,
+    .cs-row-selected td .cs-inp-stokadi:focus {
+        background: rgba(0,55,120,0.95) !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 0 2px rgba(77,184,255,0.25) !important;
+    }
+    .cs-row-selected td.cs-readonly-cell {
+        background: rgba(0,30,75,0.85) !important;
+        color: #ffffff !important;
+    }
+    .cs-row-selected td.cs-cell-no { color: #ffffff !important; }
+    .cs-cell-no { color: rgba(148,200,232,0.4); text-align: center; }
+
+    /* Input cells */
+    .cs-inp-sm, .cs-inp-stokadi, .cs-inp-num {
+        background: rgba(4,10,22,0.8);
+        border: 1px solid rgba(77,184,255,0.15);
+        color: #dceeff; font-size: .76rem; padding: 1px 3px; height: 22px;
+        border-radius: 3px;
+    }
+    .cs-inp-sm    { min-width: 65px; }
+    .cs-inp-stokadi { min-width: 140px; }
+    .cs-inp-num   { text-align: right; }
+    .cs-inp-sm:focus, .cs-inp-stokadi:focus, .cs-inp-num:focus {
+        outline: none; border-color: rgba(77,184,255,0.5);
+        box-shadow: 0 0 0 2px rgba(77,184,255,0.1); background: rgba(0,20,50,0.9);
+    }
+
+    /* Checkbox override */
+    .cs-grid-table input[type="checkbox"] { accent-color: #4db8ff; width: 13px; height: 13px; cursor: pointer; }
+
+    .cs-readonly-cell { background: rgba(0,10,25,0.6) !important; color: rgba(148,200,232,0.7); font-size: .76rem; padding: 2px 5px; }
+
+    .btn-xxs { padding: 1px 3px; font-size: .72rem; height: 22px; border-radius: 3px; }
+    .cs-grid-toolbar .btn-xxs.btn-outline-secondary { border-color: rgba(77,184,255,0.25); color: #94c8e8; }
+    .cs-header-form .btn-xxs.btn-outline-secondary { border-color: rgba(77,184,255,0.25); color: #94c8e8; }
+
+    /* ── Alt buton çubuğu ── */
+    .cs-popup-footer {
+        border-top: 1px solid rgba(77,184,255,0.2);
+        padding: .4rem .75rem;
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .4rem;
+        background: rgba(12,30,58,0.9);
+        flex-shrink: 0;
+    }
+    .cs-footer-info { display: flex; gap: .75rem; font-size: .79rem; color: #94c8e8; flex-wrap: wrap; }
+    .cs-footer-info b { color: #4db8ff; }
+    .cs-footer-btns { display: flex; gap: .4rem; flex-wrap: wrap; }
+    .cs-footer-btns .btn { font-size: .82rem; padding: 4px 12px; }
+    /* Buton metni: masaustunde tam, mobilde icon-only */
+    .cs-btn-full  { display: inline; }
+    .cs-btn-short { display: none; }
+    .cs-footer-btns .btn-secondary { background: rgba(60,80,100,0.6); border-color: rgba(148,200,232,0.25); color: #94c8e8; }
+    .cs-footer-btns .btn-warning  { background: linear-gradient(135deg,#b45309,#92400e); border-color:#b45309; color:#fff; }
+    .cs-footer-btns .btn-success  { background: linear-gradient(135deg,#15803d,#166534); border-color:#15803d; color:#fff; }
+    .cs-footer-btns .btn-info     { background: linear-gradient(135deg,#0891b2,#0e7490); border-color:#0891b2; color:#fff; }
+    .cs-footer-btns .cs-btn-teslim { background: linear-gradient(135deg,#7c3aed,#5b21b6); border-color:#7c3aed; color:#fff; }
+    .cs-footer-btns .cs-btn-teslim:hover:not(:disabled) { filter: brightness(1.12); color: #fff; }
+
+    /* ── Responsive / Mobil ── */
+    @@media (max-width: 768px) {
+        .cs-popup-panel {
+            width: 100vw;
+            height: 100vh;          /* fallback */
+            height: 100svh;         /* iOS Safari small viewport */
+            height: 100dvh;         /* dynamic viewport - mobil adres bari acildiginda butonlar kesilmesin */
+            max-width: none;
+            border-radius: 0;
+        }
+        /* Header formu 2 sütun */
+        .cs-hf-row { gap: .4rem; }
+        .cs-hf-group { min-width: calc(50% - .3rem); flex: 1 1 calc(50% - .3rem); }
+        .cs-hf-xwide,
+        .cs-hf-wide  { min-width: 100%; flex: 1 1 100%; }
+        /* Araç çubuğu toplam metni gizle */
+        .cs-toplam-text { display: none; }
+        .cs-grid-toolbar .btn { font-size: .75rem; padding: 3px 8px; }
+        /* Footer mobilde kompakt: bilgi 2 sutun, butonlar 4 sutun tek satir */
+        .cs-popup-footer { flex-direction: column; align-items: stretch; padding: .3rem .4rem; gap: .25rem; }
+        .cs-footer-info { display: grid; grid-template-columns: 1fr 1fr; gap: .1rem .4rem; font-size: .7rem; }
+        .cs-footer-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem; }
+        .cs-footer-btns .btn { font-size: 1rem; padding: 8px 2px; white-space: nowrap; min-width: 0; }
+        /* Mobilde sadece ikon goster */
+        .cs-btn-full  { display: none; }
+        .cs-btn-short { display: inline; }
+        /* Popup başlık küçült */
+        .cs-popup-title { font-size: .88rem; }
+        .cs-header-form { padding: .35rem .5rem; }
+    }
+
+    @@media (max-width: 480px) {
+        .cs-hf-group { min-width: 100%; flex: 1 1 100%; }
+    }
+
+    /* ── Fiş print alanı (çıktı için) ── */
+    .cs-fis-page { font-family: Arial,sans-serif; font-size: 9pt; padding: 8mm; background:#fff; color:#000; }
+    .cs-fis-header { text-align: center; border-bottom: 2px solid #000; margin-bottom: 4mm; padding-bottom: 3mm; }
+    .cs-fis-sirket { font-size: 12pt; font-weight: bold; }
+    .cs-fis-adres { font-size: 8.5pt; }
+    .cs-fis-title { font-size: 11pt; font-weight: bold; color: #1565c0; text-decoration: underline; margin-top: 2mm; }
+    .cs-fis-info-box { border: 1px solid #999; padding: 2mm; margin-bottom: 3mm; }
+    .cs-fis-info-tbl { width: 100%; border-collapse: collapse; }
+    .cs-fis-info-tbl td { padding: .5mm 1.5mm; }
+    .cs-fis-lbl { font-weight: bold; color: #c62828; width: 22mm; font-size: 8pt; }
+    .cs-fis-val { font-size: 8.5pt; }
+    .cs-fis-tbl { width: 100%; border-collapse: collapse; font-size: 7.5pt; }
+    .cs-fis-tbl th { border: 1px solid #333; padding: .5mm 1mm; text-align: center; font-weight: bold; color: #c62828; }
+    .cs-fis-tbl td { border: 1px solid #aaa; padding: .5mm 1mm; }
+    .cs-fis-toplam { font-weight: bold; }
+</style>
+
+@code {
+    [Parameter] public EventCallback OnKaydedildi { get; set; }
+
+    Pop_CariSec? popCariSec;
+    Pop_SysmondStokSec? popStokSec;
+    Pop_SatisSiparisYazdir? popYazdir;
+    Pop_SatisSiparisUcetsizYazdir? popYazdirUcretsiz;
+
+    SatisSiparis Model = new();
+    List<SatisSiparisHareket> Satirlar = new();
+    int SeciliSatirIdx = -1;
+    int StokSecIdx = -1;
+    bool IsKayitEdiliyor = false;
+    string KullaniciAdi = "";
+
+    public void Ac(SatisSiparis mdl, List<SatisSiparisHareket> hareket) {
+        Model = mdl;
+        Satirlar = hareket.OrderByDescending(h => h.Boy).ToList();
+        if (!Satirlar.Any()) SatirEkle();
+        SeciliSatirIdx = -1;
+        ShowPopup = true;
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// Tum gecerli kalemleri "BoyxEn" formatinda virgulle birlestirir.
+    /// Ornek: "1200x600, 1000x800, 800x500"
+    /// Hem ekrandaki readonly Aciklama input'una hem de SaveSiparis oncesi Model.Aciklama'ya yazilir.
+    /// </summary>
+    string AciklamaOzet() {
+        if (Satirlar == null || Satirlar.Count == 0) return "";
+        var parts = Satirlar
+            .Where(h => h.Boy > 0 && h.En > 0)
+            .Select(h => $"{(int)h.Boy}x{(int)h.En}")
+            .ToList();
+        return string.Join(", ", parts);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender) {
+        if (firstRender) {
+            var auth = await AuthTask;
+            KullaniciAdi = auth.User.Identity?.Name ?? "";
+        }
+    }
+
+    void Kapat() {
+        ShowPopup = false;
+        StateHasChanged();
+    }
+
+    void SatirEkle() {
+        var yeni = new SatisSiparisHareket();
+        if (Satirlar.Any()) {
+            yeni = Satirlar.Last().KopyalaYeniSatir();
+        }
+        Satirlar.Add(yeni);
+        SeciliSatirIdx = Satirlar.Count - 1;
+        StateHasChanged();
+    }
+
+    void SeciliSatiriSil() {
+        if (SeciliSatirIdx < 0 || SeciliSatirIdx >= Satirlar.Count) return;
+        Satirlar.RemoveAt(SeciliSatirIdx);
+        SeciliSatirIdx = Math.Min(SeciliSatirIdx, Satirlar.Count - 1);
+        StateHasChanged();
+    }
+
+    void YuksekligeSirala() {
+        Satirlar = Satirlar.OrderByDescending(s => s.Boy).ToList();
+        StateHasChanged();
+    }
+
+    void HesapYap(SatisSiparisHareket satir) {
+        satir.HesapYap();
+        StateHasChanged();
+    }
+
+    void NetTutarDegisti(SatisSiparisHareket satir, string value) {
+        if (double.TryParse(value.Replace(',', '.'), System.Globalization.NumberStyles.Any,
+            System.Globalization.CultureInfo.InvariantCulture, out double netTutar)) {
+            satir.NetTutar = netTutar;
+            if (satir.ToplamAlan > 0) {
+                double kdvFaktor = 1 + satir.Kdv / 100.0;
+                satir.Tutar = Math.Round(netTutar / kdvFaktor, 2);
+                satir.KdvTutar = Math.Round(netTutar - satir.Tutar, 2);
+                satir.Fiyat = Math.Round(satir.Tutar / satir.ToplamAlan, 4);
+            }
+        }
+        StateHasChanged();
+    }
+
+    void StokKodDegisti(int idx, string kod) {
+        if (idx >= 0 && idx < Satirlar.Count)
+            Satirlar[idx].StokKodu = kod;
+        StateHasChanged();
+    }
+
+    void CariSecAc() => popCariSec?.ShowForm();
+
+    async Task OnCariSecildi(CariModel cari) {
+        Model.CariKodu = cari.CARI_KODU ?? "";
+        Model.CariUnvan = cari.CARI_UNVAN ?? "";
+        StateHasChanged();
+    }
+
+    void StokSecAc(int idx) {
+        StokSecIdx = idx;
+        popStokSec?.ShowForm();
+    }
+
+    async Task OnStokSecildi(SysmondStokFiyatGor stok) {
+        if (StokSecIdx >= 0 && StokSecIdx < Satirlar.Count) {
+            var s = Satirlar[StokSecIdx];
+            s.StokKodu = stok.STOK_KODU ?? "";
+            s.StokAdi = stok.STOK_ADI ?? "";
+            if (stok.FIYAT is > 0) s.Fiyat = stok.FIYAT.Value;
+            if (stok.KDV is > 0) s.Kdv = stok.KDV.Value;
+            s.HesapYap();
+        }
+        StokSecIdx = -1;
+        StateHasChanged();
+    }
+
+    void SonKolonKeyDown(KeyboardEventArgs e, int idx) {
+        if (e.Key == "Tab" && !e.ShiftKey && idx == Satirlar.Count - 1) {
+            SatirEkle();
+        }
+    }
+
+    async void TaslakKaydet() {
+        IsKayitEdiliyor = true;
+        StateHasChanged();
+        await Kaydet("Taslak");
+        IsKayitEdiliyor = false;
+        StateHasChanged();
+    }
+
+    async void SiparisKaydet() {
+        IsKayitEdiliyor = true;
+        StateHasChanged();
+        await Kaydet("Siparis");
+        IsKayitEdiliyor = false;
+        StateHasChanged();
+    }
+
+    async Task Kaydet(string durum) {
+        if (string.IsNullOrWhiteSpace(Model.CariKodu)) {
+            MesajHata("Lütfen cari seçin.");
+            return;
+        }
+        var gecerliSatirlar = Satirlar.Where(s => s.En > 0 && s.Boy > 0).ToList();
+        if (!gecerliSatirlar.Any()) {
+            MesajHata("En az bir geçerli cam boyutu (En ve Boy > 0) giriniz.");
+            return;
+        }
+
+        if (Model.Id == Guid.Empty) {
+            Model.SipNo = await SipMng.YeniSipNo();
+            Model.KayitTarihi = DateTime.Now;
+            Model.KayitEden = KullaniciAdi;
+        }
+        Model.Durum = durum;
+        Model.GuncellemeTarihi = DateTime.Now;
+        Model.Guncelleyen = KullaniciAdi;
+
+        // Aciklama otomatik: kalemlerden BoyxEn listesi (Faturaya cevirme akisina da yansir)
+        Model.Aciklama = string.Join(", ",
+            gecerliSatirlar.Select(h => $"{(int)h.Boy}x{(int)h.En}"));
+
+        var rs = await SipMng.SaveSiparis(Model, gecerliSatirlar);
+        if (rs.Success) {
+            MesajOnayToast($"'{Model.SipNo}' kaydedildi. ({durum})");
+            Satirlar = gecerliSatirlar.OrderByDescending(h => h.Boy).ToList();
+            await OnKaydedildi.InvokeAsync();
+        } else {
+            MesajHata(rs.Message ?? "Kayıt hatası.");
+        }
+    }
+
+    void YazdirFis() {
+        if (Model.Id == Guid.Empty) {
+            MesajHata("Önce siparişi 'Taslak' veya 'Sipariş' olarak kaydedin, sonra fişi yazdırabilirsiniz.");
+            return;
+        }
+        // Liste sayfasinda kullanilan ayni fis tasarimi (Pop_SatisSiparisYazdir).
+        var gecerliSatirlar = Satirlar.Where(s => s.En > 0 && s.Boy > 0).ToList();
+        popYazdir?.Goster(Model, gecerliSatirlar);
+    }
+    void YazdirFisUcretsiz()
+    {
+        if (Model.Id == Guid.Empty)
+        {
+            MesajHata("Önce siparişi 'Taslak' veya 'Sipariş' olarak kaydedin, sonra fişi yazdırabilirsiniz.");
+            return;
+        }
+        // Liste sayfasinda kullanilan ayni fis tasarimi (Pop_SatisSiparisYazdir).
+        var gecerliSatirlar = Satirlar.Where(s => s.En > 0 && s.Boy > 0).ToList();
+        popYazdirUcretsiz?.Goster(Model, gecerliSatirlar);
+    }
+
+    string DurumBadge(string durum) => durum switch {
+        "Siparis" => "bg-success",
+        "Faturalandi" => "bg-primary",
+        "Iptal" => "bg-danger",
+        _ => "bg-secondary"
+    };
+}

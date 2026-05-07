@@ -1,0 +1,96 @@
+﻿@page "/update"
+@page "/guncelle"
+@using System.Text
+@using By.DataAccess
+@layout _EmptyLayout
+
+@attribute [AllowAnonymous]
+<DxToastProvider Name="ByToast" MaxToastCount="5" AnimationType="ToastAnimationType.Slide" HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalEdge.Top" />
+
+<div class="card   justify-content-center p-4 vh-50">
+    <section class="w-100 p-4 d-flex justify-content-center pb-4">
+        <div> 
+            <DxButton Text="Db Güncelle" Click="Guncelle"></DxButton>
+        </div>
+    </section>
+</div>
+
+
+<pre style="white-space:pre-wrap;word-break:break-word;padding:1rem;font-size:.85rem;">@sb.ToString()</pre>
+@code {
+    [Inject]
+    public DatabaseOlustur dbCreate { get; set; }
+    [Inject] IToastNotificationService ToastService { get; set; }
+    public bool MsgBoxShowCancelButton { get; set; } = false;
+
+    StringBuilder sb;
+    protected override void OnInitialized()
+    {
+        sb = new StringBuilder();
+        base.OnInitialized();
+    }
+    async Task Guncelle()
+    {
+        sb.Clear();
+        try {
+            if (dbCreate == null) {
+                sb.Append("HATA: DatabaseOlustur DI'da bulunamadı (dbCreate null).");
+                MesajHataToast("DatabaseOlustur null", "Hata");
+                StateHasChanged();
+                return;
+            }
+            var rs = dbCreate.CreateTable();
+            if (rs == null) {
+                sb.Append("HATA: CreateTable null döndü.");
+                MesajHataToast("CreateTable null döndü", "Hata");
+                StateHasChanged();
+                return;
+            }
+            if (!rs.Success) {
+                var msg = rs.Message ?? "Bilinmeyen hata (Message null)";
+                MesajHataToast(msg, "Hata");
+                sb.Append("HATA (rs.Success=false):\n").Append(msg);
+                StateHasChanged();
+                return;
+            }
+            MesajSuccessToast("Güncelleme Bitti.");
+            sb.Append("Güncelleme Bitti.");
+        } catch (Exception ex) {
+            // Tam stack trace ve InnerException — NRE'nin gerçek yeri için.
+            var msg = ex.Message;
+            MesajHataToast(msg, "Hata");
+            sb.Append("HATA (exception): ").Append(ex.GetType().Name).Append(": ").Append(msg).Append('\n');
+            var inner = ex.InnerException;
+            int depth = 0;
+            while (inner != null && depth < 5) {
+                sb.Append("  → InnerException [").Append(depth).Append("] ")
+                  .Append(inner.GetType().Name).Append(": ").Append(inner.Message).Append('\n');
+                inner = inner.InnerException;
+                depth++;
+            }
+            sb.Append("\nStackTrace:\n").Append(ex.StackTrace ?? "(yok)");
+        }
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void MesajHataToast(string mesaj, string baslik = "Hata") {
+        ToastService.ShowToast(new ToastOptions {
+                ProviderName = "ByToast",
+                Title = baslik,
+                Text = mesaj,
+                ThemeMode = ToastThemeMode.Pastel,
+                RenderStyle = ToastRenderStyle.Danger,
+            });
+        StateHasChanged();
+    }
+    private void MesajSuccessToast(string mesaj, string baslik = "Onay") {
+        ToastService.ShowToast(new ToastOptions {
+                ProviderName = "ByToast",
+                Title = baslik,
+                Text = mesaj,
+                ThemeMode = ToastThemeMode.Pastel,
+                RenderStyle = ToastRenderStyle.Success,
+            });
+        StateHasChanged();
+    }
+}

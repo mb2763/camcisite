@@ -1,0 +1,212 @@
+﻿@page "/kullanici-listesi"
+
+@inherits BasePage
+@inject IKullaniciService service
+<PageTitle>@pageTitle</PageTitle>
+<DxToastProvider Name="ByToast" MaxToastCount="5" AnimationType="ToastAnimationType.Slide" HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalEdge.Top" />
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+<ByMessageBoxPop @ref="@MsgBoxP" ByShowCancelButton="MsgBoxShowCancelButton" />
+<Pop_KullaniciKaydet @ref="@frmKullaniciKayit" RefreshBasePage="PageRefresh" />
+<Pop_KullaniciYetkiKaydet @ref="@frmKullaniciYetkiKayit" RefreshBasePage="PageRefresh" />
+<ByPageBody ByCssClass="page-box" ByMaxWith="100%">
+    <Item>
+        <ByPageCaption ByCaption="@pageHeader" ByMaxWith="100%" ByShowBackIcon="true" ByMinHeight="40px" ByFontSize="1.2rem" />
+        <div class="cw-480">
+            <DxAccordion ExpandMode="AccordionExpandMode.MultipleOrNone" ExpandCollapseAction="AccordionExpandCollapseAction.HeaderClick" AnimationType="LayoutAnimationType.Slide">
+                <Items>
+                    <DxAccordionItem Text=@($"Arama") Context="AcordContext0" Expanded="true">
+                        <HeaderTextTemplate> <em>Arama</em></HeaderTextTemplate>
+                        <ContentTemplate>
+                            <DxFormLayout CssClass="m-2">
+                              @*   
+                                <DxFormLayoutItem ColSpanMd="6">
+                                    <ByDateEdit ByCaption="Başlangıç" @bind-Value="@Tarih1" />
+                                </DxFormLayoutItem>
+                                <DxFormLayoutItem ColSpanMd="6">
+                                    <ByDateEdit ByCaption="Bitiş" @bind-Value="@Tarih2" />
+                                </DxFormLayoutItem>
+                              *@
+                                <DxFormLayoutItem ColSpanMd="6">
+                                    <ByTextBox ByCaption="Ara" @bind-Value="@Ara" ByKeyDown="TxtAra_KeyDown" />
+                                </DxFormLayoutItem>
+                                <DxFormLayoutItem ColSpanMd="3">
+                                    <button class="btn btn-success" style="margin-left:120px; min-width:150px;" @onclick="@BtnAra_Click">
+                                        Ara
+                                    </button>
+                                </DxFormLayoutItem>
+                            </DxFormLayout>
+                        </ContentTemplate>
+                    </DxAccordionItem>
+                    <DxAccordionItem Text=@(@pageHeader) Context="AcordContext1" Expanded="true">
+                        <ContentTemplate>
+                            <div style="margin-top:5px ;  max-height:500px; min-height:300px;">
+                                <DxLoadingPanel @bind-Visible="loadPanelGoster" IsContentBlocked="true" ApplyBackgroundShading="true" IndicatorAreaVisible="false" Text="Data Yükleniyor...">
+                                    <DxGrid Data="@hareketList" @ref="Grid1.Grid" CssClass="w-100 my-h-500"
+                                            LayoutAutoSaving="Grid1.Grid_LayoutAutoSaving"
+                                            LayoutAutoLoading="Grid1.Grid_LayoutAutoLoading"
+                                            SearchText=""
+                                            ShowSearchBox="false"
+                                            ShowGroupPanel="false"
+                                            FocusedRowEnabled="true"
+                                            VirtualScrollingEnabled=true
+                                            ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
+                                            FilterMenuButtonDisplayMode="GridFilterMenuButtonDisplayMode.Always"
+                                            RowClick="Grid_RowClick"
+                                            RowDoubleClick="Grid_RowDoubleClick"
+                                            CustomizeElement="Grid_CustomizeElement"
+                                            FocusedRowChanged="Grid_FocusedRowChanged"
+                                    @oncontextmenu:preventDefault>
+                                        <ToolbarTemplate>
+
+                                            <DxToolbar ItemRenderStyleMode="ToolbarRenderStyleMode.Plain">
+                                                <DxToolbarItem Text="Ekle" CssClass="" Tooltip="Detay Goster" Click="BtnEkle_Click" IconCssClass="grid-toolbar-icon oi oi-pencil" />
+                                                <DxToolbarItem Text="Degistir" CssClass="" Tooltip="Detay Goster" Click="BtnDuzenle_Click" IconCssClass="grid-toolbar-icon oi oi-pencil" />
+                                                <DxToolbarItem Text="Yetkiler" CssClass="" Tooltip="Detay Goster" Click="BtnYetkiDuzenle_Click" IconCssClass="grid-toolbar-icon oi oi-pencil" />
+                                                <DxToolbarItem Name="Ayar" Alignment="ToolbarItemAlignment.Right" Text="" Tooltip="Ayarlar" IconCssClass="grid-toolbar-icon oi oi-cog">
+                                                    <Items>
+                                                        <DxToolbarItem Name="GridAyar" Text="Sutunlar Sec" Click="Grid1.ColumnChooserItem_Click" IconCssClass="grid-toolbar-icon oi oi-layers" />
+                                                        <DxToolbarItem Name="GridAyar" Text="Oto Sığdır" Click="Grid1.SutunOtoSigdir_Click" IconCssClass="grid-toolbar-icon oi oi-loop" />
+                                                        <DxToolbarItem Name="GridAyar" Text="Tbl.Ayar Sil" Click="Grid1.ResetLayoutButton_Click" IconCssClass="grid-toolbar-icon oi oi-loop" />
+                                                        <DxToolbarItem Name="GridAyar" Text="Sayfa Yenile" Click="Grid1.ReloadsPageButton_Click" IconCssClass="grid-toolbar-icon oi oi-reload" />
+                                                        <DxToolbarItem Name="Export" Tooltip="Export" Text="Export" IconCssClass="grid-toolbar-icon oi oi-share">
+                                                            <Items>
+                                                                <DxToolbarItem Name="Export" Text="xlsx" BeginGroup="true" Click="@Grid1.ExportXlsxItm_Click" IconCssClass="grid-toolbar-icon oi oi-share-boxed" />
+                                                                <DxToolbarItem Name="Export" Text=".xls" BeginGroup="true" Click="@Grid1.ExportXlsItem_Click" IconCssClass="grid-toolbar-icon oi oi-share-boxed" />
+                                                                <DxToolbarItem Name="Export" Text=".csv" BeginGroup="true" Click="@Grid1.ExportCsvItem_Click" IconCssClass="grid-toolbar-icon oi oi-share-boxed" />
+                                                            </Items>
+                                                        </DxToolbarItem>
+                                                    </Items>
+                                                </DxToolbarItem>
+                                            </DxToolbar>
+
+                                        </ToolbarTemplate>
+                                        <Columns>
+                                            <DxGridDataColumn FieldName="@nameof(Kullanici.Id)" Caption="Id" AllowSort="false" Width="70" ExportEnabled="false" Visible=false> </DxGridDataColumn>
+                                          
+                                            <DxGridDataColumn FieldName="@nameof(Kullanici.Subesi)"  Width="100" MinWidth="80" /> 
+                                            <DxGridDataColumn FieldName="@nameof(Kullanici.KullaniciAdi)" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="@nameof(Kullanici.Adi)" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="@nameof(Kullanici.Soyadi)" Width="250" MinWidth="120" /> 
+                                            <DxGridDataColumn FieldName="@nameof(Kullanici.Gorevi)" Width="100" MinWidth="80" /> 
+                                            <DxGridDataColumn FieldName="@nameof(Kullanici.Rolu)" Width="100" MinWidth="80" /> 
+                                            <DxGridDataColumn FieldName="@nameof(Kullanici.Admin)" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="@nameof(Kullanici.Aktif)" Width="100" MinWidth="80" />
+                                           
+                                           @*  <DxGridDataColumn FieldName="GUIDID" Caption="FisNo" Width="100" MinWidth="80" /> *@
+                                        </Columns>
+
+                                    </DxGrid>
+                                </DxLoadingPanel>
+                            </div>
+                            <div style="margin-top:5px ;  max-height:30px; min-height:20px;">
+                                <p>KayitSayisi : @kayitSayisi </p>
+                            </div>
+
+                        </ContentTemplate>
+                    </DxAccordionItem>
+                </Items>
+            </DxAccordion>
+        </div>
+    </Item>
+</ByPageBody>
+
+@code {
+
+    Pop_KullaniciKaydet frmKullaniciKayit;
+    Pop_KullaniciYetkiKaydet frmKullaniciYetkiKayit;
+    // [Parameter]
+    // [SupplyParameterFromQuery(Name = "Trh1")]
+    // public DateTime? Tarih1 { get; set; }
+    // [Parameter]
+    // [SupplyParameterFromQuery(Name = "Trh2")]
+    // public DateTime? Tarih2 { get; set; }
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "Ara")]
+    public string? Ara { get; set; }
+
+
+    bool loadPanelGoster = false;
+    string pageName = "Kullanici-Listesi";// ustekinin aynısı olması lazim
+    string pageTitle = "Kullanici-Listesi";
+    string pageHeader = "Kullanici-Listesi";
+    string gridName = "Kullanici-Listesi";
+
+    GridSettings Grid1;
+    Kullanici aktifModel;
+    List<Kullanici> hareketList;
+
+    double kayitSayisi = 0;
+    int SelectedFilesCount { get; set; }
+    protected async override void OnInitialized() {
+        IsLoaded = true;
+        RamTemizle(this);
+        GetYetkiler();
+        Grid1 = new GridSettings(LocalStorage, JS, gridName);
+        hareketList = new();
+        await BaglaData();
+        IsLoaded = false;
+        RamTemizle(this);
+    }
+
+    protected override async Task OnParametersSetAsync() {
+        if (RefreshPage == true) {
+            await BaglaData();
+        }
+    }
+    private string LinkAyarla() {
+        string link = pageName; 
+        if (Ara!=null) {
+            link += "?Ara=" + Ara;
+        }
+        return link;
+    }
+    // private void BtnDetayGoster_Click1() {
+    //     if (aktifModel != null && aktifModel.KullaniciAdi != null) {
+    //         string dos = aktifModel.KullaniciAdi.ToUpper().ToString();
+    //         Nav.NavigateTo(LinkAyarla(), false);
+    //     } else {   MesajHataToast("Kullanici bulunamadı."); }  }
+    private async void BtnDuzenle_Click() {
+        if (aktifModel != null && aktifModel.KullaniciAdi != null) {
+            string dos = aktifModel.KullaniciAdi .ToString();
+            await frmKullaniciKayit.ShowForm(dos);
+        } 
+    }
+    private async void BtnYetkiDuzenle_Click() {
+        if (aktifModel != null && aktifModel.KullaniciAdi != null) {
+            string dos = aktifModel.KullaniciAdi .ToString();
+            await frmKullaniciYetkiKayit.ShowForm(dos);
+        } 
+    }
+    private async void BtnEkle_Click() {
+            await frmKullaniciKayit.ShowForm(""); 
+    }
+     private async void PageRefresh() { 
+          await BaglaData(); ;
+    }
+    [Inject] public IKullaniciIzinService serviceYetki { get; set; }
+    async void GetYetkiler() {
+        KullaniciYetkiler yetkiler;
+        var userName = await AuthState.GetUserName();
+        var Rol = await AuthState.GetRole();
+        if (string.IsNullOrEmpty(userName)) return;
+        var rs = await serviceYetki.GetKullaniciYetkiler(userName);
+        if (rs.Success) { yetkiler = rs.Data; } else {
+            yetkiler = new();
+        }
+        if (Rol   == RolTuru.admin) {
+            yetkiler.SetAdmin();
+        }
+        if (!yetkiler.Ayarlar_KullaniciKartlari) {
+            Nav.NavigateTo("/", false);
+        }
+    }
+}
+<style>
+    .dxbl-accordion-group-header {
+        height: 30px;
+    } 
+    .content {
+        padding-left: 3px !important;
+        padding-right: 3px !important;
+    }
+</style>

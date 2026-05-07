@@ -1,0 +1,367 @@
+@page "/anasayfa-v2"
+@inject SiteAyarManager siteAyar
+@using System.Security.Claims
+@using By.Business.ApiService
+@using By.Business.ApiService.Services
+@using By.Entities.Models
+@using By.Entities.Sysmond
+@using ByUI.Pages.Companentler
+@inject IHttpContextAccessor httpConAcc
+@inject NavigationManager Nav
+
+<PageTitle>@siteAyar.SiteAyari.SiteAdi</PageTitle>
+<DxToastProvider Name="ByToast" MaxToastCount="5" AnimationType="ToastAnimationType.Slide"
+                 HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalEdge.Top" />
+
+
+
+<div class="h2-page">
+    <div class="h2-orb h2-o1"></div>
+    <div class="h2-orb h2-o2"></div>
+
+    <!-- Üst başlık çubuğu -->
+    <div class="h2-topbar">
+        <div class="h2-topbar-left">
+            <svg width="22" height="22" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="16,2 29,11 24,28 8,28 3,11" fill="rgba(77,184,255,0.12)" stroke="#4db8ff" stroke-width="1.5"/>
+                <polygon points="16,2 29,11 16,8 3,11" fill="rgba(77,184,255,0.22)"/>
+                <line x1="3" y1="11" x2="29" y2="11" stroke="rgba(77,184,255,0.5)" stroke-width="0.8"/>
+                <circle cx="16" cy="2.5" r="1.8" fill="#4db8ff"/>
+            </svg>
+            <span class="h2-topbar-title">@siteAyar.SiteAyari.SiteAdi</span>
+        </div>
+        <div class="h2-topbar-ip">@ipBilgisi</div>
+    </div>
+
+    <!-- Karşılama satırı -->
+    <div class="h2-welcome">
+        <div class="h2-welcome-text">
+            <span class="h2-welcome-hi">Merhaba,</span>
+            <span class="h2-welcome-name">Kontrol Merkezi</span>
+        </div>
+        <div class="h2-welcome-date">@DateTime.Now.ToString("dd MMMM yyyy, dddd", new System.Globalization.CultureInfo("tr-TR"))</div>
+    </div>
+
+    <!-- Metrik kartlar -->
+    <div class="h2-metrics">
+        <div class="h2-metric h2-m-blue">
+            <div class="h2-metric-icon">
+                <svg width="28" height="28" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="5" y="5" width="50" height="50" rx="6" fill="none" stroke="rgba(77,184,255,0.7)" stroke-width="2"/>
+                    <line x1="5" y1="30" x2="55" y2="30" stroke="rgba(77,184,255,0.45)" stroke-width="2"/>
+                    <line x1="30" y1="5" x2="30" y2="55" stroke="rgba(77,184,255,0.45)" stroke-width="2"/>
+                    <polygon points="30,26 26,30 30,34 34,30" fill="rgba(77,184,255,0.9)"/>
+                </svg>
+            </div>
+            <div class="h2-metric-body">
+                <div class="h2-metric-label">Cam Siparişler</div>
+                <div class="h2-metric-val">Aktif</div>
+            </div>
+            <div class="h2-metric-status h2-status-ok">●</div>
+        </div>
+
+        <div class="h2-metric h2-m-teal">
+            <div class="h2-metric-icon">
+                <svg width="28" height="28" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="10" y="4" width="40" height="52" rx="4" fill="none" stroke="rgba(0,229,204,0.7)" stroke-width="2"/>
+                    <line x1="18" y1="16" x2="42" y2="16" stroke="rgba(0,229,204,0.7)" stroke-width="2"/>
+                    <line x1="18" y1="24" x2="42" y2="24" stroke="rgba(0,229,204,0.45)" stroke-width="1.5"/>
+                    <line x1="18" y1="32" x2="36" y2="32" stroke="rgba(0,229,204,0.45)" stroke-width="1.5"/>
+                </svg>
+            </div>
+            <div class="h2-metric-body">
+                <div class="h2-metric-label">Fatura Listesi</div>
+                <div class="h2-metric-val">Kontrol</div>
+            </div>
+            <div class="h2-metric-status h2-status-ok">●</div>
+        </div>
+
+        <div class="h2-metric h2-m-amber">
+            <div class="h2-metric-icon">
+                <svg width="28" height="28" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="30" cy="20" r="12" fill="none" stroke="rgba(251,191,36,0.7)" stroke-width="2"/>
+                    <circle cx="30" cy="20" r="5" fill="rgba(251,191,36,0.4)"/>
+                    <path d="M10 50 Q10 36 30 36 Q50 36 50 50" fill="none" stroke="rgba(251,191,36,0.6)" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="h2-metric-body">
+                <div class="h2-metric-label">Kullanıcılar</div>
+                <div class="h2-metric-val">Yönetim</div>
+            </div>
+            <div class="h2-metric-status h2-status-ok">●</div>
+        </div>
+
+        <div class="h2-metric h2-m-purple">
+            <div class="h2-metric-icon">
+                <svg width="28" height="28" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="30" cy="30" r="22" fill="none" stroke="rgba(168,85,247,0.6)" stroke-width="2" stroke-dasharray="5 3"/>
+                    <circle cx="30" cy="30" r="12" fill="none" stroke="rgba(168,85,247,0.8)" stroke-width="2"/>
+                    <circle cx="30" cy="30" r="4" fill="rgba(168,85,247,0.7)"/>
+                </svg>
+            </div>
+            <div class="h2-metric-body">
+                <div class="h2-metric-label">Sistem</div>
+                <div class="h2-metric-val">Çevrimiçi</div>
+            </div>
+            <div class="h2-metric-status h2-status-ok">●</div>
+        </div>
+    </div>
+
+    <!-- Ana eylem panelleri -->
+    <div class="h2-panels">
+
+        <div class="h2-panel h2-panel-blue" @onclick='() => Nav.NavigateTo("cam-siparis-listesi", false)'>
+            <div class="h2-panel-glow"></div>
+            <div class="h2-panel-top">
+                <div class="h2-panel-icon-wrap">
+                    <svg width="56" height="56" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="5" y="5" width="50" height="50" rx="6"
+                              fill="rgba(77,184,255,0.1)" stroke="rgba(77,184,255,0.55)" stroke-width="2"/>
+                        <line x1="5" y1="30" x2="55" y2="30" stroke="rgba(77,184,255,0.4)" stroke-width="2"/>
+                        <line x1="30" y1="5" x2="30" y2="55" stroke="rgba(77,184,255,0.4)" stroke-width="2"/>
+                        <polygon points="30,26 26,30 30,34 34,30" fill="rgba(77,184,255,0.95)"/>
+                        <polygon points="30,5 55,5 30,15 5,5" fill="rgba(77,184,255,0.2)"/>
+                        <circle cx="30" cy="30" r="4" fill="rgba(200,240,255,0.8)"/>
+                    </svg>
+                </div>
+                <div class="h2-panel-badge">Aktif</div>
+            </div>
+            <div class="h2-panel-body">
+                <h3 class="h2-panel-title">Cam Sipariş</h3>
+                <p class="h2-panel-desc">Sipariş girişi ve takibi. Müşteri bazında fiyatlandırma, boyutlama ve fatura çevirme işlemleri.</p>
+            </div>
+            <div class="h2-panel-footer">
+                <span class="h2-panel-action">Siparişlere Git</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 12h14M12 5l7 7-7 7" stroke="rgba(77,184,255,0.8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="h2-panel h2-panel-teal" @onclick='() => Nav.NavigateTo("Fatura-Rapor-Goruntuleme", false)'>
+            <div class="h2-panel-glow"></div>
+            <div class="h2-panel-top">
+                <div class="h2-panel-icon-wrap">
+                    <svg width="56" height="56" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="10" y="4" width="40" height="52" rx="4"
+                              fill="rgba(0,229,204,0.08)" stroke="rgba(0,229,204,0.55)" stroke-width="2"/>
+                        <line x1="18" y1="16" x2="42" y2="16" stroke="rgba(0,229,204,0.7)" stroke-width="2"/>
+                        <line x1="18" y1="24" x2="42" y2="24" stroke="rgba(0,229,204,0.45)" stroke-width="1.5"/>
+                        <line x1="18" y1="32" x2="36" y2="32" stroke="rgba(0,229,204,0.45)" stroke-width="1.5"/>
+                        <line x1="18" y1="40" x2="30" y2="40" stroke="rgba(0,229,204,0.3)" stroke-width="1.2"/>
+                        <circle cx="42" cy="38" r="8" fill="rgba(0,229,204,0.15)" stroke="rgba(0,229,204,0.5)" stroke-width="1.5"/>
+                        <path d="M38,38 L41,41 L46,35" stroke="rgba(0,229,204,0.9)" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="h2-panel-badge h2-badge-teal">Rapor</div>
+            </div>
+            <div class="h2-panel-body">
+                <h3 class="h2-panel-title">Fatura Listesi</h3>
+                <p class="h2-panel-desc">Mikro ERP entegrasyonlu fatura görüntüleme, kontrol raporu oluşturma ve filtreleme.</p>
+            </div>
+            <div class="h2-panel-footer">
+                <span class="h2-panel-action">Faturalara Git</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 12h14M12 5l7 7-7 7" stroke="rgba(0,229,204,0.8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alt hızlı erişim çubuğu -->
+    <div class="h2-quickbar">
+        <button class="h2-quick" @onclick='() => Nav.NavigateTo("personel-listesi", false)'>
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
+                <circle cx="10" cy="7" r="4" stroke="rgba(148,200,232,0.7)" stroke-width="1.4"/>
+                <path d="M3 18q0-6 7-6t7 6" stroke="rgba(148,200,232,0.7)" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            Personel
+        </button>
+        <button class="h2-quick" @onclick='() => Nav.NavigateTo("kullanici-listesi", false)'>
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
+                <circle cx="8" cy="7" r="3.5" stroke="rgba(148,200,232,0.7)" stroke-width="1.4"/>
+                <path d="M2 17q0-5.5 6-5.5" stroke="rgba(148,200,232,0.7)" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="15" cy="7" r="3" stroke="rgba(148,200,232,0.55)" stroke-width="1.2"/>
+                <path d="M12 17q.5-5 3.5-5t3.5 5" stroke="rgba(148,200,232,0.55)" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+            Kullanıcılar
+        </button>
+        <button class="h2-quick" @onclick='() => Nav.NavigateTo("sube-listesi", false)'>
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
+                <rect x="2" y="8" width="16" height="10" rx="2" stroke="rgba(148,200,232,0.7)" stroke-width="1.4"/>
+                <path d="M5 8V6a5 5 0 0110 0v2" stroke="rgba(148,200,232,0.7)" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            Şubeler
+        </button>
+        <div class="h2-quick-sep"></div>
+        <div class="h2-quick-info">@ipBilgisi</div>
+    </div>
+
+    <Footer CssClass="footer" IpAdres="" />
+</div>
+
+@code {
+    [Inject] IToastNotificationService Toast { get; set; }
+    string ipBilgisi = "";
+
+    protected async override void OnInitialized() {
+        IpBilgisiAl();
+        StateHasChanged();
+    }
+
+    void IpBilgisiAl() {
+        string ipadres = httpConAcc.HttpContext.Connection?.LocalIpAddress?.ToString() ?? "";
+        string remoteipadres = httpConAcc.HttpContext.Connection?.RemoteIpAddress?.ToString() ?? "";
+        if (ipadres == "::1") ipadres = "";
+        if (remoteipadres == "::1") remoteipadres = "";
+        if (!string.IsNullOrEmpty(remoteipadres))
+            ipBilgisi = string.IsNullOrEmpty(ipadres) ? "IP: " + remoteipadres : "IP: " + ipadres + " — " + remoteipadres;
+    }
+
+    public void MesajHataToast(string mesaj, string baslik = "Hata") {
+        Toast.ShowToast(new ToastOptions {
+            ProviderName = "ByToast", Title = baslik, Text = mesaj,
+            ThemeMode = ToastThemeMode.Pastel, RenderStyle = ToastRenderStyle.Danger,
+        });
+    }
+}
+
+<style>
+    .h2-page {
+        min-height: calc(100vh - 50px);
+        background: linear-gradient(160deg, #0c1e38 0%, #152e50 50%, #0f2442 100%);
+        position: relative; overflow: hidden;
+        padding: 20px 20px 70px;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        display: flex; flex-direction: column; gap: 16px;
+    }
+
+    .h2-orb { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(100px); }
+    .h2-o1 { width: 600px; height: 600px; top: -150px; left: -100px; background: radial-gradient(circle, rgba(0,90,180,0.16) 0%, transparent 70%); }
+    .h2-o2 { width: 400px; height: 400px; bottom: 0; right: -80px; background: radial-gradient(circle, rgba(0,150,120,0.10) 0%, transparent 70%); }
+
+    /* Topbar */
+    .h2-topbar {
+        display: flex; align-items: center; justify-content: space-between;
+        position: relative; z-index: 2;
+    }
+    .h2-topbar-left { display: flex; align-items: center; gap: 10px; }
+    .h2-topbar-title { font-size: 1rem; font-weight: 700; color: #dceeff; letter-spacing: .4px; }
+    .h2-topbar-ip { font-size: .72rem; color: rgba(148,200,232,0.4); }
+
+    /* Welcome */
+    .h2-welcome {
+        display: flex; justify-content: space-between; align-items: flex-end;
+        position: relative; z-index: 2;
+    }
+    .h2-welcome-text { display: flex; flex-direction: column; }
+    .h2-welcome-hi   { font-size: .82rem; color: rgba(148,200,232,0.55); }
+    .h2-welcome-name { font-size: 1.5rem; font-weight: 800; color: #dceeff; letter-spacing: .3px; }
+    .h2-welcome-date { font-size: .77rem; color: rgba(148,200,232,0.45); text-align: right; }
+
+    /* Metrik kartlar */
+    .h2-metrics {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+        position: relative; z-index: 2;
+    }
+    .h2-metric {
+        background: rgba(14,34,66,0.85);
+        border-radius: 12px; border: 1px solid rgba(77,184,255,0.13);
+        padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+        transition: border-color .2s;
+    }
+    .h2-metric:hover { border-color: rgba(77,184,255,0.28); }
+    .h2-metric-icon { flex-shrink: 0; opacity: .85; }
+    .h2-metric-body { flex: 1; min-width: 0; }
+    .h2-metric-label { font-size: .72rem; color: rgba(148,200,232,0.55); margin-bottom: 2px; }
+    .h2-metric-val   { font-size: .88rem; font-weight: 700; color: #b8d8ee; }
+    .h2-metric-status { font-size: 1rem; flex-shrink: 0; }
+    .h2-status-ok { color: #4ade80; text-shadow: 0 0 8px rgba(74,222,128,0.5); }
+
+    .h2-m-blue   { border-left: 3px solid rgba(77,184,255,0.45) !important; }
+    .h2-m-teal   { border-left: 3px solid rgba(0,229,204,0.45) !important; }
+    .h2-m-amber  { border-left: 3px solid rgba(251,191,36,0.45) !important; }
+    .h2-m-purple { border-left: 3px solid rgba(168,85,247,0.45) !important; }
+
+    /* Ana paneller */
+    .h2-panels {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+        position: relative; z-index: 2; flex: 1;
+    }
+    .h2-panel {
+        background: rgba(14,34,66,0.92);
+        border: 1px solid rgba(77,184,255,0.14);
+        border-radius: 16px; padding: 24px; cursor: pointer;
+        display: flex; flex-direction: column; gap: 16px;
+        position: relative; overflow: hidden;
+        transition: border-color .22s, transform .22s, box-shadow .22s;
+    }
+    .h2-panel:hover {
+        border-color: rgba(77,184,255,0.32);
+        transform: translateY(-3px);
+        box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+    }
+    .h2-panel-glow {
+        position: absolute; inset: 0; pointer-events: none;
+        opacity: 0; transition: opacity .3s;
+    }
+    .h2-panel:hover .h2-panel-glow { opacity: 1; }
+    .h2-panel-blue .h2-panel-glow  { background: radial-gradient(ellipse at 30% 20%, rgba(77,184,255,0.08) 0%, transparent 60%); }
+    .h2-panel-teal .h2-panel-glow  { background: radial-gradient(ellipse at 30% 20%, rgba(0,229,204,0.08) 0%, transparent 60%); }
+
+    .h2-panel-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .h2-panel-icon-wrap {
+        width: 72px; height: 72px; display: flex; align-items: center; justify-content: center;
+        background: rgba(0,30,70,0.5); border-radius: 14px;
+        border: 1px solid rgba(77,184,255,0.15);
+    }
+    .h2-panel-badge {
+        font-size: .68rem; font-weight: 700; letter-spacing: .6px;
+        color: #4db8ff; background: rgba(77,184,255,0.12);
+        border: 1px solid rgba(77,184,255,0.25); border-radius: 999px; padding: 3px 10px;
+    }
+    .h2-badge-teal { color: #00e5cc; background: rgba(0,229,204,0.1); border-color: rgba(0,229,204,0.22); }
+
+    .h2-panel-body { flex: 1; }
+    .h2-panel-title { margin: 0 0 8px; font-size: 1.35rem; font-weight: 800; color: #dceeff; }
+    .h2-panel-desc  { margin: 0; font-size: .85rem; color: rgba(148,200,232,0.6); line-height: 1.55; }
+
+    .h2-panel-footer {
+        display: flex; align-items: center; justify-content: space-between;
+        border-top: 1px solid rgba(77,184,255,0.1); padding-top: 14px; margin-top: 4px;
+    }
+    .h2-panel-action { font-size: .82rem; font-weight: 600; color: rgba(148,200,232,0.6); letter-spacing: .2px; }
+    .h2-panel:hover .h2-panel-action { color: #4db8ff; }
+    .h2-panel-teal:hover .h2-panel-action { color: #00e5cc; }
+
+    /* Hızlı erişim çubuğu */
+    .h2-quickbar {
+        display: flex; align-items: center; gap: 8px;
+        position: relative; z-index: 2;
+        background: rgba(14,34,66,0.7); border: 1px solid rgba(77,184,255,0.1);
+        border-radius: 12px; padding: 10px 16px;
+    }
+    .h2-quick {
+        display: flex; align-items: center; gap: 6px;
+        font-size: .78rem; color: rgba(148,200,232,0.6); font-family: inherit;
+        background: none; border: none; cursor: pointer; padding: 5px 10px; border-radius: 8px;
+        transition: background .18s, color .18s;
+    }
+    .h2-quick:hover { background: rgba(77,184,255,0.09); color: #dceeff; }
+    .h2-quick-sep { flex: 1; height: 1px; background: rgba(77,184,255,0.1); }
+    .h2-quick-info { font-size: .7rem; color: rgba(148,200,232,0.3); }
+
+    /* Responsive */
+    @@media (max-width: 900px) { .h2-metrics { grid-template-columns: repeat(2, 1fr); } }
+    @@media (max-width: 700px) {
+        .h2-panels { grid-template-columns: 1fr; }
+        .h2-metrics { grid-template-columns: repeat(2, 1fr); }
+        .h2-welcome-date { display: none; }
+        .h2-quickbar { flex-wrap: wrap; }
+        .h2-quick-sep, .h2-quick-info { display: none; }
+    }
+    @@media (max-width: 480px) {
+        .h2-metrics { grid-template-columns: 1fr 1fr; }
+        .h2-panel { padding: 18px; }
+    }
+</style>

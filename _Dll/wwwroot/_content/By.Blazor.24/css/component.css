@@ -1,0 +1,43 @@
+﻿.caption {
+    padding-top: 4px !important;
+    font-weight: bold;
+    font-size: small;
+}
+
+.number input{
+    text-align:right;
+    padding-right:28px !important;
+}
+
+.currency input {
+    text-align: right;
+    padding-right: 3px !important;
+}
+
+.text-center input {
+    text-align:center;
+}
+
+.button-edit{
+    background-image:url("../images/buttonedit.svg");
+    width:16px;
+    height:16px;
+}
+
+.form-control:focus{
+    background-color:#ecef9a
+}
+
+ 
+
+@media (max-width: 576px) {
+    .dxbl-modal {
+        --dxbl-popup-margin: 0.50rem;
+    }
+    .dxbl-modal-dialog {
+        width: 99%;
+    }
+    .dxbl-window {
+        position: relative;
+    } 
+}

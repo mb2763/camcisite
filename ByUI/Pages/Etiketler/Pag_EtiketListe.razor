@@ -1,0 +1,41 @@
+@page "/etiket-listesi"
+@using ByUI.Pages.BasePages
+@inherits BasePage
+
+<PageTitle>Etiket Listesi</PageTitle>
+
+<ModulPlaceholder Baslik="ETİKET YÖNETİMİ"
+                  AltBaslik="Cam ürünleri için barkod ve bilgi etiketi tasarımı"
+                  Renk="rgba(255,180,80,0.55)"
+                  Icon="@_icon"
+                  Ozellikler="_ozellikler" />
+
+@code {
+    List<string> _ozellikler = new() {
+        "Cam ölçü ve bilgi etiketi yazdırma",
+        "Barkod / QR oluşturma (ZXing)",
+        "Şablon tasarımı ve toplu yazdırma",
+        "Sipariş kalemiyle otomatik eşleştirme"
+    };
+
+    string _icon = @"
+<svg width='68' height='68' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'>
+  <defs>
+    <linearGradient id='etk-g' x1='0' y1='0' x2='1' y2='1'>
+      <stop offset='0%' stop-color='#ffd454' stop-opacity='0.95'/>
+      <stop offset='100%' stop-color='#f59e0b' stop-opacity='0.95'/>
+    </linearGradient>
+  </defs>
+  <path d='M40 8 L72 8 L72 40 L40 72 L8 40 Z' fill='rgba(255,200,90,0.10)' stroke='url(#etk-g)' stroke-width='2.4' stroke-linejoin='round'/>
+  <circle cx='58' cy='22' r='4' fill='#ffd454' stroke='rgba(245,158,11,0.85)' stroke-width='1.5'/>
+  <line x1='20' y1='38' x2='22' y2='38' stroke='#fff' stroke-width='2.5'/>
+  <line x1='25' y1='38' x2='26' y2='38' stroke='#fff' stroke-width='1.4'/>
+  <line x1='29' y1='38' x2='32' y2='38' stroke='#fff' stroke-width='2.2'/>
+  <line x1='35' y1='38' x2='36' y2='38' stroke='#fff' stroke-width='1.6'/>
+  <line x1='20' y1='44' x2='22' y2='44' stroke='#fff' stroke-width='2.5'/>
+  <line x1='25' y1='44' x2='28' y2='44' stroke='#fff' stroke-width='1.6'/>
+  <line x1='31' y1='44' x2='32' y2='44' stroke='#fff' stroke-width='2.2'/>
+  <line x1='35' y1='44' x2='38' y2='44' stroke='#fff' stroke-width='1.4'/>
+  <line x1='20' y1='50' x2='38' y2='50' stroke='rgba(255,255,255,0.55)' stroke-width='1'/>
+</svg>";
+}

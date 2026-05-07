@@ -1,0 +1,318 @@
+@using By.Business.Managers
+@using By.Entities.CamSiparis
+@using ByUI.Pages.BasePages
+@using System.Text.Json
+@inherits BasePagePopup
+@inject SatisSiparisManager SipMng
+@inject IJSRuntime JS
+
+@if (ShowPopup && Model != null && Dizayn != null) {
+    <div class="csd-overlay" @onclick:stopPropagation>
+        <div class="csd-panel">
+            <div class="csd-toolbar">
+                <span class="csd-title">@Dizayn.Adi</span>
+                <div class="csd-toolbar-right">
+                    <button class="btn btn-sm btn-primary" @onclick="Yazdir">🖨️ Yazdır / PDF</button>
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="Kapat">✕ Kapat</button>
+                </div>
+            </div>
+
+            <div class="csd-scroll">
+                <div class="csd-page" id="csd-print-area" style="@SayfaStyle()">
+                    @* HEADER *@
+                    <div class="csd-header">
+                        @if (Cfg.Sirket.LogoGoster && !string.IsNullOrWhiteSpace(Cfg.Sirket.LogoUrl)) {
+                            <img class="csd-logo" src="@Cfg.Sirket.LogoUrl" alt="logo" />
+                        }
+                        <div class="csd-sirket">
+                            @Cfg.Sirket.Baslik
+                            @if (!string.IsNullOrWhiteSpace(Cfg.Sirket.AltBaslik)) {
+                                <br /><span>@Cfg.Sirket.AltBaslik</span>
+                            }
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Cfg.Sirket.FisBaslik)) {
+                            <div class="csd-fis-title" style="color:@Cfg.Sirket.BaslikRengi">@Cfg.Sirket.FisBaslik</div>
+                        }
+                    </div>
+
+                    @* BILGI KUTUSU *@
+                    @if (BilgiVarMi()) {
+                        <div class="csd-info-box">
+                            <table class="csd-info-tbl">
+                                @if (Cfg.Bilgi.SipNoGoster || Cfg.Bilgi.TarihGoster) {
+                                    <tr>
+                                        @if (Cfg.Bilgi.SipNoGoster) {
+                                            <td class="csd-lbl">SipNo:</td>
+                                            <td class="csd-val">@Model.SipNo</td>
+                                        }
+                                        @if (Cfg.Bilgi.TarihGoster) {
+                                            <td class="csd-lbl">Tarih:</td>
+                                            <td class="csd-val">@Model.Tarih.ToString("dd.MM.yyyy")</td>
+                                        }
+                                    </tr>
+                                }
+                                @if (Cfg.Bilgi.CariUnvanGoster || Cfg.Bilgi.TeslimTarihGoster) {
+                                    <tr>
+                                        @if (Cfg.Bilgi.CariUnvanGoster) {
+                                            <td class="csd-lbl">Cari:</td>
+                                            <td class="csd-val">@Model.CariUnvan</td>
+                                        }
+                                        @if (Cfg.Bilgi.TeslimTarihGoster) {
+                                            <td class="csd-lbl">Teslim:</td>
+                                            <td class="csd-val">@(Model.TeslimTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                        }
+                                    </tr>
+                                }
+                                @if (Cfg.Bilgi.MusteriAdiGoster && !string.IsNullOrWhiteSpace(Model.MusteriAdi)) {
+                                    <tr>
+                                        <td class="csd-lbl">Müşteri:</td>
+                                        <td class="csd-val" colspan="3">@Model.MusteriAdi</td>
+                                    </tr>
+                                }
+                                @if (Cfg.Bilgi.BelgeNoGoster && !string.IsNullOrWhiteSpace(Model.BelgeNo)) {
+                                    <tr>
+                                        <td class="csd-lbl">Belge No:</td>
+                                        <td class="csd-val" colspan="3">@Model.BelgeNo</td>
+                                    </tr>
+                                }
+                                @if (Cfg.Bilgi.AciklamaGoster && !string.IsNullOrWhiteSpace(Model.Aciklama)) {
+                                    <tr>
+                                        <td class="csd-lbl">Açıklama:</td>
+                                        <td class="csd-val" colspan="3">@Model.Aciklama</td>
+                                    </tr>
+                                }
+                            </table>
+                        </div>
+                    }
+
+                    @* SATIRLAR *@
+                    <table class="csd-tbl">
+                        <thead>
+                            <tr>
+                                @foreach (var s in GorunurSutunlar) {
+                                    <th style="width:@(s.GenislikMm)mm;text-align:@(s.Hizalama)">@s.Baslik</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in Satirlar) {
+                                <tr>
+                                    @foreach (var s in GorunurSutunlar) {
+                                        <td style="text-align:@(s.Hizalama)">@HucreDeger(h, s.Alan)</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                        @if (FiyatliMi() && Cfg.Toplamlar.Goster) {
+                            <tfoot>
+                                <tr class="csd-toplam">
+                                    @{ int idx = 0; }
+                                    @foreach (var s in GorunurSutunlar) {
+                                        if (idx == 0) {
+                                            <td style="text-align:right"><b>Toplam:</b></td>
+                                        } else if (s.Alan == "Adet") {
+                                            <td style="text-align:center"><b>@Satirlar.Sum(h => h.Adet)</b></td>
+                                        } else if (s.Alan == "ToplamAlan") {
+                                            <td style="text-align:right"><b>@Satirlar.Sum(h => h.ToplamAlan).ToString("N3")</b></td>
+                                        } else if (s.Alan == "NetTutar") {
+                                            <td style="text-align:right"><b>@Satirlar.Sum(h => h.NetTutar).ToString("N2")</b></td>
+                                        } else {
+                                            <td></td>
+                                        }
+                                        idx++;
+                                    }
+                                </tr>
+                            </tfoot>
+                        }
+                    </table>
+
+                    @* TOPLAM KUTUSU *@
+                    @if (FiyatliMi() && Cfg.Toplamlar.Goster && (Cfg.Toplamlar.AraToplamGoster || Cfg.Toplamlar.KdvGoster || Cfg.Toplamlar.GenelToplamGoster)) {
+                        <div class="csd-toplam-box">
+                            <table>
+                                @if (Cfg.Toplamlar.AraToplamGoster) {
+                                    <tr><td class="csd-lbl">Ara Toplam:</td><td style="text-align:right">@Model.AraToplam.ToString("N2") ₺</td></tr>
+                                }
+                                @if (Cfg.Toplamlar.KdvGoster) {
+                                    <tr><td class="csd-lbl">KDV:</td><td style="text-align:right">@Model.ToplamKdv.ToString("N2") ₺</td></tr>
+                                }
+                                @if (Cfg.Toplamlar.GenelToplamGoster) {
+                                    <tr><td class="csd-lbl"><b>Genel Toplam:</b></td><td style="text-align:right"><b>@Model.GenelToplam.ToString("N2") ₺</b></td></tr>
+                                }
+                            </table>
+                        </div>
+                    }
+
+                    @* IMZA *@
+                    @if (Cfg.Imza.Goster) {
+                        <div class="csd-imza">
+                            <div class="csd-imza-box">
+                                <div class="csd-imza-line"></div>
+                                <div class="csd-imza-lbl">@Cfg.Imza.Sol</div>
+                            </div>
+                            <div class="csd-imza-box">
+                                <div class="csd-imza-line"></div>
+                                <div class="csd-imza-lbl">@Cfg.Imza.Sag</div>
+                            </div>
+                        </div>
+                    }
+
+                    @* FOOTER *@
+                    @if (Cfg.Footer.Goster) {
+                        <div class="csd-footer">
+                            @if (!string.IsNullOrWhiteSpace(Cfg.Footer.Not)) {
+                                <div class="csd-footer-not">@Cfg.Footer.Not</div>
+                            }
+                            <div class="csd-footer-meta">Sipariş No: @Model.SipNo | Tarih: @DateTime.Now.ToString("dd.MM.yyyy HH:mm")</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<iframe id="csd-print-frame" style="display:none;"></iframe>
+
+<style>
+    .csd-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1055; display: flex; align-items: center; justify-content: center; }
+    .csd-panel { background: #fff; width: 95vw; max-width: 1200px; height: 95vh; display: flex; flex-direction: column; border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,.3); overflow: hidden; }
+    .csd-toolbar { padding: .5rem 1rem; background: #f8f9ff; border-bottom: 1px solid #dee2e6; display: flex; gap: .5rem; align-items: center; justify-content: space-between; }
+    .csd-toolbar-right { display: flex; gap: .5rem; }
+    .csd-title { font-weight: 600; color: #234; }
+    .csd-scroll { flex: 1; overflow: auto; padding: 1rem; background: #e0e0e0; }
+
+    .csd-page { background: #fff; margin: 0 auto; padding: 10mm; font-family: Arial, sans-serif; color: #222; }
+    .csd-header { text-align: center; margin-bottom: 6mm; border-bottom: 2px solid #000; padding-bottom: 4mm; position: relative; }
+    .csd-logo { position: absolute; left: 0; top: 0; width: 22mm; height: auto; object-fit: contain; }
+    .csd-sirket { font-size: 13pt; font-weight: bold; line-height: 1.25; }
+    .csd-sirket span { font-weight: normal; font-size: 11pt; }
+    .csd-fis-title { font-size: 12pt; font-weight: bold; text-decoration: underline; margin-top: 3mm; letter-spacing: .5px; }
+    .csd-info-box { border: 1px solid #999; border-radius: 4px; padding: 3mm 4mm; margin-bottom: 4mm; background: #fafbfc; }
+    .csd-info-tbl { width: 100%; border-collapse: collapse; }
+    .csd-info-tbl td { padding: 1.2mm 2mm; vertical-align: top; }
+    .csd-lbl { font-weight: bold; color: #c62828; width: 25mm; font-size: 8.5pt; }
+    .csd-val { font-size: 9pt; }
+    .csd-tbl { width: 100%; border-collapse: collapse; margin-bottom: 4mm; font-size: 8pt; }
+    .csd-tbl th { background: #f5f7fa; border: 1px solid #555; padding: 1.5mm 1mm; font-weight: bold; font-size: 7.5pt; color: #c62828; }
+    .csd-tbl td { border: 1px solid #bbb; padding: 1.2mm 1.5mm; }
+    .csd-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+    .csd-toplam td { background: #f5f7fa !important; font-weight: bold; border-top: 1.5px solid #333 !important; color: #c62828; }
+    .csd-toplam-box { border: 1px solid #555; border-radius: 4px; padding: 2.5mm 5mm; width: 65mm; margin-left: auto; margin-bottom: 6mm; background: #fafbfc; }
+    .csd-toplam-box table { width: 100%; }
+    .csd-toplam-box table td { padding: 1mm 2mm; }
+    .csd-imza { display: flex; gap: 20mm; justify-content: space-around; margin-top: 14mm; }
+    .csd-imza-box { text-align: center; min-width: 55mm; }
+    .csd-imza-line { border-bottom: 1px solid #333; margin-bottom: 2mm; height: 14mm; }
+    .csd-imza-lbl { font-size: 8.5pt; color: #444; font-weight: 600; }
+    .csd-footer { margin-top: 8mm; border-top: 1px solid #ddd; padding-top: 2mm; }
+    .csd-footer-not { font-size: 8.5pt; color: #444; margin-bottom: 1mm; }
+    .csd-footer-meta { font-size: 7.5pt; color: #888; text-align: center; }
+</style>
+
+@code {
+    [Parameter] public EventCallback<Guid?> OnDizaynKaydedildi { get; set; }
+
+    SatisSiparis? Model;
+    YazdirmaDizayni? Dizayn;
+    YazdirmaDizayniModel Cfg = new();
+    List<SatisSiparisHareket> Satirlar = new();
+    IEnumerable<DizaynSutun> GorunurSutunlar => Cfg.Sutunlar.Where(s => s.Gorunur).OrderBy(s => s.Sira);
+
+    public async Task Goster(SatisSiparis siparis, YazdirmaDizayni dizayn, List<SatisSiparisHareket>? hareket = null) {
+        Model = siparis;
+        Dizayn = dizayn;
+        Cfg = ParseDizayn(dizayn);
+
+        if (hareket != null) {
+            Satirlar = hareket.OrderByDescending(h => h.Boy).ToList();
+        } else {
+            var rs = await SipMng.GetHareketList(siparis.Id);
+            Satirlar = rs.Success ? (rs.Data?.OrderByDescending(h => h.Boy).ToList() ?? new()) : new();
+        }
+        ShowPopup = true;
+        StateHasChanged();
+    }
+
+    public async Task GosterOnizleme(YazdirmaDizayni dizayn) {
+        Dizayn = dizayn;
+        Cfg = ParseDizayn(dizayn);
+        Model = OrnekSiparis();
+        Satirlar = OrnekSatirlar();
+        ShowPopup = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    YazdirmaDizayniModel ParseDizayn(YazdirmaDizayni d) {
+        if (string.IsNullOrWhiteSpace(d.DizaynJson))
+            return YazdirmaDizayniModel.Varsayilan(d.DizaynTipi);
+        try {
+            var m = JsonSerializer.Deserialize<YazdirmaDizayniModel>(d.DizaynJson);
+            return m ?? YazdirmaDizayniModel.Varsayilan(d.DizaynTipi);
+        } catch {
+            return YazdirmaDizayniModel.Varsayilan(d.DizaynTipi);
+        }
+    }
+
+    bool FiyatliMi() => Cfg.Sutunlar.Any(s => s.Gorunur && (s.Alan == "Fiyat" || s.Alan == "NetTutar" || s.Alan == "Tutar"));
+    bool BilgiVarMi() => Cfg.Bilgi.SipNoGoster || Cfg.Bilgi.TarihGoster || Cfg.Bilgi.TeslimTarihGoster
+                        || Cfg.Bilgi.CariUnvanGoster || Cfg.Bilgi.MusteriAdiGoster
+                        || Cfg.Bilgi.BelgeNoGoster || Cfg.Bilgi.AciklamaGoster;
+
+    string SayfaStyle() {
+        bool yatay = string.Equals(Cfg.Sayfa.Yon, "Landscape", StringComparison.OrdinalIgnoreCase);
+        var w = yatay ? "297mm" : "210mm";
+        var h = yatay ? "210mm" : "297mm";
+        return $"width:{w};min-height:{h};padding:{Cfg.Sayfa.KenarBoslukMm}mm;font-size:{Cfg.Sayfa.FontPt}pt;";
+    }
+
+    string HucreDeger(SatisSiparisHareket h, string alan) {
+        return alan switch {
+            "StokKodu" => h.StokKodu,
+            "StokAdi" => h.StokAdi + (h.Sablon ? " (SAB)" : "") + (h.StdDisi ? " (STD)" : ""),
+            "Boy" => ((int)h.Boy).ToString(),
+            "En" => ((int)h.En).ToString(),
+            "Adet" => h.Adet.ToString(),
+            "Pozisyon" => h.Pozisyon.ToString(),
+            "BirimAlan" => h.BirimAlan.ToString("N3"),
+            "ToplamAlan" => h.ToplamAlan.ToString("N3"),
+            "Menfez" => h.Menfez ? "Ø" : "",
+            "Delik" => h.Delik ? "Ø" : "",
+            "Sablon" => h.Sablon ? "Ø" : "",
+            "Kesim" => h.Kesim ? "Ø" : "",
+            "Bondin" => h.Bondin ? "Ø" : "",
+            "Karolaj" => h.Karolaj ? "Ø" : "",
+            "Argon" => h.Argon ? "Ø" : "",
+            "DusukO" => h.DusukO ? "Ø" : "",
+            "Rodaj" => h.Rodaj ? "Ø" : "",
+            "Kanal" => h.Kanal ? "Ø" : "",
+            "Bizote" => h.Bizote ? "Ø" : "",
+            "NotVar" => h.NotVar ? "Ø" : "",
+            "Fiyat" => h.Fiyat > 0 ? h.Fiyat.ToString("N2") : "",
+            "Tutar" => h.Tutar > 0 ? h.Tutar.ToString("N2") : "",
+            "NetTutar" => h.NetTutar > 0 ? h.NetTutar.ToString("N2") : "",
+            "Kdv" => h.Kdv.ToString("N0"),
+            "KdvTutar" => h.KdvTutar.ToString("N2"),
+            "Aciklama" => h.Aciklama,
+            _ => ""
+        };
+    }
+
+    void Kapat() { ShowPopup = false; Model = null; Dizayn = null; StateHasChanged(); }
+
+    async void Yazdir() {
+        await JS.InvokeVoidAsync("printCamSiparisFisi", "csd-print-area");
+    }
+
+    SatisSiparis OrnekSiparis() => new() {
+        SipNo = "SIP-00001", Tarih = DateTime.Today, TeslimTarihi = DateTime.Today.AddDays(2),
+        CariUnvan = "ÖRNEK CARİ A.Ş.", MusteriAdi = "Örnek Müşteri",
+        Aciklama = "Bu bir önizleme satırıdır.", BelgeNo = "BLG-001",
+        AraToplam = 1250, ToplamKdv = 250, GenelToplam = 1500
+    };
+
+    List<SatisSiparisHareket> OrnekSatirlar() => new() {
+        new() { StokKodu = "CAM4", StokAdi = "Buzlu Cam 4mm", En = 600, Boy = 1200, Adet = 2, BirimAlan = 0.72, ToplamAlan = 1.44, Fiyat = 250, Tutar = 360, KdvTutar = 72, NetTutar = 432, Pozisyon = 1, Menfez = true, Sablon = true },
+        new() { StokKodu = "CAM6", StokAdi = "Şeffaf Cam 6mm", En = 800, Boy = 2000, Adet = 1, BirimAlan = 1.6, ToplamAlan = 1.6, Fiyat = 320, Tutar = 512, KdvTutar = 102.4, NetTutar = 614.4, Pozisyon = 2, Argon = true, Rodaj = true },
+    };
+}

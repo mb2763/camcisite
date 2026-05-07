@@ -1,0 +1,194 @@
+﻿@inherits BasePagePopup
+@inject IPersonelService service
+@inject ISubeService serviceSube 
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+<ByMessageBoxWin @ref="@MsgBoxW" ByShowCancelButton="MsgBoxShowCancelButton" />
+@if (!ShowPopup)
+{ 
+}
+else if (IsLoaded)
+{
+    <ByLoadingV1 />
+}
+else
+{
+    <ByWindow IsShowPopup="@ShowPopup" ByPageHeader="@PageHeader" ByOkButtonText="Kaydet" ByWindowButtonClick="@WindowButton_Click" ByDeleteButtonClick="@DeleteButton_Click"
+    ByWidth="@windowWidth" ByHeight="600" ByShowCancelButton="@true" ByShowOkButton="@kaydetButonuGoster" ByShowDeleteButton="@showDeleteButton">
+        <PageContent>
+            <ByGridLayout ByColumnCount="4" ByRowCount="13" ByColumnWidths="@ColumnWidths( "150","150")" ByRowHeights="@RowHeights()">
+                <Items>
+                    <ByGridLayoutItem ByColumnIndex="1" ByColumnSpan="2" ByRowIndex="0">
+                        <Items>
+                            <ByCheckBox ByCaption="" ByCaptionVisible="true" @bind-Value="@Model.Aktif" Alignment="CheckBoxContentAlignment.Left" ByEnabled="true" ByCaptionWithStr="@captionWithStr" ByFalseCaption="Pasif" ByTrueCaption="Aktif" />
+                        </Items>
+                    </ByGridLayoutItem>
+                    
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="4" ByRowIndex="1">
+                        <Items>
+                            <ByComboBoxString ByCaption="Subesi" DataSource="@subeler" @bind-Value="@Model.Subesi" BySelectedItemChanged="CmbSube_Changed" ByCaptionWithStr="@captionWithStr" />
+                        </Items>
+                    </ByGridLayoutItem>
+                    
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="4" ByRowIndex="2">
+                        <Items>
+                            <ByButtonEdit ByCaption="Kodu" @bind-Value="@Model.Kodu" ByReadOnly="false" ByCaptionWithStr="@captionWithStr" />
+                        </Items>
+                    </ByGridLayoutItem>
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="4" ByRowIndex="3">
+                        <Items>
+                            <ByTextBox ByCaption="Ad Soyad" @bind-Value="@Model.AdiSoyadi" ByReadOnly="false" ByCaptionWithStr="@captionWithStr" />
+                        </Items>
+                    </ByGridLayoutItem>
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="4" ByRowIndex="4">
+                        <Items>
+                            <ByCustomBox ByCaption="Cep Telefonu" ByCaptionWithStr="@captionWithStr">
+                                <Items>
+                                    <DxMaskedInput @bind-Value="@Model.CepTel"
+                                    CssClass="cw-320"
+                                    Mask="(999)000-0000"
+                                    InputId="telPerCep">
+                                    </DxMaskedInput>
+                                </Items>
+                            </ByCustomBox>
+                        </Items>
+                    </ByGridLayoutItem>
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="4" ByRowIndex="5">
+                        <Items>
+                            <ByCustomBox ByCaption="Tel 2" ByCaptionWithStr="@captionWithStr">
+                                <Items>
+                                    <DxMaskedInput @bind-Value="@Model.Tel2"
+                                    CssClass="cw-320"
+                                    Mask="(999)000-0000"
+                                    InputId="telPerEv">
+                                    </DxMaskedInput>
+                                </Items>
+                            </ByCustomBox>
+                        </Items>
+                    </ByGridLayoutItem>
+                    
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="4" ByRowIndex="6">
+                        <Items>
+                            <ByTextBox ByCaption="Referans" @bind-Value="@Model.Referans" ByReadOnly="false" ByCaptionWithStr="@captionWithStr" />
+                        </Items>
+                    </ByGridLayoutItem>
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="4" ByRowIndex="7">
+                        <Items>
+                            <ByTextBox ByCaption="Meslek" @bind-Value="@Model.Meslek" ByReadOnly="false" ByCaptionWithStr="@captionWithStr" />
+                        </Items>
+                    </ByGridLayoutItem>
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="4" ByRowIndex="8" ByRowSpan="3">
+                        <Items>
+                            <ByCustomBox ByCaption="Adresi" ByCaptionWithStr="@captionWithStr">
+                                <Items>
+                                    <DxMemo @bind-Text="@Model.Adres"
+                                    Rows="3"
+                                    InputId="memPerAdres" />
+                                </Items>
+                            </ByCustomBox>
+                        </Items>
+                    </ByGridLayoutItem>
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="4" ByRowIndex="10" ByRowSpan="3">
+                        <Items>
+                            <ByCustomBox ByCaption="Aciklama" ByCaptionWithStr="@captionWithStr">
+                                <Items>
+                                    <DxMemo @bind-Text="@Model.Aciklama"
+                                    Rows="3"
+                                    InputId="memPerAciklama" />
+                                </Items>
+                            </ByCustomBox>
+                        </Items>
+                    </ByGridLayoutItem> 
+                   
+                </Items>
+            </ByGridLayout>
+        </PageContent>
+
+    </ByWindow>
+}
+@code {
+    [Parameter] public EventCallback RefreshBasePage { get; set; }
+    Personel Model = new Personel();
+    bool kaydetButonuGoster = true;
+    bool showDeleteButton = true;
+    
+    List<string> subeler; 
+    string PageHeader = "Personel Kaydet";
+    string windowWidth = "90%";
+    string captionWithStr = "150px";
+    protected override void OnInitialized()
+    {
+
+        if (IsMobile)
+        {
+            windowWidth = "95%";
+        }
+        else
+        {
+            windowWidth = "600";
+        }
+
+
+        IsLoaded = false;
+    }
+
+    async void WindowButton_Click(bool OkOrCancel)
+    {
+        if (OkOrCancel)
+        {
+            var rs = await ModelKaydet();
+            if (rs)
+            {
+                ShowPopup = false;
+                this.StateHasChanged();
+            }
+        }
+        else
+        {
+            ShowPopup = false;
+            this.StateHasChanged();
+        }
+    }
+    async void DeleteButton_Click(bool OkOrCancel)
+    {
+        if (OkOrCancel)
+        {
+            var sor = await MesajSor("Kaydı silmek istiyormusunuz.");
+            if (!sor)
+            {
+                return;
+            }
+            var rs = await ModelSil();
+            if (rs)
+            {
+                ShowPopup = false;
+                this.StateHasChanged();
+            }
+        }
+        else
+        {
+            ShowPopup = false;
+            this.StateHasChanged();
+        }
+    }
+    
+    string cmbsube = "";
+     
+    void CmbSube_Changed(string data)
+    {
+        if (!AcilisBitti) return;
+        cmbsube = data;
+      
+    }
+   
+    string Sube = ""; 
+    [Inject] public IKullaniciIzinService serviceYetki { get; set; }
+    async void GetYetkiler()
+    {
+        KullaniciYetkiler yetkiler;
+        var userName = await AuthState.GetUserName(); 
+        Sube = await AuthState.GetSubesi(); 
+
+    }
+
+
+} 

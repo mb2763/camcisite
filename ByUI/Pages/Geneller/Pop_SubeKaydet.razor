@@ -1,0 +1,86 @@
+﻿@inherits BasePagePopup
+@inject ISubeService service
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+<ByMessageBoxWin @ref="@MsgBoxW" ByShowCancelButton="MsgBoxShowCancelButton" />
+@if (!ShowPopup) {
+
+} else if (IsLoaded) {
+    <ByLoadingV1 />
+} else {
+    <ByWindow IsShowPopup="@ShowPopup" ByPageHeader="@PageHeader" ByOkButtonText="Kaydet" ByWindowButtonClick="@WindowButton_Click" ByDeleteButtonClick="@DeleteButton_Click"
+              ByWidth="@windowWidth" ByHeight="250" ByShowCancelButton="@true" ByShowOkButton="@kaydetButonuGoster" ByShowDeleteButton="@showDeleteButton">
+        <PageContent>
+            <ByGridLayout ByColumnCount="3" ByRowCount="3" ByColumnWidths="@ColumnWidths( "130","130")" ByRowHeights="@RowHeights()">
+                <Items>
+                    
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="3" ByRowIndex="0">
+                        <Items>
+                            <ByTextBox ByCaption="Subesi" @bind-Value="@Model.Subesi" ByReadOnly="false" />
+                        </Items>
+                    </ByGridLayoutItem> 
+                    <ByGridLayoutItem ByColumnIndex="0" ByColumnSpan="2" ByRowIndex="1">
+                        <Items>
+                            <ByCheckBox ByCaption="Aktif" @bind-Value="@Model.Aktif" ByEnabled="true" />
+                        </Items>
+                    </ByGridLayoutItem>
+
+
+                </Items>
+            </ByGridLayout>
+        </PageContent>
+
+    </ByWindow>
+}
+@code {
+    [Parameter] public EventCallback RefreshBasePage { get; set; }
+    Sube Model = new Sube();
+    bool kaydetButonuGoster = true;
+    bool showDeleteButton = true;
+    bool adminDegil = true; // false ile admin  yetki ve adini devredışı bırak
+    string Sifre = "";
+    string AdiSoyadi = "";
+    string UserName = "";
+    string PageHeader = "Sube Kaydet";
+    string windowWidth = "90%";
+  
+
+    protected override void OnInitialized() {
+        if (IsMobile) {
+            windowWidth = "95%";
+        } else {
+            windowWidth = "600";
+        }
+        IsLoaded = false;
+    }
+
+    async void WindowButton_Click(bool OkOrCancel) {
+        if (OkOrCancel) {
+            var rs = await ModelKaydet();
+            if (rs) {
+                ShowPopup = false;
+                this.StateHasChanged();
+            }
+        } else {
+            ShowPopup = false;
+            this.StateHasChanged();
+        }
+    }
+    async void DeleteButton_Click(bool OkOrCancel) {
+        if (OkOrCancel) {
+            var sor = await MesajSor("Kaydı silmek istiyormusunuz.");
+            if (!sor) {
+                return;
+            }
+            var rs = await ModelSil();
+            if (rs) {
+                ShowPopup = false;
+                this.StateHasChanged();
+            }
+        } else {
+            ShowPopup = false;
+            this.StateHasChanged();
+        }
+    }
+    async void CmbRolu_Changed(string data) { }
+    async void CmbGorevi_Changed(string data) { }
+} 

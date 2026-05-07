@@ -1,0 +1,270 @@
+@using By.Business.Managers
+@using By.Entities.CamSiparis
+@using ByUI.Pages.BasePages
+@inherits BasePagePopup
+@inject SatisSiparisManager SipMng
+@inject SiteAyarManager AyarMng
+@inject IJSRuntime JS
+
+<ByMessageBoxWin @ref="@MsgBoxW" ByShowCancelButton="MsgBoxShowCancelButton" />
+
+@if (ShowPopup && Model != null) {
+    <div class="cs-yazdir-overlay" @onclick:stopPropagation>
+        <div class="cs-yazdir-panel">
+            <div class="cs-yazdir-toolbar">
+                <button class="btn btn-sm btn-primary" @onclick="Yazdir">🖨️ Yazdır / PDF</button>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="Kapat">✕ Kapat</button>
+            </div>
+
+            <!-- YAZDIRILAB İLİR ALAN -->
+            <div class="cs-yazdir-scroll">
+                <div class="cs-fis-page" id="cs-fis-print-area">
+
+                    <!-- ŞİRKET BAŞLIK -->
+                    <div class="cs-fis-header">
+                        <img class="cs-fis-logo" src="/images/TMG-logo.png" alt="TMG Logo" />
+                        <div class="cs-fis-sirket">
+                            TMG CAM YAPI METAL SAN.<br />
+                            TİC. LTD. ŞTİ
+                        </div>
+                        <div class="cs-fis-title">@(IsTaslak ? "CAM TEKLİF FİŞİ" : "CAM SİPARİŞ FİŞİ")</div>
+                    </div>
+
+                    <!-- SİPARİŞ BİLGİLERİ -->
+                    <div class="cs-fis-info-box">
+                        <table class="cs-fis-info-tbl">
+                            <tr>
+                                <td class="cs-fis-lbl">SipNo:</td>
+                                <td class="cs-fis-val">@Model.SipNo</td>
+                                <td class="cs-fis-lbl">SiparisTarihi:</td>
+                                <td class="cs-fis-val">@Model.Tarih.ToString("dd.MM.yyyy")</td>
+                            </tr>
+                            <tr>
+                                <td class="cs-fis-lbl">CariUnvan:</td>
+                                <td class="cs-fis-val">@Model.CariUnvan</td>
+                                <td class="cs-fis-lbl">TeslimTarihi:</td>
+                                <td class="cs-fis-val">@(Model.TeslimTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <td class="cs-fis-lbl">Müşterisi:</td>
+                                <td class="cs-fis-val" colspan="3">@Model.MusteriAdi</td>
+                            </tr>
+                            @if (!string.IsNullOrWhiteSpace(Model.Aciklama)) {
+                                <tr>
+                                    <td class="cs-fis-lbl">Açıklama:</td>
+                                    <td class="cs-fis-val" colspan="3">@Model.Aciklama</td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+
+                    <!-- SATIRLAR TABLOSU -->
+                    <table class="cs-fis-tbl">
+                        <thead>
+                            <tr>
+                                <th class="cs-col-stk">StokNo</th>
+                                <th class="cs-col-ad">StokAdı</th>
+                                <th class="cs-col-olcu">Boy</th>
+                                <th class="cs-col-olcu">En</th>
+                                <th class="cs-col-num">Adet</th>
+                                <th class="cs-col-num">Poz</th>
+                                <th class="cs-col-alan">BrAlan</th>
+                                <th class="cs-col-alan">T.Alan</th>
+                                <th title="Menfez">M</th>
+                                <th title="Delik">D</th>
+                                <th title="Şablon">S</th>
+                                <th title="Kesim">K</th>
+                                <th title="Bondin">B</th>
+                                <th title="Karolaj">Krj</th>
+                                <th title="Argon">Ar</th>
+                                <th title="Düşük O">DO</th>
+                                <th title="Rodaj">Ro</th>
+                                <th title="Kanal">Ka</th>
+                                <th title="Bizote">Bz</th>
+                                <th title="Not Var">No</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in Satirlar) {
+                                <tr>
+                                    <td>@h.StokKodu</td>
+                                    <td>@h.StokAdi@(h.Sablon ? " (SAB)" : "")@(h.StdDisi ? " (STD)" : "")</td>
+                                    <td class="text-end">@((int)h.Boy)</td>
+                                    <td class="text-end">@((int)h.En)</td>
+                                    <td class="text-center">@h.Adet</td>
+                                    <td class="text-center">@h.Pozisyon</td>
+                                    <td class="text-end">@h.BirimAlan.ToString("N3")</td>
+                                    <td class="text-end">@h.ToplamAlan.ToString("N3")</td>
+                                    <td class="text-center">@(h.Menfez ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Delik ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Sablon ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Kesim ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Bondin ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Karolaj ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Argon ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.DusukO ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Rodaj ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Kanal ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Bizote ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.NotVar ? "Ø" : "")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="cs-fis-toplam">
+                                <td colspan="4" class="text-end"><b>Toplamlar:</b></td>
+                                <td class="text-center"><b>@Satirlar.Sum(h => h.Adet)</b></td>
+                                <td></td>
+                                <td></td>
+                                <td class="text-end"><b>@Satirlar.Sum(h => h.ToplamAlan).ToString("N3")</b></td>
+                                <td colspan="12"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <!-- TOPLAM BİLGİ -->
+                  @*   <div class="cs-fis-toplam-box">
+                         <table>
+                            <tr>
+                                <td class="cs-fis-lbl">Ara Toplam:</td>
+                                <td class="cs-fis-val text-end">@Model.AraToplam.ToString("N2") ₺</td>
+                            </tr>
+                            <tr>
+                                <td class="cs-fis-lbl">KDV:</td>
+                                <td class="cs-fis-val text-end">@Model.ToplamKdv.ToString("N2") ₺</td>
+                            </tr>
+                            <tr>
+                                <td class="cs-fis-lbl"><b>Genel Toplam:</b></td>
+                                <td class="cs-fis-val text-end"><b>@Model.GenelToplam.ToString("N2") ₺</b></td>
+                            </tr>
+                        </table> 
+                    </div> *@
+
+                    <!-- İMZA ALANI -->
+              @*       <div class="cs-fis-imza">
+                        <div class="cs-fis-imza-box">
+                            <div class="cs-fis-imza-line"></div>
+                            <div class="cs-fis-imza-lbl">Hazırlayan</div>
+                        </div>
+                        <div class="cs-fis-imza-box">
+                            <div class="cs-fis-imza-line"></div>
+                            <div class="cs-fis-imza-lbl">TESLİM ALAN ADI SOYADI</div>
+                        </div>
+                    </div>
+ *@
+                    <div class="cs-fis-info-box">
+                        <table class="cs-fis-info-tbl">
+                            <tr>
+                                <td class="cs-fis-lbl"></td>
+                                <td class="cs-fis-val">EKSİKSİZ TESLİM ALINMIŞTIR</td>
+                                <td>TESLİM ALAN ADI/SOYADI:</td>
+                                <td class="cs-fis-val"></td>
+                            </tr>
+                            <tr>
+                                <td class="cs-fis-lbl">CariUnvan:</td>
+                                <td class="cs-fis-val">@Model.CariUnvan</td>
+                                <td class="cs-fis-lbl"></td>
+                                <td class="cs-fis-val"></td>
+                            </tr>
+                            <tr>
+                                <td class="cs-fis-lbl">Müşterisi:</td>
+                                <td class="cs-fis-val" colspan="3">@Model.MusteriAdi</td>
+                            </tr>
+                            @if (!string.IsNullOrWhiteSpace(Model.Aciklama))
+                            {
+                                <tr>
+                                    <td class="cs-fis-lbl">Açıklama:</td>
+                                    <td class="cs-fis-val" colspan="3">@Model.Aciklama</td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+
+                    <div class="cs-fis-footer-note">
+                        Sipariş No: @Model.SipNo | Tarih: @DateTime.Now.ToString("dd.MM.yyyy HH:mm")
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- GİZLİ IFRAME (yazdırma için) -->
+<iframe id="cs-print-frame" style="display:none;"></iframe>
+
+<style>
+    .cs-yazdir-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1050; display: flex; align-items: center; justify-content: center; }
+    .cs-yazdir-panel { background: #fff; width: 95vw; max-width: 1200px; height: 95vh; display: flex; flex-direction: column; border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,.3); overflow: hidden; }
+    .cs-yazdir-toolbar { padding: .5rem 1rem; background: #f8f9ff; border-bottom: 1px solid #dee2e6; display: flex; gap: .5rem; align-items: center; }
+    .cs-yazdir-scroll { flex: 1; overflow: auto; padding: 1rem; background: #e0e0e0; }
+
+    /* FİŞ TASARIMI */
+    .cs-fis-page { background: #fff; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 10mm; font-family: Arial, sans-serif; font-size: 9pt; color: #222; }
+    .cs-fis-header { text-align: center; margin-bottom: 6mm; border-bottom: 2px solid #000; padding-bottom: 4mm; position: relative; }
+    .cs-fis-logo { position: absolute; left: 0; top: 0; width: 22mm; height: auto; object-fit: contain; }
+    .cs-fis-sirket { font-size: 13pt; font-weight: bold; line-height: 1.25; }
+    .cs-fis-adres { font-size: 9pt; color: #333; }
+    .cs-fis-title { font-size: 12pt; font-weight: bold; color: #1565c0; text-decoration: underline; margin-top: 3mm; letter-spacing: .5px; }
+    .cs-fis-info-box { border: 1px solid #999; border-radius: 4px; padding: 3mm 4mm; margin-bottom: 4mm; background: #fafbfc; }
+    .cs-fis-info-tbl { width: 100%; border-collapse: collapse; }
+    .cs-fis-info-tbl td { padding: 1.2mm 2mm; vertical-align: top; }
+    .cs-fis-lbl { font-weight: bold; color: #c62828; width: 25mm; font-size: 8.5pt; }
+    .cs-fis-val { font-size: 9pt; }
+    .cs-fis-tbl { width: 100%; border-collapse: collapse; margin-bottom: 4mm; font-size: 8pt; }
+    .cs-fis-tbl th { background: #f5f7fa; border: 1px solid #555; padding: 1.5mm 1mm; text-align: center; font-weight: bold; font-size: 7.5pt; color: #c62828; }
+    .cs-fis-tbl td { border: 1px solid #bbb; padding: 1.2mm 1.5mm; }
+    .cs-fis-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+    .cs-col-stk { width: 18mm; }
+    .cs-col-ad { width: 50mm; text-align: left !important; }
+    .cs-col-olcu { width: 10mm; }
+    .cs-col-num { width: 10mm; }
+    .cs-col-alan { width: 13mm; }
+    .cs-fis-toplam td { background: #f5f7fa !important; font-weight: bold; border-top: 1.5px solid #333 !important; color: #c62828; }
+    .cs-fis-toplam-box { border: 1px solid #555; border-radius: 4px; padding: 2.5mm 5mm; width: 65mm; margin-left: auto; margin-bottom: 6mm; background: #fafbfc; }
+    .cs-fis-toplam-box table td { padding: 1mm 2mm; }
+    .cs-fis-imza { display: flex; gap: 20mm; justify-content: space-around; margin-top: 14mm; }
+    .cs-fis-imza-box { text-align: center; min-width: 55mm; }
+    .cs-fis-imza-line { border-bottom: 1px solid #333; margin-bottom: 2mm; height: 14mm; }
+    .cs-fis-imza-lbl { font-size: 8.5pt; color: #444; font-weight: 600; }
+    .cs-fis-footer-note { font-size: 7.5pt; color: #888; text-align: center; margin-top: 8mm; border-top: 1px solid #ddd; padding-top: 2mm; }
+    @@media print {
+        .cs-yazdir-toolbar { display: none !important; }
+        .cs-yazdir-scroll { overflow: visible; padding: 0; }
+        .cs-fis-page { width: 100%; padding: 5mm; }
+    }
+</style>
+
+@code {
+    SatisSiparis? Model;
+    List<SatisSiparisHareket> Satirlar = new();
+
+    // Taslak durumda "CAM TEKLİF FİŞİ", aksi halde "CAM SİPARİŞ FİŞİ" basligi gosterilir.
+    bool IsTaslak => Model != null && string.Equals(Model.Durum, "Taslak", StringComparison.OrdinalIgnoreCase);
+
+    public void Goster(SatisSiparis siparis, List<SatisSiparisHareket>? hareket) {
+        Model = siparis;
+        if (hareket != null) {
+            Satirlar = hareket.OrderByDescending(h => h.Boy).ToList();
+            ShowPopup = true;
+            StateHasChanged();
+        } else {
+            _ = GosterAsync(siparis);
+        }
+    }
+
+    async Task GosterAsync(SatisSiparis siparis) {
+        var rs = await SipMng.GetHareketList(siparis.Id);
+        Satirlar = rs.Success ? (rs.Data?.OrderByDescending(h => h.Boy).ToList() ?? new()) : new();
+        ShowPopup = true;
+        StateHasChanged();
+    }
+
+    void Kapat() {
+        ShowPopup = false;
+        StateHasChanged();
+    }
+
+    async void Yazdir() {
+        await JS.InvokeVoidAsync("printCamSiparisFisi", "cs-fis-print-area");
+    }
+}

@@ -1,0 +1,370 @@
+﻿@page "/Satinalma-Analiz-Listesi"
+@using By.Business.ApiService
+@using By.Entities
+@using By.Entities.Etiketler
+@using By.Entities.Fatura
+@using By.Entities.Raporlar
+@using By.Entities.Sysmond
+@using ByUI.Pages.BarkodOkuma
+@using ByUI.Pages.Sysmond
+@inherits BasePage
+@inject ApiGenelService ApiSrv
+@inject ApiDbService ApiDb
+@inject FaturaManager Mng
+
+<PageTitle>@pageTitl</PageTitle>
+<DxToastProvider Name="ByToast" MaxToastCount="5" AnimationType="ToastAnimationType.Slide" HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalEdge.Bottom" />
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+<ByMessageBoxPop @ref="@MsgBoxP" ByShowCancelButton="MsgBoxShowCancelButton" />
+<ByPageBody ByCssClass="page-box" ByMaxWith="100%">
+    <Item>
+        <ByPageCaption ByCaption="@pageHead" ByMaxWith="100%" ByShowBackIcon="true" ByMinHeight="40px" ByFontSize="1.2rem" />
+        <div class="cw-480">
+
+            <DxAccordion ExpandMode="AccordionExpandMode.MultipleOrNone" ExpandCollapseAction="AccordionExpandCollapseAction.HeaderClick" AnimationType="LayoutAnimationType.Slide">
+                <Items>
+                    <DxAccordionItem Text=@($"Arama") Context="AcordContext0" Expanded="true">
+                        <HeaderTextTemplate> <em>Arama</em></HeaderTextTemplate>
+                        <ContentTemplate>
+                            <DxFormLayout CssClass="m-2">
+                             @*    <DxFormLayoutItem ColSpanMd="4">
+                                    <ByTextBox ByCaption="Ara" @bind-Value="@Ara" ByKeyDown="TxtAra_KeyDown" ByInputBindValueMode="BindValueMode.OnDelayedInput" />
+                                </DxFormLayoutItem> *@
+                  
+
+                                <DxFormLayoutItem ColSpanMd="3">
+                                    <ByDateEdit ByCaption="Başlangıç" @bind-Value="@Tarih1" />
+                                </DxFormLayoutItem>
+                                <DxFormLayoutItem ColSpanMd="3">
+                                    <ByDateEdit ByCaption="Bitiş" @bind-Value="@Tarih2" />
+                                </DxFormLayoutItem>
+                           @*      @if (!IsMobile) {
+                                    <DxFormLayoutItem ColSpanMd="4" />
+                                    } *@
+                      
+                                <DxFormLayoutItem ColSpanMd="3">
+                                    Şube
+                                    <select class="form-control" @bind="@secilenDepo">
+                                        @if (depolar != null) {
+                                            <option value=""></option>
+                                            foreach (SysmondDepoModel pr in depolar) {
+                                                <option value="@pr.DEPO_KOD">@pr.DEPO_ADI</option>
+                                                }
+                                            }
+                                    </select>
+                                </DxFormLayoutItem>
+                                <DxFormLayoutItem ColSpanMd="3">
+                                    Firma
+                                    <select class="form-control" @bind="@secilenFirma">
+                                        @if (firmalar != null) {
+                                            <option value=""></option>
+                                            foreach (SysmondStokFirmaModel pr in firmalar) {
+                                                <option value="@pr.FirmaKodu">@pr.FirmaAdi</option>
+                                                }
+                                            }
+                                    </select>
+                                </DxFormLayoutItem>
+                                <DxFormLayoutItem ColSpanMd="3">
+                                    Grup Kodu
+                                    <select class="form-control" @bind="@secilenGrup">
+                                        @if (gruplar != null) {
+                                            <option value=""></option>
+                                            foreach (SysmondStokKategoriModel pr in gruplar) {
+                                                <option value="@pr.KatKodu">@pr.KatAdi</option>
+                                                }
+                                            }
+                                    </select>
+                                </DxFormLayoutItem>
+                                <DxFormLayoutItem ColSpanMd="3">
+                                    Özel-2
+                                    <select class="form-control" @bind="@secilenOzel2">
+                                        @if (ozelKod2 != null) {
+                                            <option value=""></option>
+                                            foreach (SysmondStokOzelKodModel pr in ozelKod2) {
+                                                <option value="@pr.OzelKod">@pr.OzelKodAdi</option>
+                                                }
+                                            }
+                                    </select>
+                                </DxFormLayoutItem>
+                                <DxFormLayoutItem ColSpanMd="3">
+                                    Özel-3
+                                    <select class="form-control" @bind="@secilenOzel3">
+                                        @if (ozelKod3!= null) {
+                                            <option value=""></option>
+                                            foreach (SysmondStokOzelKodModel pr in ozelKod3) {
+                                                <option value="@pr.OzelKod">@pr.OzelKodAdi</option>
+                                                }
+                                            }
+                                    </select>
+                                </DxFormLayoutItem>
+                                <DxFormLayoutItem ColSpanMd="3">
+                                    Özel-9
+                                    <select class="form-control" @bind="@secilenOzel9">
+                                        @if (ozelKod9 != null) {
+                                            <option value=""></option>
+                                            foreach (SysmondStokOzelKodModel pr in ozelKod9) {
+                                                <option value="@pr.OzelKod">@pr.OzelKodAdi</option>
+                                                }
+                                            }
+                                    </select>
+                                </DxFormLayoutItem>
+                                <DxFormLayoutItem ColSpanMd="3">
+                                    Özel-10
+                                    <select class="form-control" @bind="@secilenOzel10">
+                                        @if (ozelKod10 != null) {
+                                            <option value=""></option>
+                                            foreach (SysmondStokOzelKodModel pr in ozelKod10) {
+                                                <option value="@pr.OzelKod">@pr.OzelKodAdi</option>
+                                                }
+                                            }
+                                    </select>
+                                </DxFormLayoutItem>
+                                @if (IsMobile) {
+                                    <DxFormLayoutItem ColSpanMd="3">
+                                        <div style="display:flex;">
+                                            <button class="btn btn-success" style=" min-width:120px;" @onclick="@BtnAra_Click">
+                                                Ara
+                                            </button>
+                                            @*  <button class="btn btn-outline-primary" style="margin-left:5px;  min-width:120px;" @onclick="@( _=> DetayliArama = !DetayliArama)">
+                                                Detaylı Ara
+                                            </button> *@
+                                        </div>
+                                    </DxFormLayoutItem>
+                                    } else {
+                                    <DxFormLayoutItem ColSpanMd="3">
+                                        <div style="display:flex; margin-left:120px;">
+                                            <button class="btn btn-success" style="min-width:120px;" @onclick="@BtnAra_Click">
+                                                Ara
+                                            </button>
+                                            @*  <button class="btn btn-outline-primary" style="margin-left:5px;  min-width:120px;" @onclick="@( _=> DetayliArama = !DetayliArama)">
+                                                Detaylı Ara
+                                            </button> *@
+                                        </div>
+                                    </DxFormLayoutItem>
+                                    <DxFormLayoutItem ColSpanMd="4" />
+                                    }
+                            </DxFormLayout>
+                        </ContentTemplate>
+                    </DxAccordionItem>
+                   @if (IsLoaded)
+                    {
+                        <DxAccordionItem Text=@(@pageHead) Context="AcordContext1" Expanded="true">
+                            <ContentTemplate>
+                                <div style="margin-top:5px ;   min-height:300px;">
+                                    <DxLoadingPanel @bind-Visible="LoadPanelGoster" IsContentBlocked="true" ApplyBackgroundShading="true" IndicatorAreaVisible="false" Text="Data Yükleniyor...">
+                                        <DxGrid Data="@hareketList" @ref="Grid1.Grid" CssClass="w-100 my-65h"
+                                                LayoutAutoSaving="Grid1.Grid_LayoutAutoSaving"
+                                                LayoutAutoLoading="Grid1.Grid_LayoutAutoLoading"
+                                                SearchText=""
+                                                ShowSearchBox="false"
+                                                ShowGroupPanel="false"
+                                                FocusedRowEnabled="true"
+                                                VirtualScrollingEnabled=true
+                                                ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
+                                                FilterMenuButtonDisplayMode="GridFilterMenuButtonDisplayMode.Always"
+                                                RowClick="Grid_RowClick"
+                                                RowDoubleClick="Grid_RowDoubleClick"
+                                                CustomizeElement="Grid_CustomizeElement"
+                                                FocusedRowChanged="Grid_FocusedRowChanged"
+                                        @oncontextmenu:preventDefault>
+                                            <ToolbarTemplate>
+                                                <DxToolbar ItemRenderStyleMode="ToolbarRenderStyleMode.Plain">
+                                                    @*     <DxToolbarItem Name="İşlemler" Alignment="ToolbarItemAlignment.Left" Text="İşlemler" Tooltip="İşlemler" IconCssClass="grid-toolbar-icon oi oi-share">
+                                                    <Items>
+                                                        <DxToolbarItem Text="Ekle" CssClass="" Tooltip="Ekle" Click="BtnEkle_Click" IconCssClass="grid-toolbar-icon oi oi-browser" />
+                                                        <DxToolbarItem Text="Degistir" CssClass="" Tooltip="Degistir" Click="BtnDuzenle_Click" IconCssClass="grid-toolbar-icon oi oi-pencil" />
+                                                    </Items>
+                                                </DxToolbarItem> *@
+                                                    <DxToolbarItem Name="Oto" Alignment="ToolbarItemAlignment.Right" Text="Oto Sığdır" Click="Grid1.SutunOtoSigdir_Click" IconCssClass="grid-toolbar-icon oi oi-align-center" />
+                                                    <DxToolbarItem Name="Ayar" Alignment="ToolbarItemAlignment.Right" Text="" Tooltip="Ayarlar" IconCssClass="grid-toolbar-icon oi oi-cog">
+                                                        <Items>
+                                                            <DxToolbarItem Name="GridAyar" Text="Sutunlar Sec" Click="Grid1.ColumnChooserItem_Click" IconCssClass="grid-toolbar-icon oi oi-layers" />
+                                                            <DxToolbarItem Name="GridAyar" Text="Oto Sığdır" Click="Grid1.SutunOtoSigdir_Click" IconCssClass="grid-toolbar-icon oi oi-loop" />
+                                                            <DxToolbarItem Name="GridAyar" Text="Tbl.Ayar Sil" Click="Grid1.ResetLayoutButton_Click" IconCssClass="grid-toolbar-icon oi oi-loop" />
+                                                            <DxToolbarItem Name="GridAyar" Text="Sayfa Yenile" Click="Grid1.ReloadsPageButton_Click" IconCssClass="grid-toolbar-icon oi oi-reload" />
+                                                            <DxToolbarItem Name="Export" Tooltip="Export" Text="Export" IconCssClass="grid-toolbar-icon oi oi-share">
+                                                                <Items>
+                                                                    <DxToolbarItem Name="Export" Text="xlsx" BeginGroup="true" Click="@Grid1.ExportXlsxItm_Click" IconCssClass="grid-toolbar-icon oi oi-share-boxed" />
+                                                                    <DxToolbarItem Name="Export" Text=".xls" BeginGroup="true" Click="@Grid1.ExportXlsItem_Click" IconCssClass="grid-toolbar-icon oi oi-share-boxed" />
+                                                                    <DxToolbarItem Name="Export" Text=".csv" BeginGroup="true" Click="@Grid1.ExportCsvItem_Click" IconCssClass="grid-toolbar-icon oi oi-share-boxed" />
+                                                                </Items>
+                                                            </DxToolbarItem>
+                                                        </Items>
+                                                    </DxToolbarItem>
+                                                </DxToolbar>
+                                            </ToolbarTemplate>
+                                            <Columns>
+
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.CariAdi)" Width="80" MinWidth="80" />
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.SonAlisTarihi)" Width="150" MinWidth="100" DisplayFormat="dd.MM.yyyy hh:mm" />
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.StokKodu)" Width="80" MinWidth="80" />
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.StokAdi)" Width="80" MinWidth="80" />
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.SonAlisFiyat)" Width="80" MinWidth="80" DisplayFormat="N2" />
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.SatisFiyat)" Width="80" MinWidth="80" DisplayFormat="N2" />
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.ToplamSatisAdet)" Width="80" MinWidth="80" DisplayFormat="N2" />
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.Son1AySatisAdet)" Width="80" MinWidth="80" DisplayFormat="N2" />
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.Son3AySatisAdet)" Width="80" MinWidth="80" DisplayFormat="N2" />
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.SonAlisMiktar)" Width="80" MinWidth="80" DisplayFormat="N2" />
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.ToplamAdet)" Width="80" MinWidth="80" DisplayFormat="N2" />
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.Fomara)" Width="80" MinWidth="80" DisplayFormat="N2" />
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.Balkan)" Width="80" MinWidth="80" DisplayFormat="N2" />
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.FsmBulvari)" Width="80" MinWidth="80" DisplayFormat="N2" />
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.Yildirim)" Width="80" MinWidth="80" DisplayFormat="N2" />
+                                                <DxGridDataColumn FieldName="@nameof(SysmondSatinalmaModel.KentMeydani)" Width="80" MinWidth="80" DisplayFormat="N2" />
+                                                
+
+                                            </Columns>
+                                        </DxGrid>
+                                    </DxLoadingPanel>
+                                </div>
+                                <div style="margin-top:5px ;  max-height:30px; min-height:20px;"> 
+                                    <p>Kayıt Sayısı : @kayitSayisi </p>
+                                </div>
+                            </ContentTemplate>
+                        </DxAccordionItem>
+                    }
+               
+                </Items>
+            </DxAccordion>
+
+        </div>
+    </Item>
+</ByPageBody>
+@code {
+    [Parameter, SupplyParameterFromQuery(Name = "Tarih1")]
+    public DateTime? Tarih1 { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "Tarih2")]
+    public DateTime? Tarih2 { get; set; }
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "Ara")]
+    public string? Ara { get; set; }
+    // List<string> gorevler;
+    string pageName = "Satinalma-Analiz-Listesi";// ustekinin aynısı olması lazim
+    string pageTitl = "Satinalma-Analiz-Listesi";
+    string pageHead = "Satinalma-Analiz-Listesi";
+    string gridName = "Satinalma-Analiz-Listesi";
+
+
+    List<SysmondDepoModel> depolar;
+    List<SysmondStokFirmaModel> firmalar;
+    List<SysmondStokKategoriModel> gruplar;
+    List<SysmondStokOzelKodModel> ozelKod2;
+    List<SysmondStokOzelKodModel> ozelKod3;
+    List<SysmondStokOzelKodModel> ozelKod9;
+    List<SysmondStokOzelKodModel> ozelKod10;
+    string secilenDepo = "";
+    string secilenFirma = "";
+    string secilenGrup = "";
+    string secilenOzel2 = "";
+    string secilenOzel3 = "";
+    string secilenOzel9 = "";
+    string secilenOzel10 = "";
+
+    GridSettings Grid1;
+    SysmondSatinalmaModel aktifModel;
+    List<SysmondSatinalmaModel> hareketList;
+    double kayitSayisi = 0;
+    double ToplamTutar = 0;
+    double Kar = 0;
+    double Maliyet = 0;
+    double OrtKar = 0;
+    // int SelectedFilesCount { get; set; }
+    bool admin = false;
+    async protected override void OnInitialized() {
+        IsLoaded = false;
+        depolar = new List<SysmondDepoModel>();
+        firmalar = new List<SysmondStokFirmaModel>();
+        gruplar = new List<SysmondStokKategoriModel>();
+        ozelKod2 = new List<SysmondStokOzelKodModel>();
+        ozelKod3 = new List<SysmondStokOzelKodModel>();
+        ozelKod9 = new List<SysmondStokOzelKodModel>();
+        ozelKod10 = new List<SysmondStokOzelKodModel>();
+
+        hareketList = new List<SysmondSatinalmaModel>();
+        aktifModel = new SysmondSatinalmaModel();
+        Tarih1 = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+        Tarih2 = DateTime.Now.Date;
+       BaglaDepo();
+       BaglaFirma();
+        BaglaKategori();
+        BaglaOzelKod2();
+         BaglaOzelKod3();
+         BaglaOzelKod9();
+         BaglaOzelKod10();
+
+
+        // RamTemizle(this);
+        // GetYetkiler();
+        Grid1 = new GridSettings(LocalStorage, JS, gridName);
+        hareketList = new();
+        LoadPanelGoster = false;
+        IsLoaded = true;
+         // RamTemizle(this);
+    }
+
+    protected override async Task OnParametersSetAsync() {
+        if (RefreshPage == true) {
+            await BaglaData();
+        }
+    }
+    private async void PageRefresh() {
+        await BaglaData();
+    }
+    private string LinkAyarla() {
+        string link = pageName;
+        string prm = "";
+        if (Ara != null) {
+            if (string.IsNullOrEmpty(prm)) {
+                prm += "Ara=" + Ara;
+            } else {
+                prm += "&Ara=" + Ara;
+            }
+        }
+        if (!string.IsNullOrEmpty(prm)) {
+            link += "?" + prm;
+        }
+        return link;
+    }
+    private void SayfaGit() {
+        Nav.NavigateTo(LinkAyarla(), false);
+    }
+    private async void BtnEkle_Click() {
+        // Nav.NavigateTo("Alis-Fatura-Ekle", false);
+        //Siparis-Toplama-SorMerkezli
+    }
+    private async void BtnDuzenle_Click() {
+        // if (aktifModel != null && aktifModel.FisId != null) {
+          
+        //     // EvrakId
+        //     Nav.NavigateTo("Alis-Fatura-Ekle?EvrakId=" + aktifModel.FisId, false);
+        // }
+    }
+    [Inject] public IKullaniciIzinService serviceYetki { get; set; }
+    async void GetYetkiler() {
+        KullaniciYetkiler yetkiler;
+        var usr = await AuthState.GetUserBilgi("Pag_AlisFaturaList");
+        var UserName = usr.UserName;
+        var Rol = usr.RoluString.ToEnum<By.Entities.RolTuru>(By.Entities.RolTuru.kullanici);
+        if (string.IsNullOrEmpty(UserName))
+            return;
+        var rs = await serviceYetki.GetKullaniciYetkiler(UserName);
+        if (rs.Success) { yetkiler = rs.Data; } else {
+            yetkiler = new();
+        }
+        if (Rol == By.Entities.RolTuru.admin) {
+            admin = true;
+            yetkiler.SetAdmin();
+        }
+    }
+}
+<style>
+    .dxbl-accordion-group-header {
+        height: 30px;
+    }
+
+    .content {
+        padding-top: 0.1rem !important;
+        padding-left: 3px !important;
+        padding-right: 3px !important;
+    }
+</style>

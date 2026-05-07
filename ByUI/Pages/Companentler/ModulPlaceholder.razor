@@ -1,0 +1,139 @@
+@*
+    Modül için "yapım aşamasında" placeholder.
+    Cam temalı, başlık + ikon + açıklama + planlanan özellikler listesi gösterir.
+*@
+
+<div class="mp-page">
+    <div class="mp-glow mp-g1"></div>
+    <div class="mp-glow mp-g2"></div>
+
+    <div class="mp-card">
+        <div class="mp-icon-wrap" style="@($"--mp-accent: {Renk};")">
+            <div class="mp-icon-bg"></div>
+            <div class="mp-icon">@((MarkupString)Icon)</div>
+        </div>
+
+        <h1 class="mp-title">@Baslik</h1>
+        <p class="mp-sub">@AltBaslik</p>
+
+        @if (Ozellikler != null && Ozellikler.Count > 0) {
+            <div class="mp-features">
+                <div class="mp-features-head">PLANLANAN ÖZELLİKLER</div>
+                <ul class="mp-feature-list">
+                    @foreach (var o in Ozellikler) {
+                        <li><span class="mp-bullet"></span><span>@o</span></li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <div class="mp-status">
+            <span class="mp-dot"></span>
+            <span>Modül yapım aşamasında</span>
+        </div>
+    </div>
+</div>
+
+<style>
+    .mp-page {
+        min-height: calc(100vh - 50px);
+        background: linear-gradient(160deg, #0d2140 0%, #162e52 55%, #0f2540 100%);
+        position: relative; overflow: hidden;
+        padding: 30px 20px 60px;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .mp-glow { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(120px); }
+    .mp-g1 { width: 600px; height: 500px; top: -80px; left: -120px; background: radial-gradient(circle, rgba(0,80,160,0.18) 0%, transparent 70%); }
+    .mp-g2 { width: 500px; height: 500px; bottom: 60px; right: -80px; background: radial-gradient(circle, rgba(0,160,140,0.10) 0%, transparent 70%); }
+
+    .mp-card {
+        position: relative; z-index: 2;
+        max-width: 560px; width: 100%;
+        background: linear-gradient(160deg, rgba(14,34,66,0.95), rgba(11,28,56,0.95));
+        border: 1px solid rgba(77,184,255,0.18);
+        border-radius: 18px;
+        padding: 40px 36px;
+        box-shadow: 0 18px 48px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.04);
+        text-align: center;
+    }
+
+    .mp-icon-wrap {
+        position: relative;
+        width: 110px; height: 110px;
+        margin: 0 auto 18px;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .mp-icon-bg {
+        position: absolute; inset: 0; border-radius: 28px;
+        background: radial-gradient(circle, var(--mp-accent, rgba(77,184,255,0.22)) 0%, transparent 70%);
+        filter: blur(20px);
+        animation: mp-pulse 4s ease-in-out infinite;
+    }
+    @@keyframes mp-pulse { 0%,100% { opacity: .65; } 50% { opacity: 1; } }
+    .mp-icon { position: relative; filter: drop-shadow(0 4px 18px rgba(0,0,0,.4)); }
+
+    .mp-title {
+        margin: 0 0 6px;
+        font-size: 1.85rem; font-weight: 800;
+        color: #dceeff; letter-spacing: 2px;
+        text-shadow: 0 0 22px rgba(77,184,255,0.35);
+    }
+    .mp-sub {
+        margin: 0 0 22px;
+        color: rgba(148,200,232,0.65);
+        font-size: .95rem;
+    }
+
+    .mp-features {
+        background: rgba(0,40,90,0.3);
+        border: 1px solid rgba(77,184,255,0.14);
+        border-radius: 12px;
+        padding: 14px 18px 16px;
+        margin: 0 0 20px;
+        text-align: left;
+    }
+    .mp-features-head {
+        font-size: .68rem; letter-spacing: 2px; font-weight: 700;
+        color: rgba(77,184,255,0.65); margin-bottom: 8px;
+    }
+    .mp-feature-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
+    .mp-feature-list li {
+        display: flex; align-items: center; gap: 9px;
+        color: #b8d8ee; font-size: .87rem;
+    }
+    .mp-bullet {
+        width: 6px; height: 6px; border-radius: 50%;
+        background: #4db8ff; box-shadow: 0 0 8px rgba(77,184,255,0.7);
+        flex-shrink: 0;
+    }
+
+    .mp-status {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 6px 14px;
+        background: rgba(255,180,80,0.12);
+        border: 1px solid rgba(255,180,80,0.3);
+        border-radius: 999px;
+        font-size: .78rem; color: #f0ad4e; font-weight: 600;
+        letter-spacing: .3px;
+    }
+    .mp-dot {
+        width: 7px; height: 7px; border-radius: 50%;
+        background: #f0ad4e; box-shadow: 0 0 8px #f0ad4e;
+        animation: mp-blink 1.6s ease-in-out infinite;
+    }
+    @@keyframes mp-blink { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+    @@media (max-width: 540px) {
+        .mp-card { padding: 28px 22px; }
+        .mp-title { font-size: 1.45rem; }
+    }
+</style>
+
+@code {
+    [Parameter] public string Baslik { get; set; } = "";
+    [Parameter] public string AltBaslik { get; set; } = "";
+    [Parameter] public string Icon { get; set; } = "";
+    [Parameter] public string Renk { get; set; } = "rgba(77,184,255,0.4)";
+    [Parameter] public List<string>? Ozellikler { get; set; }
+}

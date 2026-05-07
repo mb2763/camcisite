@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="camGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7ec8e3" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#4aa3c7" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#1f6f8b" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="shineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="52" height="52" rx="6" ry="6" fill="url(#camGrad)" stroke="#0e4d63" stroke-width="2"/>
+  <polygon points="10,10 28,10 16,30" fill="url(#shineGrad)" opacity="0.85"/>
+  <polygon points="34,32 54,32 44,54" fill="url(#shineGrad)" opacity="0.55"/>
+  <line x1="32" y1="8" x2="32" y2="56" stroke="#ffffff" stroke-width="1.5" opacity="0.45"/>
+  <line x1="8" y1="32" x2="56" y2="32" stroke="#ffffff" stroke-width="1.5" opacity="0.45"/>
+</svg>

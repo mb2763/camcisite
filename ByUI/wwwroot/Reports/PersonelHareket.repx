@@ -1,0 +1,172 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<XtraReportsLayoutSerializer SerializerVersion="24.1.7.0" Ref="1" ControlType="DevExpress.XtraReports.UI.XtraReport, DevExpress.XtraReports.v24.1, Version=24.1.7.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a" Name="PersonelHareket" DisplayName="PersonelHareket" Margins="17, 17, 134.375, 85.66666" PageWidth="850" PageHeight="1100" Version="24.1" DataSource="#Ref-0">
+  <CalculatedFields>
+    <Item1 Ref="2" Name="TopGiris" Expression="SUM([GirisTutar])" DataMember="Hareketler" />
+    <Item2 Ref="3" Name="TopCikis" Expression="Sum([CikisTutar])" DataMember="Hareketler" />
+    <Item3 Ref="4" Name="TopBakiye" Expression="[TutarDurum]" DataMember="Hareketler" />
+  </CalculatedFields>
+  <Bands>
+    <Item1 Ref="5" ControlType="TopMarginBand" Name="TopMargin" HeightF="134.375">
+      <Controls>
+        <Item1 Ref="6" ControlType="XRLabel" Name="label29" Multiline="true" Text="label29" SizeF="378.125,23" LocationFloat="139.25,105.29166" Font="Segoe UI, 9pt, style=Bold" Padding="2,2,0,0,100">
+          <ExpressionBindings>
+            <Item1 Ref="7" EventName="BeforePrint" PropertyName="Text" Expression="[Baslik].[PersonelPrimNotu]" />
+          </ExpressionBindings>
+          <StylePriority Ref="8" UseFont="false" />
+        </Item1>
+        <Item2 Ref="9" ControlType="XRLabel" Name="label10" Multiline="true" Text=":" SizeF="11.458313,23" LocationFloat="121.541664,82.291664" Font="Times New Roman, 9.75pt, style=Bold" Padding="2,2,0,0,100">
+          <StylePriority Ref="10" UseFont="false" />
+        </Item2>
+        <Item3 Ref="11" ControlType="XRLabel" Name="label9" Multiline="true" Text="Personel" SizeF="100,23" LocationFloat="21.541668,82.291664" Font="Segoe UI, 9.75pt, style=Bold" Padding="2,2,0,0,100">
+          <StylePriority Ref="12" UseFont="false" />
+        </Item3>
+        <Item4 Ref="13" ControlType="XRLabel" Name="label8" Multiline="true" Text="label8" SizeF="281.25,23" LocationFloat="139.25,82.291664" Font="Segoe UI, 9.75pt, style=Bold" Padding="2,2,0,0,100">
+          <ExpressionBindings>
+            <Item1 Ref="14" EventName="BeforePrint" PropertyName="Text" Expression="[Baslik].[Personel]" />
+          </ExpressionBindings>
+          <StylePriority Ref="15" UseFont="false" />
+        </Item4>
+        <Item5 Ref="16" ControlType="XRLabel" Name="label6" Multiline="true" Text="Bit.Tarihi" SizeF="65.625,23" LocationFloat="619.45825,105.29166" Font="Segoe UI, 9.75pt, style=Bold" Padding="2,2,0,0,100">
+          <StylePriority Ref="17" UseFont="false" />
+        </Item5>
+        <Item6 Ref="18" ControlType="XRLabel" Name="label7" Multiline="true" Text=":" SizeF="11.458313,23" LocationFloat="685.08325,105.29166" Font="Times New Roman, 9.75pt, style=Bold" Padding="2,2,0,0,100">
+          <StylePriority Ref="19" UseFont="false" />
+        </Item6>
+        <Item7 Ref="20" ControlType="XRLabel" Name="label5" Multiline="true" Text=":" SizeF="11.458313,23" LocationFloat="685.0833,82.291664" Font="Times New Roman, 9.75pt, style=Bold" Padding="2,2,0,0,100">
+          <StylePriority Ref="21" UseFont="false" />
+        </Item7>
+        <Item8 Ref="22" ControlType="XRLabel" Name="label4" TextFormatString="{0:dd.MM.yyyy}" Multiline="true" Text="label4" SizeF="109.45831,23" LocationFloat="696.5416,105.29166" Font="Segoe UI, 9.75pt, style=Bold" Padding="2,2,0,0,100">
+          <ExpressionBindings>
+            <Item1 Ref="23" EventName="BeforePrint" PropertyName="Text" Expression="[Baslik].[Tarih2]" />
+          </ExpressionBindings>
+          <StylePriority Ref="24" UseFont="false" />
+        </Item8>
+        <Item9 Ref="25" ControlType="XRLabel" Name="label3" TextFormatString="{0:dd.MM.yyyy}" Multiline="true" Text="label3" SizeF="109.458374,23" LocationFloat="696.5416,82.291664" Font="Segoe UI, 9.75pt, style=Bold" Padding="2,2,0,0,100">
+          <ExpressionBindings>
+            <Item1 Ref="26" EventName="BeforePrint" PropertyName="Text" Expression="[Baslik].[Tarih1]" />
+          </ExpressionBindings>
+          <StylePriority Ref="27" UseFont="false" />
+        </Item9>
+        <Item10 Ref="28" ControlType="XRLabel" Name="label2" Multiline="true" Text="Baş.Tarihi" SizeF="65.625,23" LocationFloat="619.4583,82.291664" Font="Segoe UI, 9.75pt, style=Bold" Padding="2,2,0,0,100">
+          <StylePriority Ref="29" UseFont="false" />
+        </Item10>
+        <Item11 Ref="30" ControlType="XRLabel" Name="label1" Multiline="true" Text="[Turu] Hareket Raporu" TextAlignment="TopCenter" SizeF="806,37.416664" LocationFloat="9.999998,21.875" Font="Segoe UI, 20pt, style=Bold" Padding="2,2,0,0,100">
+          <ExpressionBindings>
+            <Item1 Ref="31" EventName="BeforePrint" PropertyName="Text" Expression="[Baslik].[Turu] + ' Hareket Raporu'" />
+          </ExpressionBindings>
+          <StylePriority Ref="32" UseFont="false" UseTextAlignment="false" />
+        </Item11>
+      </Controls>
+    </Item1>
+    <Item2 Ref="33" ControlType="DetailBand" Name="Detail" HeightF="23">
+      <Controls>
+        <Item1 Ref="34" ControlType="XRLabel" Name="label30" Multiline="true" Text="Bakiye" TextAlignment="TopCenter" SizeF="73.958374,23" LocationFloat="527.7917,0" Font="Segoe UI, 9.75pt" Padding="2,2,0,0,100" Borders="All">
+          <StylePriority Ref="35" UseFont="false" UseBorders="false" UseTextAlignment="false" />
+        </Item1>
+        <Item2 Ref="36" ControlType="XRLabel" Name="label16" Multiline="true" Text="Aciklama" SizeF="214.24994,23" LocationFloat="601.75006,0" Font="Segoe UI, 9.75pt" Padding="2,2,0,0,100" Borders="All">
+          <StylePriority Ref="37" UseFont="false" UseBorders="false" />
+        </Item2>
+        <Item3 Ref="38" ControlType="XRLabel" Name="label15" Multiline="true" Text="Giris Tutar" TextAlignment="TopCenter" SizeF="75.00003,23" LocationFloat="378.83328,0" Font="Segoe UI, 9.75pt" Padding="2,2,0,0,100" Borders="All">
+          <StylePriority Ref="39" UseFont="false" UseBorders="false" UseTextAlignment="false" />
+        </Item3>
+        <Item4 Ref="40" ControlType="XRLabel" Name="label14" Multiline="true" Text="CikisTutar" TextAlignment="TopCenter" SizeF="73.958374,23" LocationFloat="453.8333,0" Font="Segoe UI, 9.75pt" Padding="2,2,0,0,100" Borders="All">
+          <StylePriority Ref="41" UseFont="false" UseBorders="false" UseTextAlignment="false" />
+        </Item4>
+        <Item5 Ref="42" ControlType="XRLabel" Name="label13" Multiline="true" Text="IslemTuru" TextAlignment="TopCenter" SizeF="98.95831,23" LocationFloat="279.875,0" Font="Segoe UI, 9.75pt" Padding="2,2,0,0,100" Borders="All">
+          <StylePriority Ref="43" UseFont="false" UseBorders="false" UseTextAlignment="false" />
+        </Item5>
+        <Item6 Ref="44" ControlType="XRLabel" Name="label12" Multiline="true" Text="Adı Soyadı" SizeF="203.83333,23" LocationFloat="0,0" Font="Segoe UI, 9.75pt" Padding="2,2,0,0,100" Borders="All">
+          <StylePriority Ref="45" UseFont="false" UseBorders="false" />
+        </Item6>
+        <Item7 Ref="46" ControlType="XRLabel" Name="label11" Multiline="true" Text="Tarihi" TextAlignment="TopCenter" SizeF="76.04167,23" LocationFloat="203.83333,0" Font="Segoe UI, 9.75pt" Padding="2,2,0,0,100" Borders="All">
+          <StylePriority Ref="47" UseFont="false" UseBorders="false" UseTextAlignment="false" />
+        </Item7>
+      </Controls>
+    </Item2>
+    <Item3 Ref="48" ControlType="BottomMarginBand" Name="BottomMargin" HeightF="85.66666">
+      <Controls>
+        <Item1 Ref="49" ControlType="XRLine" Name="line1" SizeF="805.2083,2.083333" LocationFloat="5.916667,0" />
+        <Item2 Ref="50" ControlType="XRLabel" Name="label28" Multiline="true" Text="Toplam Bakiye" TextAlignment="TopCenter" SizeF="133.33337,23" LocationFloat="600.7083,10.000007" Font="Segoe UI, 9.75pt, style=Bold" Padding="2,2,0,0,100" Borders="All" BorderDashStyle="Dot">
+          <StylePriority Ref="51" UseFont="false" UseBorders="false" UseBorderDashStyle="false" UseTextAlignment="false" />
+        </Item2>
+        <Item3 Ref="52" ControlType="XRLabel" Name="label26" Multiline="true" Text="Giris Toplam" TextAlignment="TopCenter" SizeF="131.25003,23" LocationFloat="322.58328,10.000007" Font="Segoe UI, 9.75pt, style=Bold" Padding="2,2,0,0,100" Borders="All" BorderDashStyle="Dot">
+          <StylePriority Ref="53" UseFont="false" UseBorders="false" UseBorderDashStyle="false" UseTextAlignment="false" />
+        </Item3>
+        <Item4 Ref="54" ControlType="XRLabel" Name="label27" Multiline="true" Text="Cikis Toplam" TextAlignment="TopCenter" SizeF="146.875,23" LocationFloat="453.8333,10.000007" Font="Segoe UI, 9.75pt, style=Bold" Padding="2,2,0,0,100" Borders="All" BorderDashStyle="Dot">
+          <StylePriority Ref="55" UseFont="false" UseBorders="false" UseBorderDashStyle="false" UseTextAlignment="false" />
+        </Item4>
+        <Item5 Ref="56" ControlType="XRLabel" Name="label25" TextFormatString="{0:#,##0.00}" Multiline="true" Text="label25" TextAlignment="TopCenter" SizeF="133.33337,23.000004" LocationFloat="600.7083,32.999992" Font="Times New Roman, 9.75pt, style=Bold" Padding="2,2,0,0,100" Borders="All" BorderDashStyle="Dot">
+          <ExpressionBindings>
+            <Item1 Ref="57" EventName="BeforePrint" PropertyName="Text" Expression="[Hareketler].[TopBakiye]" />
+          </ExpressionBindings>
+          <StylePriority Ref="58" UseFont="false" UseBorders="false" UseBorderDashStyle="false" UseTextAlignment="false" />
+        </Item5>
+        <Item6 Ref="59" ControlType="XRLabel" Name="label24" TextFormatString="{0:#,##0.00}" Multiline="true" Text="label24" TextAlignment="TopCenter" SizeF="146.875,23.000004" LocationFloat="453.8333,32.999992" Font="Times New Roman, 9.75pt, style=Bold" Padding="2,2,0,0,100" Borders="All" BorderDashStyle="Dot">
+          <ExpressionBindings>
+            <Item1 Ref="60" EventName="BeforePrint" PropertyName="Text" Expression="[Hareketler].[TopCikis]" />
+          </ExpressionBindings>
+          <StylePriority Ref="61" UseFont="false" UseBorders="false" UseBorderDashStyle="false" UseTextAlignment="false" />
+        </Item6>
+        <Item7 Ref="62" ControlType="XRLabel" Name="label23" TextFormatString="{0:#,##0.00}" Multiline="true" Text="label23" TextAlignment="TopCenter" SizeF="131.25003,23.000004" LocationFloat="322.58328,32.999992" Font="Times New Roman, 9.75pt, style=Bold" Padding="2,2,0,0,100" Borders="All" BorderDashStyle="Dot">
+          <ExpressionBindings>
+            <Item1 Ref="63" EventName="BeforePrint" PropertyName="Text" Expression="[Hareketler].[TopGiris]" />
+          </ExpressionBindings>
+          <StylePriority Ref="64" UseFont="false" UseBorders="false" UseBorderDashStyle="false" UseTextAlignment="false" />
+        </Item7>
+      </Controls>
+    </Item3>
+    <Item4 Ref="65" ControlType="DetailReportBand" Name="DetailReport" Level="0" DataMember="Hareketler" DataSource="#Ref-0">
+      <Bands>
+        <Item1 Ref="66" ControlType="DetailBand" Name="Detail1" HeightF="23">
+          <Controls>
+            <Item1 Ref="67" ControlType="XRLabel" Name="label31" TextFormatString="{0:#0.00}" Multiline="true" Text="label14" TextAlignment="TopRight" SizeF="73.958374,23" LocationFloat="527.7917,0" Font="Segoe UI, 9pt" Padding="2,2,0,0,100" Borders="All" BorderDashStyle="Solid">
+              <ExpressionBindings>
+                <Item1 Ref="68" EventName="BeforePrint" PropertyName="Text" Expression="[Hareketler].[Bakiye]" />
+              </ExpressionBindings>
+              <StylePriority Ref="69" UseFont="false" UseBorders="false" UseBorderDashStyle="false" UseTextAlignment="false" />
+            </Item1>
+            <Item2 Ref="70" ControlType="XRLabel" Name="label17" TextFormatString="{0:dd.MM.yyyy}" Multiline="true" Text="label11" SizeF="76.04167,23" LocationFloat="203.83333,0" Font="Segoe UI, 9pt" Padding="2,2,0,0,100" Borders="All" BorderDashStyle="Solid">
+              <ExpressionBindings>
+                <Item1 Ref="71" EventName="BeforePrint" PropertyName="Text" Expression="[Hareketler].[Tarihi]" />
+              </ExpressionBindings>
+              <StylePriority Ref="72" UseFont="false" UseBorders="false" UseBorderDashStyle="false" />
+            </Item2>
+            <Item3 Ref="73" ControlType="XRLabel" Name="label18" Multiline="true" Text="label12" SizeF="203.83334,23" LocationFloat="7.947286E-06,0" Font="Segoe UI, 9pt" Padding="2,2,0,0,100" Borders="All" BorderDashStyle="Solid">
+              <ExpressionBindings>
+                <Item1 Ref="74" EventName="BeforePrint" PropertyName="Text" Expression="[Hareketler].[AdiSoyadi]" />
+              </ExpressionBindings>
+              <StylePriority Ref="75" UseFont="false" UseBorders="false" UseBorderDashStyle="false" />
+            </Item3>
+            <Item4 Ref="76" ControlType="XRLabel" Name="label19" Multiline="true" Text="label13" SizeF="98.95831,23" LocationFloat="279.875,0" Font="Segoe UI, 9pt" Padding="2,2,0,0,100" Borders="All" BorderDashStyle="Solid">
+              <ExpressionBindings>
+                <Item1 Ref="77" EventName="BeforePrint" PropertyName="Text" Expression="[Hareketler].[IslemTuru]" />
+              </ExpressionBindings>
+              <StylePriority Ref="78" UseFont="false" UseBorders="false" UseBorderDashStyle="false" />
+            </Item4>
+            <Item5 Ref="79" ControlType="XRLabel" Name="label20" TextFormatString="{0:#0.00}" Multiline="true" Text="label14" TextAlignment="TopRight" SizeF="73.958374,23" LocationFloat="453.8333,0" Font="Segoe UI, 9pt" Padding="2,2,0,0,100" Borders="All" BorderDashStyle="Solid">
+              <ExpressionBindings>
+                <Item1 Ref="80" EventName="BeforePrint" PropertyName="Text" Expression="[Hareketler].[CikisTutar]" />
+              </ExpressionBindings>
+              <StylePriority Ref="81" UseFont="false" UseBorders="false" UseBorderDashStyle="false" UseTextAlignment="false" />
+            </Item5>
+            <Item6 Ref="82" ControlType="XRLabel" Name="label21" TextFormatString="{0:#0.00}" Multiline="true" Text="label15" TextAlignment="TopRight" SizeF="75.00003,23" LocationFloat="378.83328,0" Font="Segoe UI, 9pt" Padding="2,2,0,0,100" Borders="All" BorderDashStyle="Solid">
+              <ExpressionBindings>
+                <Item1 Ref="83" EventName="BeforePrint" PropertyName="Text" Expression="[Hareketler].[GirisTutar]" />
+              </ExpressionBindings>
+              <StylePriority Ref="84" UseFont="false" UseBorders="false" UseBorderDashStyle="false" UseTextAlignment="false" />
+            </Item6>
+            <Item7 Ref="85" ControlType="XRLabel" Name="label22" Multiline="true" Text="label16" SizeF="214.24994,23" LocationFloat="601.75006,0" Font="Segoe UI, 9pt" Padding="2,2,0,0,100" Borders="All" BorderDashStyle="Solid">
+              <ExpressionBindings>
+                <Item1 Ref="86" EventName="BeforePrint" PropertyName="Text" Expression="[Hareketler].[Aciklama]" />
+              </ExpressionBindings>
+              <StylePriority Ref="87" UseFont="false" UseBorders="false" UseBorderDashStyle="false" />
+            </Item7>
+          </Controls>
+        </Item1>
+      </Bands>
+    </Item4>
+  </Bands>
+  <ObjectStorage>
+    <Item1 Ref="0" ObjectType="DevExpress.DataAccess.Json.JsonDataSource,DevExpress.DataAccess.v24.1" Name="Data" Base64="PEpzb25EYXRhU291cmNlIE5hbWU9IkRhdGEiPjxTb3VyY2UgU291cmNlVHlwZT0iRGV2RXhwcmVzcy5EYXRhQWNjZXNzLkpzb24uQ3VzdG9tSnNvblNvdXJjZSIgSnNvbj0ieyZxdW90O0Jhc2xpayZxdW90Ozp7JnF1b3Q7VGFyaWgxJnF1b3Q7OiZxdW90OzIwMjQtMTEtMjRUMTY6NTY6NDguNzMzNDE3NCswMzowMCZxdW90OywmcXVvdDtUYXJpaDImcXVvdDs6JnF1b3Q7MjAyNC0xMS0yN1QxNjo1Njo0OC43MzM0ODUrMDM6MDAmcXVvdDssJnF1b3Q7UGVyc29uZWwmcXVvdDs6JnF1b3Q7QWRlbSBZXHUwMTMxbG1heiZxdW90OywmcXVvdDtBcmEmcXVvdDs6bnVsbCwmcXVvdDtUdXJ1JnF1b3Q7OiZxdW90O1BlcnNvbmVsJnF1b3Q7LCZxdW90O1BlcnNvbmVsUHJpbU5vdHUmcXVvdDs6bnVsbH0sJnF1b3Q7SGFyZWtldGxlciZxdW90OzpbeyZxdW90O0lkJnF1b3Q7Om51bGwsJnF1b3Q7UGVySWQmcXVvdDs6bnVsbCwmcXVvdDtBZGlTb3lhZGkmcXVvdDs6JnF1b3Q7T2xnYSBHcmVlbiZxdW90OywmcXVvdDtUYXJpaGkmcXVvdDs6JnF1b3Q7MjAyNC0xMS0yN1QxNjo1Njo0NS44MTk1NDMzKzAzOjAwJnF1b3Q7LCZxdW90O0lzbGVtVHVydSZxdW90OzomcXVvdDtJc2xlbVR1cnUmcXVvdDssJnF1b3Q7R2lyaXNUdXRhciZxdW90Ozo1MzI5LjQ2LCZxdW90O0Npa2lzVHV0YXImcXVvdDs6MTUxOTkuMDEsJnF1b3Q7QWNpa2xhbWEmcXVvdDs6JnF1b3Q7QWNpa2xhbWEgQWNpa2xhbWEgQWNpa2xhbWEmcXVvdDssJnF1b3Q7VGlwaSZxdW90OzozMTUuNjYsJnF1b3Q7VHV0YXImcXVvdDs6OTkuMTgsJnF1b3Q7QmFraXllJnF1b3Q7OjE4ODIuMTUsJnF1b3Q7VGlwQWRpJnF1b3Q7OiZxdW90O0Npa2lzJnF1b3Q7LCZxdW90O1R1dGFyRHVydW0mcXVvdDs6LTk4NjkuNTV9LHsmcXVvdDtJZCZxdW90OzpudWxsLCZxdW90O1BlcklkJnF1b3Q7Om51bGwsJnF1b3Q7QWRpU295YWRpJnF1b3Q7OiZxdW90O0plYW5ldHRlIEJhcnRlbGwmcXVvdDssJnF1b3Q7VGFyaWhpJnF1b3Q7OiZxdW90OzIwMjQtMTEtMjdUMTY6NTY6NDUuODE5NTQzMyswMzowMCZxdW90OywmcXVvdDtJc2xlbVR1cnUmcXVvdDs6JnF1b3Q7SXNsZW1UdXJ1JnF1b3Q7LCZxdW90O0dpcmlzVHV0YXImcXVvdDs6MjQ4NS4zOCwmcXVvdDtDaWtpc1R1dGFyJnF1b3Q7OjE5NTAzLjc4LCZxdW90O0FjaWtsYW1hJnF1b3Q7OiZxdW90O0FjaWtsYW1hIEFjaWtsYW1hIEFjaWtsYW1hJnF1b3Q7LCZxdW90O1RpcGkmcXVvdDs6NTQ4LjM2LCZxdW90O1R1dGFyJnF1b3Q7OjE4NC41OCwmcXVvdDtCYWtpeWUmcXVvdDs6NzM4LjIxLCZxdW90O1RpcEFkaSZxdW90OzomcXVvdDtDaWtpcyZxdW90OywmcXVvdDtUdXRhckR1cnVtJnF1b3Q7Oi0xNzAxOC4zOTk5OTk5OTk5OTh9LHsmcXVvdDtJZCZxdW90OzpudWxsLCZxdW90O1BlcklkJnF1b3Q7Om51bGwsJnF1b3Q7QWRpU295YWRpJnF1b3Q7OiZxdW90O0JvYmJpZSBQdXJkeSZxdW90OywmcXVvdDtUYXJpaGkmcXVvdDs6JnF1b3Q7MjAyNC0xMS0yN1QxNjo1Njo0NS44MTk1NDMzKzAzOjAwJnF1b3Q7LCZxdW90O0lzbGVtVHVydSZxdW90OzomcXVvdDtJc2xlbVR1cnUmcXVvdDssJnF1b3Q7R2lyaXNUdXRhciZxdW90OzoxMjgyOS40NSwmcXVvdDtDaWtpc1R1dGFyJnF1b3Q7OjEwOTg1LjMxLCZxdW90O0FjaWtsYW1hJnF1b3Q7OiZxdW90O0FjaWtsYW1hIEFjaWtsYW1hIEFjaWtsYW1hJnF1b3Q7LCZxdW90O1RpcGkmcXVvdDs6NTk0LjI3LCZxdW90O1R1dGFyJnF1b3Q7OjEyMC41NiwmcXVvdDtCYWtpeWUmcXVvdDs6MTE2MC42LCZxdW90O1RpcEFkaSZxdW90OzomcXVvdDtDaWtpcyZxdW90OywmcXVvdDtUdXRhckR1cnVtJnF1b3Q7OjE4NDQuMTQwMDAwMDAwMDAxMn0seyZxdW90O0lkJnF1b3Q7Om51bGwsJnF1b3Q7UGVySWQmcXVvdDs6bnVsbCwmcXVvdDtBZGlTb3lhZGkmcXVvdDs6JnF1b3Q7SmVyZW1pYWggTGVhbm5vbiZxdW90OywmcXVvdDtUYXJpaGkmcXVvdDs6JnF1b3Q7MjAyNC0xMS0yN1QxNjo1Njo0NS44MTk1NDMzKzAzOjAwJnF1b3Q7LCZxdW90O0lzbGVtVHVydSZxdW90OzomcXVvdDtJc2xlbVR1cnUmcXVvdDssJnF1b3Q7R2lyaXNUdXRhciZxdW90Ozo3ODgzLjU5LCZxdW90O0Npa2lzVHV0YXImcXVvdDs6MTA0NTguMzgsJnF1b3Q7QWNpa2xhbWEmcXVvdDs6JnF1b3Q7QWNpa2xhbWEgQWNpa2xhbWEgQWNpa2xhbWEmcXVvdDssJnF1b3Q7VGlwaSZxdW90OzoxODMuODksJnF1b3Q7VHV0YXImcXVvdDs6MTU3Ljc3LCZxdW90O0Jha2l5ZSZxdW90OzoxMjk0LjIsJnF1b3Q7VGlwQWRpJnF1b3Q7OiZxdW90O0Npa2lzJnF1b3Q7LCZxdW90O1R1dGFyRHVydW0mcXVvdDs6LTI1NzQuNzg5OTk5OTk5OTk5fSx7JnF1b3Q7SWQmcXVvdDs6bnVsbCwmcXVvdDtQZXJJZCZxdW90OzpudWxsLCZxdW90O0FkaVNveWFkaSZxdW90OzomcXVvdDtNaXN0eSBXdWNrZXJ0JnF1b3Q7LCZxdW90O1RhcmloaSZxdW90OzomcXVvdDsyMDI0LTExLTI3VDE2OjU2OjQ1LjgxOTU0MzMrMDM6MDAmcXVvdDssJnF1b3Q7SXNsZW1UdXJ1JnF1b3Q7OiZxdW90O0lzbGVtVHVydSZxdW90OywmcXVvdDtHaXJpc1R1dGFyJnF1b3Q7OjEzNDcwLjg1LCZxdW90O0Npa2lzVHV0YXImcXVvdDs6MTM0NzIuNiwmcXVvdDtBY2lrbGFtYSZxdW90OzomcXVvdDtBY2lrbGFtYSBBY2lrbGFtYSBBY2lrbGFtYSZxdW90OywmcXVvdDtUaXBpJnF1b3Q7OjEwMzQuNDgsJnF1b3Q7VHV0YXImcXVvdDs6MTk0LjI3LCZxdW90O0Jha2l5ZSZxdW90Ozo5MjcuMDQsJnF1b3Q7VGlwQWRpJnF1b3Q7OiZxdW90O0Npa2lzJnF1b3Q7LCZxdW90O1R1dGFyRHVydW0mcXVvdDs6LTEuNzV9LHsmcXVvdDtJZCZxdW90OzpudWxsLCZxdW90O1BlcklkJnF1b3Q7Om51bGwsJnF1b3Q7QWRpU295YWRpJnF1b3Q7OiZxdW90O0FuaXRhIFNoYW5haGFuJnF1b3Q7LCZxdW90O1RhcmloaSZxdW90OzomcXVvdDsyMDI0LTExLTI3VDE2OjU2OjQ1LjgxOTU0MzMrMDM6MDAmcXVvdDssJnF1b3Q7SXNsZW1UdXJ1JnF1b3Q7OiZxdW90O0lzbGVtVHVydSZxdW90OywmcXVvdDtHaXJpc1R1dGFyJnF1b3Q7OjE3NTQxLjI2LCZxdW90O0Npa2lzVHV0YXImcXVvdDs6MTA1ODQuNDEsJnF1b3Q7QWNpa2xhbWEmcXVvdDs6JnF1b3Q7QWNpa2xhbWEgQWNpa2xhbWEgQWNpa2xhbWEmcXVvdDssJnF1b3Q7VGlwaSZxdW90Ozo3MzAuODksJnF1b3Q7VHV0YXImcXVvdDs6NDkuNjQsJnF1b3Q7QmFraXllJnF1b3Q7OjE3MTguOTUsJnF1b3Q7VGlwQWRpJnF1b3Q7OiZxdW90O0Npa2lzJnF1b3Q7LCZxdW90O1R1dGFyRHVydW0mcXVvdDs6Njk1Ni44NDk5OTk5OTk5OTg1fSx7JnF1b3Q7SWQmcXVvdDs6bnVsbCwmcXVvdDtQZXJJZCZxdW90OzpudWxsLCZxdW90O0FkaVNveWFkaSZxdW90OzomcXVvdDtOaWNrIFNjaHVwcGUmcXVvdDssJnF1b3Q7VGFyaWhpJnF1b3Q7OiZxdW90OzIwMjQtMTEtMjdUMTY6NTY6NDUuODE5NTQzMyswMzowMCZxdW90OywmcXVvdDtJc2xlbVR1cnUmcXVvdDs6JnF1b3Q7SXNsZW1UdXJ1JnF1b3Q7LCZxdW90O0dpcmlzVHV0YXImcXVvdDs6MTgzMjUuOTEsJnF1b3Q7Q2lraXNUdXRhciZxdW90OzoxNDEyNS4zNSwmcXVvdDtBY2lrbGFtYSZxdW90OzomcXVvdDtBY2lrbGFtYSBBY2lrbGFtYSBBY2lrbGFtYSZxdW90OywmcXVvdDtUaXBpJnF1b3Q7OjE2NTguMTEsJnF1b3Q7VHV0YXImcXVvdDs6MTY4LjUyLCZxdW90O0Jha2l5ZSZxdW90OzoxNzYyLjI5LCZxdW90O1RpcEFkaSZxdW90OzomcXVvdDtDaWtpcyZxdW90OywmcXVvdDtUdXRhckR1cnVtJnF1b3Q7OjQyMDAuNTU5OTk5OTk5OTk5NX0seyZxdW90O0lkJnF1b3Q7Om51bGwsJnF1b3Q7UGVySWQmcXVvdDs6bnVsbCwmcXVvdDtBZGlTb3lhZGkmcXVvdDs6JnF1b3Q7RW1tYSBCZWVyJnF1b3Q7LCZxdW90O1RhcmloaSZxdW90OzomcXVvdDsyMDI0LTExLTI3VDE2OjU2OjQ1LjgxOTU0MzMrMDM6MDAmcXVvdDssJnF1b3Q7SXNsZW1UdXJ1JnF1b3Q7OiZxdW90O0lzbGVtVHVydSZxdW90OywmcXVvdDtHaXJpc1R1dGFyJnF1b3Q7OjEyNjM3LjgsJnF1b3Q7Q2lraXNUdXRhciZxdW90OzoyNTI2LjY4LCZxdW90O0FjaWtsYW1hJnF1b3Q7OiZxdW90O0FjaWtsYW1hIEFjaWtsYW1hIEFjaWtsYW1hJnF1b3Q7LCZxdW90O1RpcGkmcXVvdDs6MTY1Ni4yOCwmcXVvdDtUdXRhciZxdW90OzoxOTEuNjYsJnF1b3Q7QmFraXllJnF1b3Q7OjE5MDQuODIsJnF1b3Q7VGlwQWRpJnF1b3Q7OiZxdW90O0Npa2lzJnF1b3Q7LCZxdW90O1R1dGFyRHVydW0mcXVvdDs6MTAxMTEuMTE5OTk5OTk5OTk5fSx7JnF1b3Q7SWQmcXVvdDs6bnVsbCwmcXVvdDtQZXJJZCZxdW90OzpudWxsLCZxdW90O0FkaVNveWFkaSZxdW90OzomcXVvdDtNaWd1ZWwgTm9sYW4mcXVvdDssJnF1b3Q7VGFyaWhpJnF1b3Q7OiZxdW90OzIwMjQtMTEtMjdUMTY6NTY6NDUuODE5NTQzMyswMzowMCZxdW90OywmcXVvdDtJc2xlbVR1cnUmcXVvdDs6JnF1b3Q7SXNsZW1UdXJ1JnF1b3Q7LCZxdW90O0dpcmlzVHV0YXImcXVvdDs6ODc1NS40NCwmcXVvdDtDaWtpc1R1dGFyJnF1b3Q7OjczNTUuMDUsJnF1b3Q7QWNpa2xhbWEmcXVvdDs6JnF1b3Q7QWNpa2xhbWEgQWNpa2xhbWEgQWNpa2xhbWEmcXVvdDssJnF1b3Q7VGlwaSZxdW90Ozo5NDYuMywmcXVvdDtUdXRhciZxdW90OzoxMzMuMjYsJnF1b3Q7QmFraXllJnF1b3Q7OjEwNDYuMTUsJnF1b3Q7VGlwQWRpJnF1b3Q7OiZxdW90O0Npa2lzJnF1b3Q7LCZxdW90O1R1dGFyRHVydW0mcXVvdDs6MTQwMC4zOTAwMDAwMDAwMDAzfSx7JnF1b3Q7SWQmcXVvdDs6bnVsbCwmcXVvdDtQZXJJZCZxdW90OzpudWxsLCZxdW90O0FkaVNveWFkaSZxdW90OzomcXVvdDtFdGhlbCBSaXBwaW4mcXVvdDssJnF1b3Q7VGFyaWhpJnF1b3Q7OiZxdW90OzIwMjQtMTEtMjdUMTY6NTY6NDUuODE5NTQzMyswMzowMCZxdW90OywmcXVvdDtJc2xlbVR1cnUmcXVvdDs6JnF1b3Q7SXNsZW1UdXJ1JnF1b3Q7LCZxdW90O0dpcmlzVHV0YXImcXVvdDs6MTQyMjMuNjIsJnF1b3Q7Q2lraXNUdXRhciZxdW90OzoyMTg3LjE3LCZxdW90O0FjaWtsYW1hJnF1b3Q7OiZxdW90O0FjaWtsYW1hIEFjaWtsYW1hIEFjaWtsYW1hJnF1b3Q7LCZxdW90O1RpcGkmcXVvdDs6NTY3LjI1LCZxdW90O1R1dGFyJnF1b3Q7OjY0LjEzLCZxdW90O0Jha2l5ZSZxdW90Ozo2MzUuMTcsJnF1b3Q7VGlwQWRpJnF1b3Q7OiZxdW90O0Npa2lzJnF1b3Q7LCZxdW90O1R1dGFyRHVydW0mcXVvdDs6MTIwMzYuNDV9LHsmcXVvdDtJZCZxdW90OzpudWxsLCZxdW90O1BlcklkJnF1b3Q7Om51bGwsJnF1b3Q7QWRpU295YWRpJnF1b3Q7OiZxdW90O1J1ZnVzIEJydWVuJnF1b3Q7LCZxdW90O1RhcmloaSZxdW90OzomcXVvdDsyMDI0LTExLTI3VDE2OjU2OjQ1LjgxOTU0MzMrMDM6MDAmcXVvdDssJnF1b3Q7SXNsZW1UdXJ1JnF1b3Q7OiZxdW90O0lzbGVtVHVydSZxdW90OywmcXVvdDtHaXJpc1R1dGFyJnF1b3Q7OjExODMwLjg4LCZxdW90O0Npa2lzVHV0YXImcXVvdDs6MTc3Ni4zLCZxdW90O0FjaWtsYW1hJnF1b3Q7OiZxdW90O0FjaWtsYW1hIEFjaWtsYW1hIEFjaWtsYW1hJnF1b3Q7LCZxdW90O1RpcGkmcXVvdDs6MTM0OS4zMiwmcXVvdDtUdXRhciZxdW90OzoxMzkuMjMsJnF1b3Q7QmFraXllJnF1b3Q7OjE2NDkuMTYsJnF1b3Q7VGlwQWRpJnF1b3Q7OiZxdW90O0Npa2lzJnF1b3Q7LCZxdW90O1R1dGFyRHVydW0mcXVvdDs6MTAwNTQuNTh9LHsmcXVvdDtJZCZxdW90OzpudWxsLCZxdW90O1BlcklkJnF1b3Q7Om51bGwsJnF1b3Q7QWRpU295YWRpJnF1b3Q7OiZxdW90O01pbmR5IFJlbXBlbCZxdW90OywmcXVvdDtUYXJpaGkmcXVvdDs6JnF1b3Q7MjAyNC0xMS0yN1QxNjo1Njo0NS44MTk1NDMzKzAzOjAwJnF1b3Q7LCZxdW90O0lzbGVtVHVydSZxdW90OzomcXVvdDtJc2xlbVR1cnUmcXVvdDssJnF1b3Q7R2lyaXNUdXRhciZxdW90Ozo4OTAwLjk0LCZxdW90O0Npa2lzVHV0YXImcXVvdDs6MTYyMjMuNTksJnF1b3Q7QWNpa2xhbWEmcXVvdDs6JnF1b3Q7QWNpa2xhbWEgQWNpa2xhbWEgQWNpa2xhbWEmcXVvdDssJnF1b3Q7VGlwaSZxdW90OzozMDUuNDQsJnF1b3Q7VHV0YXImcXVvdDs6MTYwLjQ5LCZxdW90O0Jha2l5ZSZxdW90Ozo2NjMuNjcsJnF1b3Q7VGlwQWRpJnF1b3Q7OiZxdW90O0Npa2lzJnF1b3Q7LCZxdW90O1R1dGFyRHVydW0mcXVvdDs6LTczMjIuNjV9LHsmcXVvdDtJZCZxdW90OzpudWxsLCZxdW90O1BlcklkJnF1b3Q7Om51bGwsJnF1b3Q7QWRpU295YWRpJnF1b3Q7OiZxdW90O0thcmkgU3RhbW0mcXVvdDssJnF1b3Q7VGFyaWhpJnF1b3Q7OiZxdW90OzIwMjQtMTEtMjdUMTY6NTY6NDUuODE5NTQzMyswMzowMCZxdW90OywmcXVvdDtJc2xlbVR1cnUmcXVvdDs6JnF1b3Q7SXNsZW1UdXJ1JnF1b3Q7LCZxdW90O0dpcmlzVHV0YXImcXVvdDs6ODk2Ni43OCwmcXVvdDtDaWtpc1R1dGFyJnF1b3Q7OjEyNTAzLjg0LCZxdW90O0FjaWtsYW1hJnF1b3Q7OiZxdW90O0FjaWtsYW1hIEFjaWtsYW1hIEFjaWtsYW1hJnF1b3Q7LCZxdW90O1RpcGkmcXVvdDs6MjIwLjk2LCZxdW90O1R1dGFyJnF1b3Q7OjExNi40MywmcXVvdDtCYWtpeWUmcXVvdDs6OTIxLjgyLCZxdW90O1RpcEFkaSZxdW90OzomcXVvdDtDaWtpcyZxdW90OywmcXVvdDtUdXRhckR1cnVtJnF1b3Q7Oi0zNTM3LjA1OTk5OTk5OTk5OTV9LHsmcXVvdDtJZCZxdW90OzpudWxsLCZxdW90O1BlcklkJnF1b3Q7Om51bGwsJnF1b3Q7QWRpU295YWRpJnF1b3Q7OiZxdW90O0RvdWdsYXMgQmFsaXN0cmVyaSZxdW90OywmcXVvdDtUYXJpaGkmcXVvdDs6JnF1b3Q7MjAyNC0xMS0yN1QxNjo1Njo0NS44MTk1NDMzKzAzOjAwJnF1b3Q7LCZxdW90O0lzbGVtVHVydSZxdW90OzomcXVvdDtJc2xlbVR1cnUmcXVvdDssJnF1b3Q7R2lyaXNUdXRhciZxdW90OzoyODUzLjEyLCZxdW90O0Npa2lzVHV0YXImcXVvdDs6MTczNDkuMjgsJnF1b3Q7QWNpa2xhbWEmcXVvdDs6JnF1b3Q7QWNpa2xhbWEgQWNpa2xhbWEgQWNpa2xhbWEmcXVvdDssJnF1b3Q7VGlwaSZxdW90OzoxMDY5LjkyLCZxdW90O1R1dGFyJnF1b3Q7Ojg4LjQ4LCZxdW90O0Jha2l5ZSZxdW90OzozMzQuMiwmcXVvdDtUaXBBZGkmcXVvdDs6JnF1b3Q7Q2lraXMmcXVvdDssJnF1b3Q7VHV0YXJEdXJ1bSZxdW90OzotMTQ0OTYuMTZ9LHsmcXVvdDtJZCZxdW90OzpudWxsLCZxdW90O1BlcklkJnF1b3Q7Om51bGwsJnF1b3Q7QWRpU295YWRpJnF1b3Q7OiZxdW90O1J1YmVuIENhc3BlciZxdW90OywmcXVvdDtUYXJpaGkmcXVvdDs6JnF1b3Q7MjAyNC0xMS0yN1QxNjo1Njo0NS44MTk1NDMzKzAzOjAwJnF1b3Q7LCZxdW90O0lzbGVtVHVydSZxdW90OzomcXVvdDtJc2xlbVR1cnUmcXVvdDssJnF1b3Q7R2lyaXNUdXRhciZxdW90OzoxOTE3Mi43NCwmcXVvdDtDaWtpc1R1dGFyJnF1b3Q7OjI1ODcuODEsJnF1b3Q7QWNpa2xhbWEmcXVvdDs6JnF1b3Q7QWNpa2xhbWEgQWNpa2xhbWEgQWNpa2xhbWEmcXVvdDssJnF1b3Q7VGlwaSZxdW90OzozOTQuMzksJnF1b3Q7VHV0YXImcXVvdDs6MTIwLjUzLCZxdW90O0Jha2l5ZSZxdW90Ozo0MDguMDUsJnF1b3Q7VGlwQWRpJnF1b3Q7OiZxdW90O0Npa2lzJnF1b3Q7LCZxdW90O1R1dGFyRHVydW0mcXVvdDs6MTY1ODQuOTN9LHsmcXVvdDtJZCZxdW90OzpudWxsLCZxdW90O1BlcklkJnF1b3Q7Om51bGwsJnF1b3Q7QWRpU295YWRpJnF1b3Q7OiZxdW90O0RhaXN5IExlaG5lciZxdW90OywmcXVvdDtUYXJpaGkmcXVvdDs6JnF1b3Q7MjAyNC0xMS0yN1QxNjo1Njo0NS44MTk1NDMzKzAzOjAwJnF1b3Q7LCZxdW90O0lzbGVtVHVydSZxdW90OzomcXVvdDtJc2xlbVR1cnUmcXVvdDssJnF1b3Q7R2lyaXNUdXRhciZxdW90OzoxMDI3MS41MiwmcXVvdDtDaWtpc1R1dGFyJnF1b3Q7OjE4NzQuODYsJnF1b3Q7QWNpa2xhbWEmcXVvdDs6JnF1b3Q7QWNpa2xhbWEgQWNpa2xhbWEgQWNpa2xhbWEmcXVvdDssJnF1b3Q7VGlwaSZxdW90OzoxNjMyLjc2LCZxdW90O1R1dGFyJnF1b3Q7OjExMi4yOSwmcXVvdDtCYWtpeWUmcXVvdDs6MTM4My45NiwmcXVvdDtUaXBBZGkmcXVvdDs6JnF1b3Q7Q2lraXMmcXVvdDssJnF1b3Q7VHV0YXJEdXJ1bSZxdW90Ozo4Mzk2LjY2fSx7JnF1b3Q7SWQmcXVvdDs6bnVsbCwmcXVvdDtQZXJJZCZxdW90OzpudWxsLCZxdW90O0FkaVNveWFkaSZxdW90OzomcXVvdDtMYW5jZSBEaWNraW5zb24mcXVvdDssJnF1b3Q7VGFyaWhpJnF1b3Q7OiZxdW90OzIwMjQtMTEtMjdUMTY6NTY6NDUuODE5NTQzMyswMzowMCZxdW90OywmcXVvdDtJc2xlbVR1cnUmcXVvdDs6JnF1b3Q7SXNsZW1UdXJ1JnF1b3Q7LCZxdW90O0dpcmlzVHV0YXImcXVvdDs6OTc3Mi4zMiwmcXVvdDtDaWtpc1R1dGFyJnF1b3Q7OjE5NDc0Ljg5LCZxdW90O0FjaWtsYW1hJnF1b3Q7OiZxdW90O0FjaWtsYW1hIEFjaWtsYW1hIEFjaWtsYW1hJnF1b3Q7LCZxdW90O1RpcGkmcXVvdDs6MTg2My4yNiwmcXVvdDtUdXRhciZxdW90Ozo0NC42NywmcXVvdDtCYWtpeWUmcXVvdDs6MTg3MC43MywmcXVvdDtUaXBBZGkmcXVvdDs6JnF1b3Q7Q2lraXMmcXVvdDssJnF1b3Q7VHV0YXJEdXJ1bSZxdW90OzotOTcwMi41N30seyZxdW90O0lkJnF1b3Q7Om51bGwsJnF1b3Q7UGVySWQmcXVvdDs6bnVsbCwmcXVvdDtBZGlTb3lhZGkmcXVvdDs6JnF1b3Q7V2lsYnVyIEJpbnMmcXVvdDssJnF1b3Q7VGFyaWhpJnF1b3Q7OiZxdW90OzIwMjQtMTEtMjdUMTY6NTY6NDUuODE5NTQzMyswMzowMCZxdW90OywmcXVvdDtJc2xlbVR1cnUmcXVvdDs6JnF1b3Q7SXNsZW1UdXJ1JnF1b3Q7LCZxdW90O0dpcmlzVHV0YXImcXVvdDs6MTI3NzEuMzUsJnF1b3Q7Q2lraXNUdXRhciZxdW90Ozo0NDE3LCZxdW90O0FjaWtsYW1hJnF1b3Q7OiZxdW90O0FjaWtsYW1hIEFjaWtsYW1hIEFjaWtsYW1hJnF1b3Q7LCZxdW90O1RpcGkmcXVvdDs6MTkyOC4wMywmcXVvdDtUdXRhciZxdW90Ozo5My42NCwmcXVvdDtCYWtpeWUmcXVvdDs6MTkxMy4yNywmcXVvdDtUaXBBZGkmcXVvdDs6JnF1b3Q7Q2lraXMmcXVvdDssJnF1b3Q7VHV0YXJEdXJ1bSZxdW90Ozo4MzU0LjM1fSx7JnF1b3Q7SWQmcXVvdDs6bnVsbCwmcXVvdDtQZXJJZCZxdW90OzpudWxsLCZxdW90O0FkaVNveWFkaSZxdW90OzomcXVvdDtFcm5lc3RpbmUgU3RhcmsmcXVvdDssJnF1b3Q7VGFyaWhpJnF1b3Q7OiZxdW90OzIwMjQtMTEtMjdUMTY6NTY6NDUuODE5NTQzMyswMzowMCZxdW90OywmcXVvdDtJc2xlbVR1cnUmcXVvdDs6JnF1b3Q7SXNsZW1UdXJ1JnF1b3Q7LCZxdW90O0dpcmlzVHV0YXImcXVvdDs6MTQ2Ni4wOSwmcXVvdDtDaWtpc1R1dGFyJnF1b3Q7OjE0ODE2LjUxLCZxdW90O0FjaWtsYW1hJnF1b3Q7OiZxdW90O0FjaWtsYW1hIEFjaWtsYW1hIEFjaWtsYW1hJnF1b3Q7LCZxdW90O1RpcGkmcXVvdDs6MTM0Ni4zLCZxdW90O1R1dGFyJnF1b3Q7OjQ0LjQ2LCZxdW90O0Jha2l5ZSZxdW90OzoyNzEuNTgsJnF1b3Q7VGlwQWRpJnF1b3Q7OiZxdW90O0Npa2lzJnF1b3Q7LCZxdW90O1R1dGFyRHVydW0mcXVvdDs6LTEzMzUwLjQyfSx7JnF1b3Q7SWQmcXVvdDs6bnVsbCwmcXVvdDtQZXJJZCZxdW90OzpudWxsLCZxdW90O0FkaVNveWFkaSZxdW90OzomcXVvdDtQYWJsbyBPXHUwMDI3SGFyYSZxdW90OywmcXVvdDtUYXJpaGkmcXVvdDs6JnF1b3Q7MjAyNC0xMS0yN1QxNjo1Njo0NS44MTk1NDMzKzAzOjAwJnF1b3Q7LCZxdW90O0lzbGVtVHVydSZxdW90OzomcXVvdDtJc2xlbVR1cnUmcXVvdDssJnF1b3Q7R2lyaXNUdXRhciZxdW90Ozo1MDY2LjczLCZxdW90O0Npa2lzVHV0YXImcXVvdDs6MTY0NjUuMTQsJnF1b3Q7QWNpa2xhbWEmcXVvdDs6JnF1b3Q7QWNpa2xhbWEgQWNpa2xhbWEgQWNpa2xhbWEmcXVvdDssJnF1b3Q7VGlwaSZxdW90OzoxMzc0LjYzLCZxdW90O1R1dGFyJnF1b3Q7OjExNS4wOCwmcXVvdDtCYWtpeWUmcXVvdDs6MTg1MS40LCZxdW90O1RpcEFkaSZxdW90OzomcXVvdDtDaWtpcyZxdW90OywmcXVvdDtUdXRhckR1cnVtJnF1b3Q7Oi0xMTM5OC40MX1dfSIgLz48U2NoZW1hPjxOb2RlIE5hbWU9InJvb3QiIFNlbGVjdGVkPSJ0cnVlIiBOb2RlVHlwZT0iT2JqZWN0Ij48Tm9kZSBOYW1lPSJCYXNsaWsiIFNlbGVjdGVkPSJ0cnVlIiBOb2RlVHlwZT0iT2JqZWN0Ij48Tm9kZSBOYW1lPSJUYXJpaDEiIFR5cGU9IlN5c3RlbS5OdWxsYWJsZWAxW1N5c3RlbS5EYXRlVGltZV0iIFNlbGVjdGVkPSJ0cnVlIiBOb2RlVHlwZT0iUHJvcGVydHkiIC8+PE5vZGUgTmFtZT0iVGFyaWgyIiBUeXBlPSJTeXN0ZW0uTnVsbGFibGVgMVtTeXN0ZW0uRGF0ZVRpbWVdIiBTZWxlY3RlZD0idHJ1ZSIgTm9kZVR5cGU9IlByb3BlcnR5IiAvPjxOb2RlIE5hbWU9IlBlcnNvbmVsIiBUeXBlPSJTeXN0ZW0uU3RyaW5nIiBTZWxlY3RlZD0idHJ1ZSIgTm9kZVR5cGU9IlByb3BlcnR5IiAvPjxOb2RlIE5hbWU9IkFyYSIgU2VsZWN0ZWQ9InRydWUiIE5vZGVUeXBlPSJQcm9wZXJ0eSIgLz48Tm9kZSBOYW1lPSJUdXJ1IiBUeXBlPSJTeXN0ZW0uU3RyaW5nIiBTZWxlY3RlZD0idHJ1ZSIgTm9kZVR5cGU9IlByb3BlcnR5IiAvPjxOb2RlIE5hbWU9IlBlcnNvbmVsUHJpbU5vdHUiIFNlbGVjdGVkPSJ0cnVlIiBOb2RlVHlwZT0iUHJvcGVydHkiIC8+PC9Ob2RlPjxOb2RlIE5hbWU9IkhhcmVrZXRsZXIiIFNlbGVjdGVkPSJ0cnVlIiBOb2RlVHlwZT0iQXJyYXkiPjxOb2RlIE5hbWU9IklkIiBTZWxlY3RlZD0idHJ1ZSIgTm9kZVR5cGU9IlByb3BlcnR5IiAvPjxOb2RlIE5hbWU9IlBlcklkIiBTZWxlY3RlZD0idHJ1ZSIgTm9kZVR5cGU9IlByb3BlcnR5IiAvPjxOb2RlIE5hbWU9IkFkaVNveWFkaSIgVHlwZT0iU3lzdGVtLlN0cmluZyIgU2VsZWN0ZWQ9InRydWUiIE5vZGVUeXBlPSJQcm9wZXJ0eSIgLz48Tm9kZSBOYW1lPSJUYXJpaGkiIFR5cGU9IlN5c3RlbS5OdWxsYWJsZWAxW1N5c3RlbS5EYXRlVGltZV0iIFNlbGVjdGVkPSJ0cnVlIiBOb2RlVHlwZT0iUHJvcGVydHkiIC8+PE5vZGUgTmFtZT0iSXNsZW1UdXJ1IiBUeXBlPSJTeXN0ZW0uU3RyaW5nIiBTZWxlY3RlZD0idHJ1ZSIgTm9kZVR5cGU9IlByb3BlcnR5IiAvPjxOb2RlIE5hbWU9IkdpcmlzVHV0YXIiIFR5cGU9IlN5c3RlbS5OdWxsYWJsZWAxW1N5c3RlbS5Eb3VibGVdIiBTZWxlY3RlZD0idHJ1ZSIgTm9kZVR5cGU9IlByb3BlcnR5IiAvPjxOb2RlIE5hbWU9IkNpa2lzVHV0YXIiIFR5cGU9IlN5c3RlbS5OdWxsYWJsZWAxW1N5c3RlbS5Eb3VibGVdIiBTZWxlY3RlZD0idHJ1ZSIgTm9kZVR5cGU9IlByb3BlcnR5IiAvPjxOb2RlIE5hbWU9IkFjaWtsYW1hIiBUeXBlPSJTeXN0ZW0uU3RyaW5nIiBTZWxlY3RlZD0idHJ1ZSIgTm9kZVR5cGU9IlByb3BlcnR5IiAvPjxOb2RlIE5hbWU9IlRpcGkiIFR5cGU9IlN5c3RlbS5OdWxsYWJsZWAxW1N5c3RlbS5Eb3VibGVdIiBTZWxlY3RlZD0idHJ1ZSIgTm9kZVR5cGU9IlByb3BlcnR5IiAvPjxOb2RlIE5hbWU9IlR1dGFyIiBUeXBlPSJTeXN0ZW0uTnVsbGFibGVgMVtTeXN0ZW0uRG91YmxlXSIgU2VsZWN0ZWQ9InRydWUiIE5vZGVUeXBlPSJQcm9wZXJ0eSIgLz48Tm9kZSBOYW1lPSJCYWtpeWUiIFR5cGU9IlN5c3RlbS5OdWxsYWJsZWAxW1N5c3RlbS5Eb3VibGVdIiBTZWxlY3RlZD0idHJ1ZSIgTm9kZVR5cGU9IlByb3BlcnR5IiAvPjxOb2RlIE5hbWU9IlRpcEFkaSIgVHlwZT0iU3lzdGVtLlN0cmluZyIgU2VsZWN0ZWQ9InRydWUiIE5vZGVUeXBlPSJQcm9wZXJ0eSIgLz48Tm9kZSBOYW1lPSJUdXRhckR1cnVtIiBUeXBlPSJTeXN0ZW0uTnVsbGFibGVgMVtTeXN0ZW0uRG91YmxlXSIgU2VsZWN0ZWQ9InRydWUiIE5vZGVUeXBlPSJQcm9wZXJ0eSIgLz48L05vZGU+PC9Ob2RlPjwvU2NoZW1hPjwvSnNvbkRhdGFTb3VyY2U+" />
+  </ObjectStorage>
+</XtraReportsLayoutSerializer>

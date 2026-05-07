@@ -1,0 +1,995 @@
+﻿@page "/Fatura-Rapor-Goruntuleme"
+@using System.Text
+@using System.Linq
+@using Microsoft.AspNetCore.Components.Forms
+@using By.Business.Managers
+@using By.Entities.Fatura
+@inject UzakManager UzakMng
+@inject FaturaManager FatMng
+
+<PageTitle>Fatura Goruntuleme</PageTitle>
+
+<Pop_KontrolRaporu @ref="popKontrolRaporu" OnKontrolKaydedildi="OnKontrolKaydedildi" />
+
+<div class="fr-page">
+    <div class="fr-filter-card">
+        <div class="fr-header-row">
+            <div>
+                <h3 class="fr-title">Fatura Goruntuleme</h3>
+                <div class="fr-subtitle">Evrak bazinda listeleme, kontrol raporu olusturma</div>
+            </div>
+            <div class="fr-action-group">
+                <button class="btn btn-primary" @onclick="LoadDataAsync" disabled="@IsLoading">Ara</button>
+                <button class="btn btn-outline-secondary" @onclick="ClearFilters" disabled="@IsLoading">Temizle</button>
+                <button class="btn btn-outline-dark" @onclick="ExpandAll" disabled="@IsLoading || FilteredEvraklar.Count == 0">Tumunu Ac</button>
+                <button class="btn btn-outline-dark" @onclick="CollapseAll" disabled="@IsLoading || FilteredEvraklar.Count == 0">Tumunu Kapat</button>
+            </div>
+        </div>
+
+        <div class="fr-filter-grid">
+            <div class="fr-field">
+                <label>Baslangic Tarihi</label>
+                <InputDate TValue="DateTime?" @bind-Value="Tarih1" class="form-control" />
+            </div>
+
+            <div class="fr-field">
+                <label>Bitis Tarihi</label>
+                <InputDate TValue="DateTime?" @bind-Value="Tarih2" class="form-control" />
+            </div>
+
+            <div class="fr-field">
+                <label>Cari Kodu</label>
+                <InputText @bind-Value="CariKodu" class="form-control" placeholder="Orn: 120.01.001" />
+            </div>
+
+            <div class="fr-field">
+                <label>Evrak Seri</label>
+                <InputText @bind-Value="EvrakSeri" class="form-control" placeholder="Orn: A" />
+            </div>
+
+            <div class="fr-field">
+                <label>Evrak Sira</label>
+                <InputNumber TValue="int?" @bind-Value="EvrakSira" class="form-control" placeholder="Orn: 1025" />
+            </div>
+        </div>
+
+        <div class="fr-summary-grid">
+            <div class="fr-summary-box">
+                <div class="fr-summary-label">Toplam Evrak</div>
+                <div class="fr-summary-value">@ToplamEvrak</div>
+            </div>
+            <div class="fr-summary-box">
+                <div class="fr-summary-label">Toplam Hareket</div>
+                <div class="fr-summary-value">@ToplamHareket</div>
+            </div>
+            <div class="fr-summary-box">
+                <div class="fr-summary-label">Toplam Miktar</div>
+                <div class="fr-summary-value">@ToplamMiktar.ToString("N2")</div>
+            </div>
+        </div>
+    </div>
+
+    @* === SEKMELER === *@
+    <div class="fr-tabs">
+        <button class="fr-tab @(AktifSekme == 0 ? "fr-tab-active" : "")" @onclick="() => SekmeDegistir(0)">
+            Tumu
+            <span class="fr-tab-badge">@Evraklar.Count</span>
+        </button>
+        <button class="fr-tab @(AktifSekme == 1 ? "fr-tab-active" : "")" @onclick="() => SekmeDegistir(1)">
+            Kontrol Yapilmamis
+            <span class="fr-tab-badge fr-badge-red">@KontrolYapilmamisSayisi</span>
+        </button>
+        <button class="fr-tab @(AktifSekme == 2 ? "fr-tab-active" : "")" @onclick="() => SekmeDegistir(2)">
+            Yarim Kontrol
+            <span class="fr-tab-badge fr-badge-yellow">@YarimKontrolSayisi</span>
+        </button>
+        <button class="fr-tab @(AktifSekme == 3 ? "fr-tab-active" : "")" @onclick="() => SekmeDegistir(3)">
+            Tam Kontrol
+            <span class="fr-tab-badge fr-badge-green">@TamKontrolSayisi</span>
+        </button>
+    </div>
+
+    @if (IsLoading) {
+        <div class="fr-loading-container">
+            @* Pulse eden baslik *@
+            <div class="fr-loading-header">
+                <div class="fr-loading-icon-wrap">
+                    <div class="fr-loading-spinner">
+                        <div class="fr-spinner-ring"></div>
+                        <div class="fr-spinner-ring fr-ring-2"></div>
+                        <div class="fr-spinner-ring fr-ring-3"></div>
+                        <svg class="fr-spinner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <div class="fr-loading-text">
+                    <div class="fr-loading-title">Faturalar Yukleniyor</div>
+                    <div class="fr-loading-subtitle">Veriler sunucudan aliniyor, lutfen bekleyin...</div>
+                </div>
+                <div class="fr-loading-dots">
+                    <span class="fr-dot"></span>
+                    <span class="fr-dot"></span>
+                    <span class="fr-dot"></span>
+                </div>
+            </div>
+
+            @* Skeleton kartlar *@
+            @for (int s = 0; s < 4; s++) {
+                <div class="fr-skeleton-card" style="animation-delay: @(s * 0.12)s">
+                    <div class="fr-skeleton-top">
+                        <div class="fr-skeleton-main">
+                            <div class="fr-skeleton-title-row">
+                                <div class="fr-skeleton-badge shimmer"></div>
+                                <div class="fr-skeleton-line w-25 shimmer"></div>
+                                <div class="fr-skeleton-line w-15 shimmer"></div>
+                            </div>
+                            <div class="fr-skeleton-grid">
+                                <div class="fr-skeleton-block shimmer"></div>
+                                <div class="fr-skeleton-block shimmer"></div>
+                                <div class="fr-skeleton-block shimmer"></div>
+                                <div class="fr-skeleton-block shimmer"></div>
+                            </div>
+                        </div>
+                        <div class="fr-skeleton-side">
+                            <div class="fr-skeleton-side-box shimmer"></div>
+                            <div class="fr-skeleton-side-box shimmer"></div>
+                            <div class="fr-skeleton-btn shimmer"></div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @* Progress bar *@
+            <div class="fr-loading-progress">
+                <div class="fr-loading-progress-bar"></div>
+            </div>
+        </div>
+    } else if (!string.IsNullOrWhiteSpace(ErrorMessage)) {
+        <div class="alert alert-danger mt-3">@ErrorMessage</div>
+    } else if (FilteredEvraklar.Count == 0) {
+        <div class="fr-state-box">
+            Kayit bulunamadi.
+        </div>
+    } else {
+        <div class="fr-list">
+            @foreach (var evrak in FilteredEvraklar) {
+                <div class="fr-card @GetEvrakBorderClass(evrak)">
+                    <div class="fr-card-top">
+                        <div class="fr-card-main">
+                            <div class="fr-card-title-row">
+                                <div class="fr-badge">Evrak</div>
+                                <div class="fr-evrak-no">@evrak.EvrakNo</div>
+                                <div class="fr-date">@evrak.EvrakTarihi.ToString("dd.MM.yyyy")</div>
+                                @{ var durum = GetEvrakKontrolDurumu(evrak); }
+                                @if (durum == KontrolDurumu.Tam) {
+                                    <span class="badge bg-success">Kontrol Tamamlandi</span>
+                                } else if (durum == KontrolDurumu.Yarim) {
+                                    <span class="badge bg-warning text-dark">Yarim Kontrol</span>
+                                } else {
+                                    <span class="badge bg-secondary">Kontrol Bekliyor</span>
+                                }
+                            </div>
+
+                            <div class="fr-card-grid">
+                                <div>
+                                    <div class="fr-kv-label">Cari</div>
+                                    <div class="fr-kv-value">@evrak.CariKodu</div>
+                                </div>
+
+                                <div>
+                                    <div class="fr-kv-label">Cari Unvan</div>
+                                    <div class="fr-kv-value">@evrak.CariUnvan</div>
+                                </div>
+
+                                <div>
+                                    <div class="fr-kv-label">Belge No</div>
+                                    <div class="fr-kv-value">@evrak.BelgeNo</div>
+                                </div>
+
+                                <div>
+                                    <div class="fr-kv-label">Siparis No</div>
+                                    <div class="fr-kv-value">@evrak.SiparisNo</div>
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(evrak.SiparisAciklama2)) {
+                                <div class="fr-note">
+                                    <span class="fr-note-title">Siparis Aciklama:</span> @evrak.SiparisAciklama2
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(evrak.Aciklama)) {
+                                <div class="fr-note">
+                                    <span class="fr-note-title">Aciklama:</span> @evrak.Aciklama
+                                </div>
+                            }
+                        </div>
+
+                        <div class="fr-card-side">
+                            <div class="fr-side-box">
+                                <div class="fr-side-label">Hareket</div>
+                                <div class="fr-side-value">@evrak.Hareketler.Count</div>
+                            </div>
+                            <div class="fr-side-box">
+                                <div class="fr-side-label">Toplam Miktar</div>
+                                <div class="fr-side-value">@evrak.ToplamMiktar.ToString("N2")</div>
+                            </div>
+                            <button class="btn btn-sm btn-outline-primary fr-toggle-btn" @onclick="() => ToggleExpand(evrak)">
+                                @(evrak.IsExpanded ? "Detayi Kapat" : "Detayi Ac")
+                            </button>
+                        </div>
+                    </div>
+
+                    @if (evrak.IsExpanded) {
+                        <div class="fr-detail">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-sm align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th style="width:60px;">#</th>
+                                            <th>Stok / Referans</th>
+                                            <th style="width:120px;">Miktar</th>
+                                            <th style="width:220px;">Siparis</th>
+                                            <th style="width:160px;">Belge No</th>
+                                            <th style="width:120px;">Kontrol Durumu</th>
+                                            <th style="width:140px;">Islem</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (int i = 0; i < evrak.Hareketler.Count; i++) {
+                                            var h = evrak.Hareketler[i];
+                                            var kontrolYapildi = IsKontrolYapildi(h.StokHareketGuid);
+                                            <tr class="@(kontrolYapildi ? "table-success" : "")">
+                                                <td>@(i + 1)</td>
+                                                <td>
+                                                    <div class="fw-semibold">@h.StokKodu - @h.StokIsmi</div>
+
+                                                    @if (!string.IsNullOrWhiteSpace(h.UrunReferansNo) || !string.IsNullOrWhiteSpace(h.UrunReferansAdi)) {
+                                                        <div class="fr-mini-text">
+                                                            Ref: @h.UrunReferansNo @(!string.IsNullOrWhiteSpace(h.UrunReferansAdi) ? $" - {h.UrunReferansAdi}" : "")
+                                                        </div>
+                                                    }
+
+                                                    @if (!string.IsNullOrWhiteSpace(h.PartNo)) {
+                                                        <div class="fr-mini-text">Part No: @h.PartNo</div>
+                                                    }
+
+                                                    @if (!string.IsNullOrWhiteSpace(h.ProsesAdi) || !string.IsNullOrWhiteSpace(h.PasivasyonRengi) || !string.IsNullOrWhiteSpace(h.LakDurumu)) {
+                                                        <div class="fr-mini-text">
+                                                            @(!string.IsNullOrWhiteSpace(h.ProsesAdi) ? $"Proses: {h.ProsesAdi}" : "")
+                                                            @(!string.IsNullOrWhiteSpace(h.PasivasyonRengi) ? $" | Pasivasyon: {h.PasivasyonRengi}" : "")
+                                                            @(!string.IsNullOrWhiteSpace(h.LakDurumu) ? $" | Lak: {h.LakDurumu}" : "")
+                                                        </div>
+                                                    }
+
+                                                    @if (!string.IsNullOrWhiteSpace(h.KaplamaKalinligi) || !string.IsNullOrWhiteSpace(h.ReferansNormStandart)) {
+                                                        <div class="fr-mini-text">
+                                                            @(!string.IsNullOrWhiteSpace(h.KaplamaKalinligi) ? $"Kaplama: {h.KaplamaKalinligi}" : "")
+                                                            @(!string.IsNullOrWhiteSpace(h.ReferansNormStandart) ? $" | Norm: {h.ReferansNormStandart}" : "")
+                                                        </div>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <div>@h.Miktar.ToString("N2")</div>
+                                                    @if (h.SatisMiktari != h.Miktar) {
+                                                        <div class="fr-mini-text">Satis: @h.SatisMiktari.ToString("N2")</div>
+                                                    }
+                                                    @if (!string.IsNullOrWhiteSpace(h.Birim1)) {
+                                                        <div class="fr-mini-text">@h.Birim1</div>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <div>@h.SiparisNo</div>
+                                                    @if (!string.IsNullOrWhiteSpace(h.SiparisAciklama2)) {
+                                                        <div class="fr-mini-text">@h.SiparisAciklama2</div>
+                                                    }
+                                                </td>
+                                                <td>@h.BelgeNo</td>
+                                                <td>
+                                                    @if (kontrolYapildi) {
+                                                        <span class="badge bg-success">Yapildi</span>
+                                                    } else {
+                                                        <span class="badge bg-secondary">Bekliyor</span>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (kontrolYapildi) {
+                                                        <button class="btn btn-sm btn-outline-success" @onclick="() => KontrolGoruntule(h, evrak)" title="Kontrol raporunu goruntule">
+                                                            Goruntule
+                                                        </button>
+                                                    } else {
+                                                        <button class="btn btn-sm btn-primary" @onclick="() => KontrolYap(h, evrak)" title="Kontrol raporu olustur">
+                                                            Kontrol Yap
+                                                        </button>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private DateTime? Tarih1 { get; set; } = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private DateTime? Tarih2 { get; set; } = DateTime.Today;
+    private string CariKodu { get; set; } = string.Empty;
+    private string EvrakSeri { get; set; } = string.Empty;
+    private int? EvrakSira { get; set; }
+
+    private bool IsLoading { get; set; }
+    private string ErrorMessage { get; set; } = string.Empty;
+
+    private List<EvrakCardModel> Evraklar { get; set; } = new();
+    private int AktifSekme { get; set; } = 0;
+
+    // Kontrol raporu popup ref
+    private Pop_KontrolRaporu popKontrolRaporu;
+
+    // Kaydedilmis kontrol raporlari (StokHareketGuid -> FaturaRapor)
+    private Dictionary<Guid, FaturaRapor> KontrolRaporlari { get; set; } = new();
+
+    private List<EvrakCardModel> FilteredEvraklar => AktifSekme switch {
+        1 => Evraklar.Where(e => GetEvrakKontrolDurumu(e) == KontrolDurumu.Yok).ToList(),
+        2 => Evraklar.Where(e => GetEvrakKontrolDurumu(e) == KontrolDurumu.Yarim).ToList(),
+        3 => Evraklar.Where(e => GetEvrakKontrolDurumu(e) == KontrolDurumu.Tam).ToList(),
+        _ => Evraklar
+    };
+
+    private int ToplamEvrak => FilteredEvraklar.Count;
+    private int ToplamHareket => FilteredEvraklar.Sum(x => x.Hareketler.Count);
+    private decimal ToplamMiktar => FilteredEvraklar.Sum(x => x.ToplamMiktar);
+
+    private int KontrolYapilmamisSayisi => Evraklar.Count(e => GetEvrakKontrolDurumu(e) == KontrolDurumu.Yok);
+    private int YarimKontrolSayisi => Evraklar.Count(e => GetEvrakKontrolDurumu(e) == KontrolDurumu.Yarim);
+    private int TamKontrolSayisi => Evraklar.Count(e => GetEvrakKontrolDurumu(e) == KontrolDurumu.Tam);
+
+    protected override void OnInitialized() {
+        IsLoading = false;
+    }
+
+    private async Task LoadDataAsync() {
+        try {
+            IsLoading = true;
+            ErrorMessage = string.Empty;
+            StateHasChanged();
+            await Task.Yield();
+
+            var andWhere = BuildWhereClause();
+            var rawData = await UzakMng.GetFaturaRaporList(andWhere);
+
+            // Mevcut kontrol raporlarini yukle
+            await LoadKontrolRaporlari();
+
+            Evraklar = rawData
+                .GroupBy(x => new {
+                    x.EvrakSeri,
+                    x.EvrakSira,
+                    x.EvrakNo,
+                    x.EvrakTarihi,
+                    x.CariKodu
+                })
+                .Select(g => new EvrakCardModel {
+                    EvrakSeri = g.Key.EvrakSeri ?? string.Empty,
+                    EvrakSira = g.Key.EvrakSira,
+                    EvrakNo = g.Key.EvrakNo ?? string.Empty,
+                    EvrakTarihi = g.Key.EvrakTarihi,
+                    CariKodu = g.Key.CariKodu ?? string.Empty,
+                    CariUnvan = FirstNonEmpty(g.Select(x => x.CariUnvan), g.Select(x => x.MusteriAdi)),
+                    BelgeNo = JoinDistinct(g.Select(x => x.BelgeNo), " | "),
+                    SiparisNo = JoinDistinct(g.Select(x => x.SiparisNo), " | "),
+                    SiparisAciklama2 = JoinDistinct(g.Select(x => x.SiparisAciklama2), " | "),
+                    Aciklama = JoinDistinct(g.Select(x => x.Aciklama), " | "),
+                    ToplamMiktar = g.Sum(x => x.Miktar),
+                    ToplamSatisMiktari = g.Sum(x => x.SatisMiktari.Value),
+                    ToplamTutar = g.Sum(x => x.Tutar),
+                    IsExpanded = false,
+                    Hareketler = g
+                        .OrderBy(x => x.StokKodu)
+                        .ThenBy(x => x.StokIsmi)
+                        .Select(x => new HareketLineModel {
+                            StokHareketGuid = x.StokHareketGuid,
+                            StokKodu = x.StokKodu ?? string.Empty,
+                            StokIsmi = x.StokIsmi ?? string.Empty,
+                            UrunReferansNo = x.UrunReferansNo ?? string.Empty,
+                            UrunReferansAdi = x.UrunReferansAdi ?? string.Empty,
+                            Miktar = x.Miktar,
+                            SatisMiktari = x.SatisMiktari.Value,
+                            Birim1 = x.Birim1 ?? string.Empty,
+                            PartNo = x.PartNo ?? string.Empty,
+                            BelgeNo = x.BelgeNo ?? string.Empty,
+                            SiparisNo = x.SiparisNo ?? string.Empty,
+                            SiparisAciklama2 = x.SiparisAciklama2 ?? string.Empty,
+                            LakDurumu = x.LakDurumu ?? string.Empty,
+                            KaplamaKalinligi = x.KaplamaKalinligi ?? string.Empty,
+                            ProsesAdi = x.ProsesAdi ?? string.Empty,
+                            PasivasyonRengi = x.PasivasyonRengi ?? string.Empty,
+                            ReferansNormStandart = x.ReferansNormStandart ?? string.Empty,
+                            Aciklama = x.Aciklama ?? string.Empty,
+                            // Evrak bilgilerini de tasi
+                            EvrakSeri = x.EvrakSeri ?? string.Empty,
+                            EvrakSira = x.EvrakSira,
+                            EvrakNo = x.EvrakNo ?? string.Empty,
+                            EvrakTarihi = x.EvrakTarihi,
+                            CariKodu = x.CariKodu ?? string.Empty,
+                            CariUnvan = x.CariUnvan ?? string.Empty,
+                            MusteriNo = x.MusteriNo ?? string.Empty,
+                            MusteriAdi = x.MusteriAdi ?? string.Empty,
+                            CevikFaturaNo = x.CevikFaturaNo ?? string.Empty,
+                            SezonAdi = x.SezonAdi ?? string.Empty,
+                            ModelAdi = x.ModelAdi ?? string.Empty,
+                            ReyonAdi = x.ReyonAdi ?? string.Empty,
+                            AltGrupAdi = x.AltGrupAdi ?? string.Empty,
+                            AnaGrupAdi = x.AnaGrupAdi ?? string.Empty,
+                            UreticiAdi = x.UreticiAdi ?? string.Empty,
+                            AnaHammaddeAdi = x.AnaHammaddeAdi ?? string.Empty,
+                            KategoriAdi = x.KategoriAdi ?? string.Empty
+                        })
+                        .ToList()
+                })
+                .OrderByDescending(x => x.EvrakTarihi)
+                .ThenByDescending(x => x.EvrakSeri)
+                .ThenByDescending(x => x.EvrakSira)
+                .ToList();
+        } catch (Exception ex) {
+            ErrorMessage = ex.Message;
+            Evraklar = new List<EvrakCardModel>();
+        } finally {
+            IsLoading = false;
+        }
+    }
+
+    private async Task LoadKontrolRaporlari() {
+        try {
+            var raporlar = await FatMng.GetTumKontrolRaporlari();
+            KontrolRaporlari = raporlar
+                .GroupBy(r => r.StokHareketGuid)
+                .ToDictionary(g => g.Key, g => g.OrderByDescending(r => r.KayitTarihi).First());
+        } catch {
+            KontrolRaporlari = new();
+        }
+    }
+
+    private bool IsKontrolYapildi(Guid stokHareketGuid) {
+        return KontrolRaporlari.ContainsKey(stokHareketGuid)
+            && KontrolRaporlari[stokHareketGuid].RaporDurumu == "Tamamlandi";
+    }
+
+    private enum KontrolDurumu { Yok, Yarim, Tam }
+
+    private KontrolDurumu GetEvrakKontrolDurumu(EvrakCardModel evrak) {
+        if (evrak.Hareketler.Count == 0) return KontrolDurumu.Yok;
+
+        int kontrolSayisi = evrak.Hareketler.Count(h => IsKontrolYapildi(h.StokHareketGuid));
+
+        if (kontrolSayisi == 0) return KontrolDurumu.Yok;
+        if (kontrolSayisi == evrak.Hareketler.Count) return KontrolDurumu.Tam;
+        return KontrolDurumu.Yarim;
+    }
+
+    private string GetEvrakBorderClass(EvrakCardModel evrak) {
+        return GetEvrakKontrolDurumu(evrak) switch {
+            KontrolDurumu.Tam => "fr-card-green",
+            KontrolDurumu.Yarim => "fr-card-yellow",
+            _ => ""
+        };
+    }
+
+    private async Task KontrolYap(HareketLineModel h, EvrakCardModel evrak) {
+        // Daha once taslak var mi kontrol et
+        FaturaRapor rapor;
+        if (KontrolRaporlari.ContainsKey(h.StokHareketGuid)) {
+            rapor = KontrolRaporlari[h.StokHareketGuid];
+        } else {
+            rapor = new FaturaRapor {
+                StokHareketGuid = h.StokHareketGuid,
+                RaporTarihi = DateTime.Now,
+                RaporNo = $"F{evrak.EvrakSira}-{DateTime.Now:yyMMdd}",
+                EvrakTarihi = evrak.EvrakTarihi,
+                EvrakSeri = h.EvrakSeri,
+                EvrakSira = h.EvrakSira,
+                EvrakNo = h.EvrakNo,
+                MusteriNo = h.MusteriNo,
+                MusteriAdi = h.MusteriAdi,
+                CariKodu = h.CariKodu,
+                CariUnvan = h.CariUnvan,
+                CevikFaturaNo = h.CevikFaturaNo,
+                BelgeNo = h.BelgeNo,
+                Miktar = h.Miktar,
+                SatisMiktari = h.SatisMiktari,
+                Birim1 = h.Birim1,
+                StokKodu = h.StokKodu,
+                StokIsmi = h.StokIsmi,
+                UrunReferansNo = h.UrunReferansNo,
+                UrunReferansAdi = h.UrunReferansAdi,
+                PartNo = h.PartNo,
+                LakDurumu = h.LakDurumu,
+                KaplamaKalinligi = h.KaplamaKalinligi,
+                ProsesAdi = h.ProsesAdi,
+                PasivasyonRengi = h.PasivasyonRengi,
+                ReferansNormStandart = h.ReferansNormStandart,
+                SiparisNo = evrak.SiparisNo,
+                SiparisAciklama2 = evrak.SiparisAciklama2,
+                // Stok siniflandirma
+                SezonAdi = h.SezonAdi,
+                ModelAdi = h.ModelAdi,
+                ReyonAdi = h.ReyonAdi,
+                AltGrupAdi = h.AltGrupAdi,
+                AnaGrupAdi = h.AnaGrupAdi,
+                UreticiAdi = h.UreticiAdi,
+                AnaHammaddeAdi = h.AnaHammaddeAdi,
+                KategoriAdi = h.KategoriAdi,
+                // Kontrol satirlari - resimdeki alan baglantilari
+                Kontrol1_OlcuVeTolerans = h.ModelAdi,              // Stok model adi
+                Kontrol1_OlcumSonucu = h.Aciklama,                 // Aciklama
+                Kontrol2_OlcuVeTolerans = h.ReyonAdi,              // Stok reyon ismi
+                Kontrol2_OlcumSonucu = h.ReyonAdi,                 // Stok reyon ismi
+                Kontrol3_OlcuVeTolerans = h.SezonAdi,              // Stok sezon adi
+                Kontrol3_OlcumSonucu = h.SezonAdi,                 // Stok sezon adi
+                Kontrol5_OlcuVeTolerans = h.AnaHammaddeAdi,        // Stok anahammadde adi
+                Kontrol6_OlcuVeTolerans = h.KategoriAdi            // Stok kategori adi
+            };
+        }
+
+        await popKontrolRaporu.ShowForm(rapor);
+    }
+
+    private async Task KontrolGoruntule(HareketLineModel h, EvrakCardModel evrak) {
+        if (KontrolRaporlari.ContainsKey(h.StokHareketGuid)) {
+            await popKontrolRaporu.ShowForm(KontrolRaporlari[h.StokHareketGuid]);
+        }
+    }
+
+    private async Task OnKontrolKaydedildi() {
+        await LoadKontrolRaporlari();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void SekmeDegistir(int sekme) {
+        AktifSekme = sekme;
+    }
+
+    private async Task ClearFilters() {
+        Tarih1 = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        Tarih2 = DateTime.Today;
+        CariKodu = string.Empty;
+        EvrakSeri = string.Empty;
+        EvrakSira = null;
+        AktifSekme = 0;
+        Evraklar = new List<EvrakCardModel>();
+        await LoadDataAsync();
+    }
+
+    private void ToggleExpand(EvrakCardModel evrak) {
+        evrak.IsExpanded = !evrak.IsExpanded;
+    }
+
+    private Task ExpandAll() {
+        foreach (var item in FilteredEvraklar)
+            item.IsExpanded = true;
+        return Task.CompletedTask;
+    }
+
+    private Task CollapseAll() {
+        foreach (var item in FilteredEvraklar)
+            item.IsExpanded = false;
+        return Task.CompletedTask;
+    }
+
+    private string BuildWhereClause() {
+        var sb = new StringBuilder();
+
+        if (Tarih1.HasValue) {
+            sb.Append($" AND sh.sth_tarih >= '{Tarih1.Value.Date:yyyy-MM-ddTHH:mm:ss}'");
+        }
+
+        if (Tarih2.HasValue) {
+            sb.Append($" AND sh.sth_tarih < '{Tarih2.Value.Date.AddDays(1):yyyy-MM-ddTHH:mm:ss}'");
+        }
+
+        if (!string.IsNullOrWhiteSpace(CariKodu)) {
+            var value = EscapeSqlLike(CariKodu.Trim());
+            sb.Append($" AND sh.sth_cari_kodu LIKE N'%{value}%' ESCAPE '\\'");
+        }
+
+        if (!string.IsNullOrWhiteSpace(EvrakSeri)) {
+            var value = EscapeSqlLike(EvrakSeri.Trim());
+            sb.Append($" AND sh.sth_evrakno_seri LIKE N'%{value}%' ESCAPE '\\'");
+        }
+
+        if (EvrakSira.HasValue) {
+            sb.Append($" AND sh.sth_evrakno_sira = {EvrakSira.Value}");
+        }
+
+        return sb.ToString();
+    }
+
+    private static string EscapeSqlLike(string value) {
+        return value
+            .Replace("\\", "\\\\")
+            .Replace("'", "''")
+            .Replace("%", "\\%")
+            .Replace("_", "\\_")
+            .Replace("[", "\\[");
+    }
+
+    private static string JoinDistinct(IEnumerable<string?> values, string separator) {
+        return string.Join(separator,
+            values
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x!.Trim())
+                .Distinct());
+    }
+
+    private static string FirstNonEmpty(params IEnumerable<string?>[] collections) {
+        foreach (var collection in collections) {
+            var val = collection.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
+            if (!string.IsNullOrWhiteSpace(val))
+                return val!.Trim();
+        }
+        return string.Empty;
+    }
+
+    private sealed class EvrakCardModel {
+        public string EvrakSeri { get; set; } = string.Empty;
+        public int EvrakSira { get; set; }
+        public string EvrakNo { get; set; } = string.Empty;
+        public DateTime EvrakTarihi { get; set; }
+        public string CariKodu { get; set; } = string.Empty;
+        public string CariUnvan { get; set; } = string.Empty;
+        public string BelgeNo { get; set; } = string.Empty;
+        public string SiparisNo { get; set; } = string.Empty;
+        public string SiparisAciklama2 { get; set; } = string.Empty;
+        public string Aciklama { get; set; } = string.Empty;
+        public decimal ToplamMiktar { get; set; }
+        public decimal ToplamSatisMiktari { get; set; }
+        public decimal ToplamTutar { get; set; }
+        public bool IsExpanded { get; set; }
+        public List<HareketLineModel> Hareketler { get; set; } = new();
+    }
+
+    private sealed class HareketLineModel {
+        public Guid StokHareketGuid { get; set; }
+        public string StokKodu { get; set; } = string.Empty;
+        public string StokIsmi { get; set; } = string.Empty;
+        public string UrunReferansNo { get; set; } = string.Empty;
+        public string UrunReferansAdi { get; set; } = string.Empty;
+        public decimal Miktar { get; set; }
+        public decimal SatisMiktari { get; set; }
+        public string Birim1 { get; set; } = string.Empty;
+        public string PartNo { get; set; } = string.Empty;
+        public string BelgeNo { get; set; } = string.Empty;
+        public string SiparisNo { get; set; } = string.Empty;
+        public string SiparisAciklama2 { get; set; } = string.Empty;
+        public string LakDurumu { get; set; } = string.Empty;
+        public string KaplamaKalinligi { get; set; } = string.Empty;
+        public string ProsesAdi { get; set; } = string.Empty;
+        public string PasivasyonRengi { get; set; } = string.Empty;
+        public string ReferansNormStandart { get; set; } = string.Empty;
+        public string Aciklama { get; set; } = string.Empty;
+        // Evrak bilgileri (kontrol raporu icin)
+        public string EvrakSeri { get; set; } = string.Empty;
+        public int EvrakSira { get; set; }
+        public string EvrakNo { get; set; } = string.Empty;
+        public DateTime EvrakTarihi { get; set; }
+        public string CariKodu { get; set; } = string.Empty;
+        public string CariUnvan { get; set; } = string.Empty;
+        public string MusteriNo { get; set; } = string.Empty;
+        public string MusteriAdi { get; set; } = string.Empty;
+        public string CevikFaturaNo { get; set; } = string.Empty;
+        // Stok siniflandirma
+        public string SezonAdi { get; set; } = string.Empty;
+        public string ModelAdi { get; set; } = string.Empty;
+        public string ReyonAdi { get; set; } = string.Empty;
+        public string AltGrupAdi { get; set; } = string.Empty;
+        public string AnaGrupAdi { get; set; } = string.Empty;
+        public string UreticiAdi { get; set; } = string.Empty;
+        public string AnaHammaddeAdi { get; set; } = string.Empty;
+        public string KategoriAdi { get; set; } = string.Empty;
+    }
+}
+
+<style>
+    /* ── Sayfa ── */
+    .fr-page {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 16px;
+        min-height: calc(100vh - 55px);
+        background: linear-gradient(160deg, #0f2540 0%, #173354 60%, #112a46 100%);
+        font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    /* ── Filtre kartı ── */
+    .fr-filter-card {
+        background: rgba(14,34,66,0.96);
+        border: 1px solid rgba(77,184,255,0.14);
+        border-radius: 16px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.45);
+        padding: 16px;
+        margin-bottom: 16px;
+        backdrop-filter: blur(6px);
+    }
+
+    .fr-header-row {
+        display: flex; justify-content: space-between;
+        gap: 14px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 14px;
+    }
+
+    .fr-title { margin: 0; font-size: 1.35rem; font-weight: 700; color: #dceeff; letter-spacing: .4px; }
+    .fr-subtitle { color: rgba(148,200,232,0.55); margin-top: 4px; font-size: 0.88rem; }
+
+    .fr-action-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .fr-action-group .btn-primary       { background:linear-gradient(135deg,#1a6fd4,#0d4ea0); border-color:#1a6fd4; color:#fff; }
+    .fr-action-group .btn-outline-secondary { border-color:rgba(148,200,232,0.3); color:#94c8e8; }
+    .fr-action-group .btn-outline-secondary:hover { background:rgba(77,184,255,0.08); color:#dceeff; }
+    .fr-action-group .btn-outline-dark  { border-color:rgba(148,200,232,0.25); color:#94c8e8; }
+    .fr-action-group .btn-outline-dark:hover { background:rgba(77,184,255,0.08); color:#dceeff; }
+
+    .fr-filter-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+        gap: 12px; margin-bottom: 16px;
+    }
+
+    .fr-field label { display:block; font-weight:600; margin-bottom:5px; color:rgba(148,200,232,0.7); font-size:0.85rem; }
+    .fr-filter-card .form-control, .fr-filter-card .form-select {
+        background: rgba(10,26,52,0.85); border: 1px solid rgba(77,184,255,0.2);
+        color: #dceeff; font-size: .88rem;
+    }
+    .fr-filter-card .form-control:focus, .fr-filter-card .form-select:focus {
+        background:rgba(0,20,50,0.9); border-color:rgba(77,184,255,0.5);
+        box-shadow:0 0 0 3px rgba(77,184,255,0.1); color:#fff;
+    }
+    .fr-filter-card .form-select option { background:#173354; color:#dceeff; }
+
+    /* Özet kutuları */
+    .fr-summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+    .fr-summary-box {
+        background: rgba(0,40,90,0.3); border:1px solid rgba(77,184,255,0.16);
+        border-radius:12px; padding:12px 14px;
+    }
+    .fr-summary-label { font-size:0.8rem; color:rgba(148,200,232,0.6); margin-bottom:4px; }
+    .fr-summary-value { font-size:1.25rem; font-weight:700; color:#4db8ff; }
+
+    /* ── Sekmeler ── */
+    .fr-tabs {
+        display:flex; gap:4px; margin-bottom:14px;
+        background:rgba(14,34,66,0.9); border-radius:12px; padding:5px;
+        border:1px solid rgba(77,184,255,0.12);
+    }
+    .fr-tab {
+        flex:1; border:none; background:transparent; padding:9px 14px;
+        border-radius:8px; font-weight:600; font-size:0.88rem; color:rgba(148,200,232,0.6);
+        cursor:pointer; transition:all 0.2s; display:flex; align-items:center;
+        justify-content:center; gap:7px;
+    }
+    .fr-tab:hover { background:rgba(77,184,255,0.09); color:#94c8e8; }
+    .fr-tab-active { background:rgba(26,111,212,0.6); color:#dceeff; box-shadow:0 0 12px rgba(77,184,255,0.15); }
+    .fr-tab-active:hover { background:rgba(26,111,212,0.75); }
+
+    .fr-tab-badge { background:rgba(255,255,255,0.15); padding:2px 7px; border-radius:999px; font-size:0.78rem; font-weight:700; }
+    .fr-tab-active .fr-tab-badge { background:rgba(255,255,255,0.2); }
+
+    .fr-badge-red    { background:rgba(220,38,38,0.25);  color:#fca5a5; }
+    .fr-badge-yellow { background:rgba(217,119,6,0.25);  color:#fcd34d; }
+    .fr-badge-green  { background:rgba(22,163,74,0.25);  color:#86efac; }
+    .fr-tab-active .fr-badge-red,
+    .fr-tab-active .fr-badge-yellow,
+    .fr-tab-active .fr-badge-green { background:rgba(255,255,255,0.2); color:#fff; }
+
+    /* ── Kart sınır durumları ── */
+    .fr-card-green { border-left:3px solid rgba(22,163,74,0.7) !important; }
+    .fr-card-yellow { border-left:3px solid rgba(217,119,6,0.7) !important; }
+
+    .fr-state-box {
+        background:rgba(14,34,66,0.9); border-radius:14px;
+        border:1px dashed rgba(77,184,255,0.15);
+        padding:28px; text-align:center; color:rgba(148,200,232,0.5);
+    }
+
+    /* ── Fatura kartları ── */
+    .fr-list { display:flex; flex-direction:column; gap:14px; }
+
+    .fr-card {
+        background: rgba(14,34,66,0.96);
+        border-radius: 14px;
+        border: 1px solid rgba(77,184,255,0.12);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+        overflow: hidden;
+        transition: border-color 0.2s;
+    }
+    .fr-card:hover { border-color:rgba(77,184,255,0.22); }
+
+    .fr-card-top { display:flex; justify-content:space-between; gap:16px; padding:16px; flex-wrap:wrap; }
+    .fr-card-main { flex:1 1 900px; min-width:280px; }
+    .fr-card-side { flex:0 0 200px; display:flex; flex-direction:column; gap:9px; align-items:stretch; }
+
+    .fr-card-title-row { display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:12px; }
+
+    .fr-badge { background:rgba(36,87,214,0.25); color:#93c5fd; border-radius:999px; padding:3px 10px; font-size:0.78rem; font-weight:700; }
+    .fr-evrak-no { font-size:1.1rem; font-weight:700; color:#dceeff; }
+    .fr-date { color:rgba(148,200,232,0.55); font-size:0.88rem; }
+
+    .fr-card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; margin-bottom:10px; }
+    .fr-kv-label { color:rgba(148,200,232,0.5); font-size:0.78rem; margin-bottom:2px; }
+    .fr-kv-value { color:#b8d8ee; font-weight:600; word-break:break-word; font-size:.88rem; }
+
+    .fr-note {
+        margin-top:8px; padding:9px 12px; border-radius:10px;
+        background:rgba(0,30,70,0.35); color:#94c8e8;
+        border:1px solid rgba(77,184,255,0.12);
+    }
+    .fr-note-title { font-weight:700; color:#4db8ff; }
+
+    .fr-side-box {
+        background:rgba(0,30,80,0.3); border:1px solid rgba(77,184,255,0.15);
+        border-radius:10px; padding:10px 12px; text-align:center;
+    }
+    .fr-side-label { font-size:0.78rem; color:rgba(148,200,232,0.55); margin-bottom:3px; }
+    .fr-side-value { font-size:1.05rem; font-weight:700; color:#dceeff; }
+
+    .fr-toggle-btn { margin-top:auto !important; border-color:rgba(77,184,255,0.35) !important; color:#4db8ff !important; font-size:.82rem !important; }
+    .fr-toggle-btn:hover { background:rgba(77,184,255,0.1) !important; }
+
+    /* ── Detay tablo ── */
+    .fr-detail { border-top:1px solid rgba(77,184,255,0.1); padding:0 16px 16px 16px; }
+
+    .fr-detail .table { color:#94c8e8; border-color:rgba(77,184,255,0.1); }
+    .fr-detail .table-light th { background:rgba(0,30,70,0.7) !important; color:#94c8e8 !important; border-color:rgba(77,184,255,0.12) !important; }
+    .fr-detail .table-hover > tbody > tr:hover > * { background:rgba(77,184,255,0.06) !important; color:#dceeff; }
+    .fr-detail .table > :not(caption) > * > * { border-color:rgba(77,184,255,0.08); padding:.65rem .6rem; vertical-align:top; }
+    .fr-detail .table-success > * { background:rgba(0,100,50,0.2) !important; color:#86efac !important; }
+
+    .fr-detail .fw-semibold { color:#dceeff; }
+    .fr-mini-text { font-size:0.8rem; color:rgba(148,200,232,0.55); margin-top:2px; }
+
+    .fr-detail .badge.bg-success { background:rgba(22,163,74,0.55) !important; }
+    .fr-detail .badge.bg-secondary { background:rgba(77,184,255,0.2) !important; color:#94c8e8 !important; }
+    .fr-detail .btn-outline-success { border-color:rgba(22,163,74,0.5) !important; color:#4ade80 !important; font-size:.8rem !important; }
+    .fr-detail .btn-outline-success:hover { background:rgba(22,163,74,0.12) !important; }
+    .fr-detail .btn-primary { background:linear-gradient(135deg,#1a6fd4,#0d4ea0) !important; border-color:#1a6fd4 !important; font-size:.8rem !important; }
+
+    /* ── Loading animasyonu ── */
+    .fr-loading-container { display:flex; flex-direction:column; gap:14px; }
+
+    .fr-loading-header {
+        background: rgba(14,34,66,0.95); border-radius:16px;
+        border:1px solid rgba(77,184,255,0.18);
+        box-shadow:0 4px 24px rgba(0,0,0,0.4);
+        padding:28px 24px; display:flex; align-items:center; gap:22px;
+        animation:fr-fadeSlideIn 0.5s ease-out;
+    }
+
+    .fr-loading-icon-wrap { flex-shrink:0; }
+    .fr-loading-spinner { position:relative; width:64px; height:64px; display:flex; align-items:center; justify-content:center; }
+
+    .fr-spinner-ring {
+        position:absolute; inset:0; border-radius:50%;
+        border:3px solid transparent; border-top-color:#4db8ff;
+        animation:fr-spin 1.2s linear infinite;
+    }
+    .fr-ring-2 { inset:6px; border-top-color:#00e5cc; animation-duration:1.8s; animation-direction:reverse; }
+    .fr-ring-3 { inset:12px; border-top-color:rgba(77,184,255,0.5); animation-duration:2.4s; }
+
+    .fr-spinner-icon { width:24px; height:24px; color:#4db8ff; animation:fr-pulse 1.5s ease-in-out infinite; z-index:1; }
+
+    .fr-loading-text { flex:1; }
+    .fr-loading-title { font-size:1.2rem; font-weight:700; color:#dceeff; margin-bottom:4px; }
+    .fr-loading-subtitle { font-size:0.88rem; color:rgba(148,200,232,0.55); }
+
+    .fr-loading-dots { display:flex; gap:6px; align-items:center; }
+    .fr-dot { width:9px; height:9px; background:#4db8ff; border-radius:50%; animation:fr-bounce 1.4s ease-in-out infinite; }
+    .fr-dot:nth-child(2) { animation-delay:.2s; background:#00e5cc; }
+    .fr-dot:nth-child(3) { animation-delay:.4s; background:rgba(77,184,255,0.5); }
+
+    /* Skeleton kartlar */
+    .fr-skeleton-card {
+        background:rgba(14,34,66,0.9); border-radius:14px;
+        border:1px solid rgba(77,184,255,0.1);
+        overflow:hidden; animation:fr-fadeSlideIn 0.5s ease-out both;
+    }
+    .fr-skeleton-top { display:flex; gap:16px; padding:18px; }
+    .fr-skeleton-main { flex:1; }
+    .fr-skeleton-title-row { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+    .fr-skeleton-badge { width:56px; height:24px; border-radius:999px; }
+    .fr-skeleton-line { height:16px; border-radius:6px; }
+    .fr-skeleton-line.w-25 { width:25%; }
+    .fr-skeleton-line.w-15 { width:15%; }
+    .fr-skeleton-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    .fr-skeleton-block { height:38px; border-radius:8px; }
+    .fr-skeleton-side { width:170px; display:flex; flex-direction:column; gap:9px; }
+    .fr-skeleton-side-box { height:46px; border-radius:10px; }
+    .fr-skeleton-btn { height:32px; border-radius:7px; margin-top:auto; }
+
+    /* Shimmer (dark) */
+    .shimmer {
+        background: linear-gradient(90deg, rgba(10,25,50,0.9) 25%, rgba(0,50,110,0.4) 37%, rgba(10,25,50,0.9) 63%);
+        background-size:400% 100%;
+        animation:fr-shimmer 1.6s ease-in-out infinite;
+    }
+
+    /* Progress bar */
+    .fr-loading-progress { height:3px; background:rgba(77,184,255,0.12); border-radius:99px; overflow:hidden; }
+    .fr-loading-progress-bar {
+        height:100%; width:40%;
+        background:linear-gradient(90deg,#4db8ff,#00e5cc,#4db8ff);
+        border-radius:99px; animation:fr-progressSlide 1.8s ease-in-out infinite;
+    }
+
+    /* Keyframes */
+    @@keyframes fr-spin { to { transform:rotate(360deg); } }
+    @@keyframes fr-pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.5; transform:scale(0.9); } }
+    @@keyframes fr-bounce { 0%,80%,100% { transform:scale(0.6); opacity:0.4; } 40% { transform:scale(1); opacity:1; } }
+    @@keyframes fr-shimmer { 0% { background-position:100% 0; } 100% { background-position:-100% 0; } }
+    @@keyframes fr-fadeSlideIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+    @@keyframes fr-progressSlide { 0% { transform:translateX(-100%); } 100% { transform:translateX(350%); } }
+
+    @@media (max-width: 768px) {
+        /* Sayfa */
+        .fr-page { padding: .5rem; }
+        .fr-filter-card { padding: .75rem; border-radius: 10px; }
+        .fr-header-row { flex-direction: column; align-items: stretch; gap: .5rem; margin-bottom: 10px; }
+        .fr-title { font-size: 1.1rem; }
+        .fr-action-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: .35rem; }
+        .fr-action-group .btn { font-size: .8rem; padding: 6px 4px; }
+        .fr-filter-grid { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .fr-filter-grid .fr-field:last-child { grid-column: 1 / -1; }
+        .fr-summary-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .fr-summary-box { padding: 8px 10px; border-radius: 8px; }
+        .fr-summary-value { font-size: 1rem; }
+
+        /* Sekmeler yatay kaydırmalı */
+        .fr-tabs {
+            flex-wrap: nowrap; overflow-x: auto; padding: 4px;
+            gap: 3px; -webkit-overflow-scrolling: touch;
+        }
+        .fr-tabs::-webkit-scrollbar { display: none; }
+        .fr-tab { flex: 0 0 auto; padding: 7px 10px; font-size: .78rem; white-space: nowrap; }
+
+        /* Kartlar */
+        .fr-card-top { padding: 12px; flex-direction: column; gap: 10px; }
+        .fr-card-main { flex: 1 1 auto; min-width: 0; }
+        .fr-card-side {
+            flex: 1 1 auto; flex-direction: row; flex-wrap: wrap;
+            align-items: stretch; gap: .5rem;
+        }
+        .fr-side-box { flex: 1; min-width: 80px; }
+        .fr-toggle-btn { flex: 1 1 100%; margin-top: 0 !important; }
+        .fr-card-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+        .fr-card-title-row { gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+        .fr-evrak-no { font-size: .95rem; }
+
+        /* Detay tablo */
+        .fr-detail { padding: 0 8px 12px; }
+        .fr-detail .table { font-size: .76rem; }
+        .fr-detail .table > :not(caption) > * > * { padding: .35rem .3rem; }
+
+        /* Loading */
+        .fr-loading-header {
+            flex-direction: column; text-align: center;
+            padding: 16px 12px; gap: 12px;
+        }
+        .fr-loading-dots { justify-content: center; }
+        .fr-skeleton-grid { grid-template-columns: repeat(2, 1fr); }
+        .fr-skeleton-side { display: none; }
+        .fr-skeleton-top { flex-direction: column; }
+    }
+
+    @@media (max-width: 480px) {
+        .fr-filter-grid { grid-template-columns: 1fr; }
+        .fr-filter-grid .fr-field:last-child { grid-column: auto; }
+        .fr-summary-grid { grid-template-columns: 1fr 1fr; }
+        .fr-action-group .btn-outline-dark { display: none; }
+    }
+</style>

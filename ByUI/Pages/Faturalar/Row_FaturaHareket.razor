@@ -1,0 +1,123 @@
+﻿@using By.Entities
+@using By.Entities.Etiketler
+@using By.Entities.Fatura
+@using By.Entities.Sysmond
+
+<EditForm Model="Model">
+    <div style="margin:1px;padding:1px;">
+        <div class="xcontainer">
+            <div class="xitem" style="font-size:12px; width:120px;">Barkodu</div>
+            <div class="xitem" style="font-size:12px;"> : </div>
+            <div class="xitem" style="font-size:12px;"> @ModelHar?.Barkodu </div>
+        </div>
+
+        <div class="xcontainer">
+            <div class="xitem" style="font-size:12px; width:120px;">Birimi</div>
+            <div class="xitem" style="font-size:12px;"> : </div>
+            <div class="xitem" style="font-size:12px;"> @ModelHar?.Birimi </div>
+        </div>
+
+        <!-- Fiyat (editable) -->
+        <div class="xcontainer">
+            <div class="xitem" style="font-size:12px; width:120px;">Fiyat</div>
+            <div class="xitem" style="font-size:12px;"> : </div>
+            <div class="xitem" style="font-size:12px;">
+                <ByTextBoxDouble ByCaptionWithInt="0" ByIsFocus=true DisplayFormat="N2" ByCaptionVisible="true" Value="@ModelHar.Fiyat.Value" ValueChanged="@(value => FiyatChanged(value))"></ByTextBoxDouble>
+                @*  <InputNumber @bind-Value="ModelHar!.Fiyat"
+                class="form-control form-control-sm"
+                style="width:100px;"
+                @oninput="OnValueChanged" /> *@
+            </div>
+        </div>
+
+        <div class="xcontainer">
+            <div class="xitem" style="font-size:12px; width:120px;">Doviz</div>
+            <div class="xitem" style="font-size:12px;"> : </div>
+            <div class="xitem" style="font-size:12px;"> @ModelHar?.Doviz </div>
+        </div>
+
+        <!-- Miktar (editable) -->
+        <div class="xcontainer">
+            <div class="xitem" style="font-size:12px; width:120px;">Miktar</div>
+            <div class="xitem" style="font-size:12px;"> : </div>
+            <div class="xitem" style="font-size:12px;">
+                <ByTextBoxDouble ByCaptionVisible="true" ByIsFocus=true ByCaptionWithInt="0" DisplayFormat="N2" Value="@ModelHar.Miktar" ValueChanged="@(value => MiktarChanged(value))"></ByTextBoxDouble>
+            </div>
+        </div>
+
+
+        <div class="xcontainer">
+            <div class="xitem" style="font-size:12px; width:120px;">Kdv%</div>
+            <div class="xitem" style="font-size:12px;"> : </div>
+            <div class="xitem" style="font-size:12px;"> @ModelHar?.Kdv </div>
+        </div>
+
+        <div class="xcontainer">
+            <div class="xitem" style="font-size:12px; width:120px;">Ara Tutar</div
+            <div class="xitem" style="font-size:12px;"> : </div>
+            <div class="xitem" style="font-size:12px;"> @ModelHar?.AraTutar </div>
+        </div>
+
+        <div class="xcontainer">
+            <div class="xitem" style="font-size:12px; width:120px;">Kdv Tutar</div>
+            <div class="xitem" style="font-size:12px;"> : </div>
+            <div class="xitem" style="font-size:12px;"> @ModelHar?.KdvTutar </div>
+        </div>
+
+        @*    <div class="xcontainer">
+            <div class="xitem" style="font-size:12px; width:120px;">Net Fiyat Kdvsiz</div>
+            <div class="xitem" style="font-size:12px;"> : </div>
+            <div class="xitem" style="font-size:12px;"> @ModelHar?.NetFiyatKdvsiz </div>
+        </div> *@
+
+        <div class="xcontainer">
+            <div class="xitem" style="font-size:12px; width:120px;">Net Fiyat Kdvli</div>
+            <div class="xitem" style="font-size:12px;"> : </div>
+            <div class="xitem" style="font-size:12px;"> @ModelHar?.NetFiyatKdvli </div>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter]
+    public FaturaHareket? ModelHar { get; set; }
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+    [Parameter]
+    public List<FaturaHareket> Hareketler { get; set; }
+
+    [Parameter]
+    public Fatura Model { get; set; }
+
+    private async Task FiyatChanged(double? newValue)
+    {
+        ModelHar.Fiyat = newValue ?? 0;
+        this.StateHasChanged();
+        ToplamlariAyarla(); // veya ToplamlariAyarla() çağır
+        }
+
+            private async Task MiktarChanged(double? newValue)
+    {
+        ModelHar.Miktar = newValue ?? 0;
+             this.StateHasChanged();
+        ToplamlariAyarla(); // veya ToplamlariAyarla() çağır
+        }
+
+    private void ToplamlariAyarla() {
+        // Toplam alanları sıfırla
+        Model!.ToplamAraTutar = 0;
+        Model.ToplamKdv = 0;
+        Model.NetTutar = 0;
+        Model.KalemSayisi = 0;
+
+        foreach (var item in Hareketler) {
+            item.AraTutar = item.Miktar * (item.Fiyat ?? 0); // Ara Tutar güncelle
+            item.KdvTutar = (item.AraTutar * item.Kdv.Value) / 100;
+            item.NetFiyatKdvli = item.AraTutar  + item.KdvTutar; // Ara Tutar güncelle
+            Model.ToplamAraTutar += item.AraTutar;
+            Model.ToplamKdv += item.KdvTutar;
+            Model.NetTutar += item.NetFiyatKdvli;
+            Model.KalemSayisi++;
+            }
+        }
+}
