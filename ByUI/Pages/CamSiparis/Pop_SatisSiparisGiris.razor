@@ -21,14 +21,30 @@
 @if (ShowPopup) {
     <div class="cs-popup-overlay" @onclick:stopPropagation>
         <div class="cs-popup-panel">
-            <!-- BAŞLIK -->
+            <!-- BAŞLIK BANDI -->
             <div class="cs-popup-header">
-                <div>
-                    <span class="cs-popup-title">@(Model.Id == Guid.Empty ? "Yeni Sipariş" : $"Sipariş: {Model.SipNo}")</span>
-                    <span class="badge @DurumBadge(Model.Durum) ms-2">@Model.Durum</span>
+                <div class="cs-ph-brand">
+                    <img class="cs-ph-logo" src="/images/TMG-logo.png" alt="TMG" />
+                </div>
+                <div class="cs-ph-titlewrap">
+                    <div class="cs-ph-doc-ico">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+                            <path d="M6 2h8l4 4v16H6z" stroke="#1e5fc0" stroke-width="1.6" fill="#eef4fd"/>
+                            <path d="M14 2v4h4" stroke="#1e5fc0" stroke-width="1.6"/>
+                            <line x1="9" y1="12" x2="15" y2="12" stroke="#1e5fc0" stroke-width="1.5"/>
+                            <line x1="9" y1="15.5" x2="15" y2="15.5" stroke="#1e5fc0" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="cs-ph-title">@(Model.Id == Guid.Empty ? "YENİ CAM SİPARİŞİ" : "CAM SİPARİŞİ")</div>
+                        <div class="cs-ph-sub">
+                            <span>@(Model.Id == Guid.Empty ? "Yeni kayıt" : Model.SipNo)</span>
+                            <span class="badge @DurumBadge(Model.Durum)">@Model.Durum</span>
+                        </div>
+                    </div>
                 </div>
                 <div class="cs-popup-header-btns">
-                    <button class="btn btn-sm btn-outline-light" @onclick="Kapat">✕ Kapat</button>
+                    <button class="btn btn-sm cs-btn-kapat" @onclick="Kapat">✕ Kapat</button>
                 </div>
             </div>
 
@@ -69,6 +85,38 @@
                 </div>
             </div>
 
+            <!-- ÖZET KARTLARI -->
+            <div class="cs-stat-row">
+                <div class="cs-stat">
+                    <div class="cs-stat-ico">📦</div>
+                    <div class="cs-stat-txt">
+                        <div class="cs-stat-lbl">TOPLAM KALEM</div>
+                        <div class="cs-stat-val">@Satirlar.Count <small>Kalem</small></div>
+                    </div>
+                </div>
+                <div class="cs-stat">
+                    <div class="cs-stat-ico">▭</div>
+                    <div class="cs-stat-txt">
+                        <div class="cs-stat-lbl">TOPLAM ALAN</div>
+                        <div class="cs-stat-val">@Satirlar.Sum(s => s.ToplamAlan).ToString("N3") <small>m²</small></div>
+                    </div>
+                </div>
+                <div class="cs-stat">
+                    <div class="cs-stat-ico">▤</div>
+                    <div class="cs-stat-txt">
+                        <div class="cs-stat-lbl">TOPLAM ADET</div>
+                        <div class="cs-stat-val">@Satirlar.Sum(s => s.Adet) <small>Adet</small></div>
+                    </div>
+                </div>
+                <div class="cs-stat cs-stat-vurgu">
+                    <div class="cs-stat-ico">₺</div>
+                    <div class="cs-stat-txt">
+                        <div class="cs-stat-lbl">GENEL TOPLAM</div>
+                        <div class="cs-stat-val">@Satirlar.Sum(s => s.NetTutar).ToString("N2") <small>₺</small></div>
+                    </div>
+                </div>
+            </div>
+
             <!-- SATIRLAR GRİD -->
             <div class="cs-grid-area">
                 <div class="cs-grid-toolbar">
@@ -99,6 +147,7 @@
                                 <th style="width:72px">T.Alan</th>
                                 <th style="width:52px">KDV%</th>
                                 <th style="width:82px">Fiyat/m²</th>
+                                <th style="width:82px" title="Satıra özel ek ücret (varsa)">Ek Ücret</th>
                                 <th style="width:82px">KDV Dahil</th>
                                 <th style="width:28px" title="Menfez">Me</th>
                                 <th style="width:28px" title="Kesim">Ke</th>
@@ -162,6 +211,10 @@
                                     </td>
                                     <td>
                                         <input type="number" class="form-control form-control-sm cs-inp-num"
+                                               @bind="satir.EkUcret" @bind:after="() => HesapYap(satir)" min="0" step="0.01" />
+                                    </td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm cs-inp-num"
                                                value="@satir.NetTutar"
                                                @onchange="e => NetTutarDegisti(satir, e.Value?.ToString() ?? string.Empty)"
                                                @onkeydown="@(e => SonKolonKeyDown(e, localIdx))"
@@ -203,7 +256,7 @@
                     <div class="cs-fis-header">
                         <div class="cs-fis-sirket">@AyarMng.SiteAyari.FirmaAdi</div>
                         <div class="cs-fis-adres">@AyarMng.SiteAyari.SiteAdi</div>
-                        <div class="cs-fis-title">ABT CAM SİPARİŞ FİŞİ</div>
+                        <div class="cs-fis-title">@AyarMng.SiteAyari.SiteAdi SİPARİŞ FİŞİ</div>
                     </div>
                     <div class="cs-fis-info-box">
                         <table class="cs-fis-info-tbl">
@@ -254,12 +307,12 @@
                                     <td class="text-center">@h.Adet</td>
                                     <td class="text-end">@h.BirimAlan.ToString("N3")</td>
                                     <td class="text-end">@h.ToplamAlan.ToString("N3")</td>
-                                    <td class="text-center">@(h.Menfez ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.Delik ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.Sablon ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.Kesim ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.Bondin ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.Karolaj ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Menfez ? "X" : "")</td>
+                                    <td class="text-center">@(h.Delik ? "X" : "")</td>
+                                    <td class="text-center">@(h.Sablon ? "X" : "")</td>
+                                    <td class="text-center">@(h.Kesim ? "X" : "")</td>
+                                    <td class="text-center">@(h.Bondin ? "X" : "")</td>
+                                    <td class="text-center">@(h.Karolaj ? "X" : "")</td>
                                     <td>@h.Aciklama</td>
                                 </tr>
                             }
@@ -322,186 +375,231 @@
     /* ── Overlay ── */
     .cs-popup-overlay {
         position: fixed; inset: 0;
-        background: rgba(5,18,40,0.75);
+        background: rgba(15,28,52,0.6);
         z-index: 1000; display: flex; align-items: center; justify-content: center;
         backdrop-filter: blur(3px);
     }
 
     /* ── Panel ── */
     .cs-popup-panel {
-        background: linear-gradient(180deg, #173354 0%, #0f2540 100%);
-        border: 1px solid rgba(77,184,255,0.18);
+        background: #f4f6fa;
+        border: 1px solid #d4dce8;
         border-radius: 12px;
         width: 98vw; max-width: 1700px; height: 95vh;
         display: flex; flex-direction: column;
-        box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(77,184,255,0.08);
+        box-shadow: 0 24px 60px rgba(10,25,55,0.5);
         overflow: hidden;
         font-family: 'Segoe UI', system-ui, sans-serif;
+        color: #1f2a3d;
     }
 
-    /* ── Başlık ── */
+    /* ── Başlık bandı ── */
     .cs-popup-header {
-        background: linear-gradient(90deg, #1b3660 0%, #112a46 100%);
-        border-bottom: 1px solid rgba(77,184,255,0.22);
-        color: #dceeff;
-        padding: .5rem 1rem;
-        display: flex; justify-content: space-between; align-items: center;
+        background: #fff;
+        border-bottom: 2px solid #e2e8f2;
+        padding: .55rem 1rem;
+        display: flex; align-items: center; gap: 1rem;
         flex-shrink: 0;
     }
-    .cs-popup-title { font-size: .98rem; font-weight: 700; letter-spacing: .4px; }
-    .cs-popup-header-btns { display: flex; gap: .5rem; }
-    .cs-popup-header .btn-outline-light {
-        border-color: rgba(148,200,232,0.35); color: #94c8e8; font-size: .8rem; padding: 3px 10px;
+    .cs-ph-brand { flex-shrink: 0; }
+    .cs-ph-logo { height: 38px; width: auto; object-fit: contain; display: block; }
+    .cs-ph-titlewrap {
+        flex: 1; display: flex; align-items: center; gap: .6rem;
+        border-left: 2px solid #e2e8f2; padding-left: 1rem;
     }
-    .cs-popup-header .btn-outline-light:hover { background: rgba(77,184,255,0.12); color: #dceeff; }
+    .cs-ph-doc-ico { display: flex; }
+    .cs-ph-title { font-size: 1.05rem; font-weight: 800; color: #14305f; letter-spacing: .5px; }
+    .cs-ph-sub { display: flex; align-items: center; gap: .5rem; font-size: .78rem; color: #5a6b85; font-weight: 600; }
+    .cs-ph-sub .badge { font-size: .66rem; }
+    .cs-popup-header-btns { display: flex; gap: .5rem; flex-shrink: 0; }
+    .cs-btn-kapat {
+        background: #fff; border: 1px solid #d4dce8; color: #5a6b85;
+        font-size: .8rem; padding: 4px 12px; font-weight: 600;
+    }
+    .cs-btn-kapat:hover { background: #fdeaea; border-color: #f0b4b4; color: #c0392b; }
 
     /* ── Header formu ── */
     .cs-header-form {
-        padding: .4rem .75rem;
-        background: rgba(12,30,58,0.85);
-        border-bottom: 1px solid rgba(77,184,255,0.12);
+        padding: .55rem .75rem;
+        background: #fff;
+        border-bottom: 1px solid #e2e8f2;
         flex-shrink: 0;
     }
     .cs-hf-row { display: flex; gap: .6rem; flex-wrap: wrap; }
     .cs-hf-group { display: flex; flex-direction: column; min-width: 140px; }
-    .cs-hf-group label { font-size: .7rem; color: rgba(148,200,232,0.6); margin-bottom: .15rem; }
+    .cs-hf-group label { font-size: .7rem; color: #7c8aa3; margin-bottom: .18rem; font-weight: 600; }
     .cs-hf-wide  { min-width: 200px; }
     .cs-hf-xwide { min-width: 280px; flex: 1; }
 
     /* Input override for header form */
     .cs-header-form .form-control,
     .cs-header-form .input-group .form-control {
-        background: rgba(4,10,22,0.85);
-        border: 1px solid rgba(77,184,255,0.2);
-        color: #dceeff; font-size: .82rem; padding: 2px 7px; height: 28px;
+        background: #fff;
+        border: 1px solid #d4dce8;
+        color: #1f2a3d; font-size: .82rem; padding: 2px 8px; height: 30px;
     }
     .cs-header-form .form-control:focus {
-        background: rgba(0,15,40,0.9);
-        border-color: rgba(77,184,255,0.5);
-        box-shadow: 0 0 0 2px rgba(77,184,255,0.1); color: #fff;
+        background: #fff;
+        border-color: #1e5fc0;
+        box-shadow: 0 0 0 3px rgba(30,95,192,0.12); color: #1f2a3d;
     }
-    .cs-header-form .form-control[readonly] { color: rgba(148,200,232,0.7); }
+    .cs-header-form .form-control[readonly] { background: #f1f4f9; color: #5a6b85; }
     .cs-header-form .btn-outline-primary {
-        border-color: rgba(77,184,255,0.35); color: #4db8ff; font-size: .78rem; padding: 1px 8px;
+        border-color: #1e5fc0; color: #1e5fc0; font-size: .78rem; padding: 1px 10px; font-weight: 600;
     }
-    .cs-header-form .btn-outline-primary:hover { background: rgba(77,184,255,0.12); }
+    .cs-header-form .btn-outline-primary:hover { background: #1e5fc0; color: #fff; }
+
+    /* ── Özet kartları ── */
+    .cs-stat-row {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem;
+        padding: .6rem .75rem .2rem; flex-shrink: 0;
+    }
+    .cs-stat {
+        display: flex; align-items: center; gap: .6rem;
+        background: #fff; border: 1px solid #e2e8f2;
+        border-radius: 9px; padding: .5rem .85rem;
+    }
+    .cs-stat-ico {
+        flex-shrink: 0; width: 36px; height: 36px; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.05rem; color: #1e5fc0;
+        background: #eef4fd; border: 1px solid #d2e2f7;
+    }
+    .cs-stat-lbl { font-size: .62rem; font-weight: 700; color: #7c8aa3; letter-spacing: .6px; }
+    .cs-stat-val { font-size: 1.18rem; font-weight: 800; color: #14305f; line-height: 1.15; }
+    .cs-stat-val small { font-size: .66rem; font-weight: 600; color: #7c8aa3; }
+    .cs-stat-vurgu { background: #14305f; border-color: #14305f; }
+    .cs-stat-vurgu .cs-stat-ico { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.2); color: #8fb8ec; }
+    .cs-stat-vurgu .cs-stat-lbl { color: #9fb6d8; }
+    .cs-stat-vurgu .cs-stat-val { color: #fff; }
+    .cs-stat-vurgu .cs-stat-val small { color: #9fb6d8; }
 
     /* ── Grid alanı ── */
-    .cs-grid-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: .25rem .5rem; }
+    .cs-grid-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: .35rem .75rem; }
 
     .cs-grid-toolbar {
         display: flex; align-items: center; gap: .4rem; padding: .3rem 0; flex-wrap: wrap; flex-shrink: 0;
     }
-    .cs-grid-toolbar .btn-outline-primary  { border-color:rgba(77,184,255,0.35); color:#4db8ff; font-size:.78rem; padding:2px 9px; }
-    .cs-grid-toolbar .btn-outline-primary:hover  { background:rgba(77,184,255,0.1); }
-    .cs-grid-toolbar .btn-outline-danger   { border-color:rgba(255,80,80,0.35); color:#f87171; font-size:.78rem; padding:2px 9px; }
-    .cs-grid-toolbar .btn-outline-danger:hover   { background:rgba(255,80,80,0.1); }
-    .cs-grid-toolbar .btn-outline-secondary{ border-color:rgba(148,200,232,0.3); color:#94c8e8; font-size:.78rem; padding:2px 9px; }
-    .cs-grid-toolbar .btn-outline-secondary:hover{ background:rgba(77,184,255,0.08); }
+    .cs-grid-toolbar .btn-outline-primary  { border-color:#1e5fc0; color:#1e5fc0; font-size:.78rem; padding:3px 11px; font-weight:600; }
+    .cs-grid-toolbar .btn-outline-primary:hover  { background:#1e5fc0; color:#fff; }
+    .cs-grid-toolbar .btn-outline-danger   { border-color:#e0918f; color:#c0392b; font-size:.78rem; padding:3px 11px; font-weight:600; }
+    .cs-grid-toolbar .btn-outline-danger:hover   { background:#c0392b; color:#fff; }
+    .cs-grid-toolbar .btn-outline-secondary{ border-color:#cbd4e2; color:#5a6b85; font-size:.78rem; padding:3px 11px; font-weight:600; }
+    .cs-grid-toolbar .btn-outline-secondary:hover{ background:#eef2f8; }
 
-    .cs-toplam-text { font-size: .77rem; color: #94c8e8; }
-    .cs-toplam-text b { color: #4db8ff; }
+    .cs-toplam-text { font-size: .77rem; color: #5a6b85; }
+    .cs-toplam-text b { color: #14305f; }
 
     /* ── Grid tablo ── */
     .cs-grid-scroll {
         overflow: auto; flex: 1;
-        border: 1px solid rgba(77,184,255,0.15);
-        border-radius: 6px;
+        border: 1px solid #d4dce8;
+        border-radius: 8px; background: #fff;
         scrollbar-width: thin;
-        scrollbar-color: rgba(77,184,255,0.2) transparent;
+        scrollbar-color: #c2cdde transparent;
     }
-    .cs-grid-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
-    .cs-grid-scroll::-webkit-scrollbar-thumb { background: rgba(77,184,255,0.2); border-radius: 3px; }
+    .cs-grid-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .cs-grid-scroll::-webkit-scrollbar-thumb { background: #c2cdde; border-radius: 4px; }
 
     .cs-grid-table { border-collapse: collapse; width: max-content; min-width: 100%; font-size: .76rem; }
 
     .cs-grid-table thead tr {
-        background: linear-gradient(90deg, rgba(0,30,70,0.98), rgba(5,15,40,0.98));
-        color: #94c8e8; position: sticky; top: 0; z-index: 2;
+        background: #16386f;
+        color: #fff; position: sticky; top: 0; z-index: 2;
     }
     .cs-grid-table th {
-        border: 1px solid rgba(0,50,100,0.7);
-        padding: 3px 4px; white-space: nowrap; text-align: center;
-        font-weight: 600; letter-spacing: .3px;
+        border: 1px solid #2a4c83;
+        padding: 5px 4px; white-space: nowrap; text-align: center;
+        font-weight: 700; letter-spacing: .3px;
     }
     .cs-grid-table td {
-        border: 1px solid rgba(77,184,255,0.07);
+        border: 1px solid #e8edf4;
         padding: 2px 3px; white-space: nowrap;
-        background: rgba(14,34,66,0.7); color: #b8d8ee;
+        background: #fff; color: #1f2a3d;
     }
-    .cs-grid-table tbody tr:hover td { background: rgba(77,184,255,0.07) !important; color: #dceeff; }
-    .cs-row-selected td { background: rgba(0,80,180,0.25) !important; color: #ffffff !important; }
-    /* Secili satirdaki input ve readonly hucrelerin yazisi da okunabilir olsun */
+    .cs-grid-table tbody tr:nth-child(even) td { background: #f8fafd; }
+    .cs-grid-table tbody tr:hover td { background: #eef4fd !important; }
+    .cs-row-selected td { background: #e3edfb !important; }
     .cs-row-selected td .form-control,
     .cs-row-selected td .cs-inp-sm,
     .cs-row-selected td .cs-inp-stokadi,
     .cs-row-selected td .cs-inp-num,
     .cs-row-selected td input[type="text"],
     .cs-row-selected td input[type="number"] {
-        background: rgba(0,40,95,0.9) !important;
-        color: #ffffff !important;
-        border-color: rgba(77,184,255,0.45) !important;
+        background: #fff !important;
+        color: #1f2a3d !important;
+        border-color: #9bb8e0 !important;
     }
     .cs-row-selected td .form-control:focus,
     .cs-row-selected td .cs-inp-num:focus,
     .cs-row-selected td .cs-inp-sm:focus,
     .cs-row-selected td .cs-inp-stokadi:focus {
-        background: rgba(0,55,120,0.95) !important;
-        color: #ffffff !important;
-        box-shadow: 0 0 0 2px rgba(77,184,255,0.25) !important;
+        background: #fff !important;
+        color: #1f2a3d !important;
+        box-shadow: 0 0 0 3px rgba(30,95,192,0.18) !important;
     }
     .cs-row-selected td.cs-readonly-cell {
-        background: rgba(0,30,75,0.85) !important;
-        color: #ffffff !important;
+        background: #dde7f7 !important;
+        color: #14305f !important;
     }
-    .cs-row-selected td.cs-cell-no { color: #ffffff !important; }
-    .cs-cell-no { color: rgba(148,200,232,0.4); text-align: center; }
+    .cs-row-selected td.cs-cell-no { color: #14305f !important; font-weight: 700; }
+    .cs-cell-no { color: #9aa8bf; text-align: center; }
 
     /* Input cells */
     .cs-inp-sm, .cs-inp-stokadi, .cs-inp-num {
-        background: rgba(4,10,22,0.8);
-        border: 1px solid rgba(77,184,255,0.15);
-        color: #dceeff; font-size: .76rem; padding: 1px 3px; height: 22px;
-        border-radius: 3px;
+        background: #fff;
+        border: 1px solid #d4dce8;
+        color: #1f2a3d; font-size: .86rem; font-weight: 500;
+        padding: 2px 6px; height: 27px;
+        border-radius: 4px;
+        letter-spacing: .2px;
     }
     .cs-inp-sm    { min-width: 65px; }
     .cs-inp-stokadi { min-width: 140px; }
     .cs-inp-num   { text-align: right; }
     .cs-inp-sm:focus, .cs-inp-stokadi:focus, .cs-inp-num:focus {
-        outline: none; border-color: rgba(77,184,255,0.5);
-        box-shadow: 0 0 0 2px rgba(77,184,255,0.1); background: rgba(0,20,50,0.9);
+        outline: none; border-color: #1e5fc0;
+        box-shadow: 0 0 0 3px rgba(30,95,192,0.14); background: #fff;
+        color: #1f2a3d;
     }
+    /* Number input spin button'larini gizle — daralan kolonda yazi yerini kapliyordu */
+    .cs-inp-num::-webkit-outer-spin-button,
+    .cs-inp-num::-webkit-inner-spin-button {
+        -webkit-appearance: none; margin: 0;
+    }
+    .cs-inp-num { -moz-appearance: textfield; appearance: textfield; }
 
     /* Checkbox override */
-    .cs-grid-table input[type="checkbox"] { accent-color: #4db8ff; width: 13px; height: 13px; cursor: pointer; }
+    .cs-grid-table input[type="checkbox"] { accent-color: #1e5fc0; width: 14px; height: 14px; cursor: pointer; }
 
-    .cs-readonly-cell { background: rgba(0,10,25,0.6) !important; color: rgba(148,200,232,0.7); font-size: .76rem; padding: 2px 5px; }
+    .cs-readonly-cell { background: #f1f4f9 !important; color: #5a6b85; font-size: .76pt; font-size: .76rem; padding: 2px 5px; font-weight: 600; }
 
-    .btn-xxs { padding: 1px 3px; font-size: .72rem; height: 22px; border-radius: 3px; }
-    .cs-grid-toolbar .btn-xxs.btn-outline-secondary { border-color: rgba(77,184,255,0.25); color: #94c8e8; }
-    .cs-header-form .btn-xxs.btn-outline-secondary { border-color: rgba(77,184,255,0.25); color: #94c8e8; }
+    .btn-xxs { padding: 1px 4px; font-size: .72rem; height: 24px; border-radius: 4px; }
+    .cs-grid-table .btn-xxs.btn-outline-secondary { border-color: #cbd4e2; color: #5a6b85; }
+    .cs-grid-table .btn-xxs.btn-outline-secondary:hover { background: #eef2f8; }
 
     /* ── Alt buton çubuğu ── */
     .cs-popup-footer {
-        border-top: 1px solid rgba(77,184,255,0.2);
-        padding: .4rem .75rem;
+        border-top: 2px solid #e2e8f2;
+        padding: .5rem .75rem;
         display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .4rem;
-        background: rgba(12,30,58,0.9);
+        background: #fff;
         flex-shrink: 0;
     }
-    .cs-footer-info { display: flex; gap: .75rem; font-size: .79rem; color: #94c8e8; flex-wrap: wrap; }
-    .cs-footer-info b { color: #4db8ff; }
+    .cs-footer-info { display: flex; gap: 1rem; font-size: .82rem; color: #5a6b85; flex-wrap: wrap; }
+    .cs-footer-info b { color: #14305f; }
     .cs-footer-btns { display: flex; gap: .4rem; flex-wrap: wrap; }
-    .cs-footer-btns .btn { font-size: .82rem; padding: 4px 12px; }
+    .cs-footer-btns .btn { font-size: .82rem; padding: 6px 14px; font-weight: 600; border: none; }
     /* Buton metni: masaustunde tam, mobilde icon-only */
     .cs-btn-full  { display: inline; }
     .cs-btn-short { display: none; }
-    .cs-footer-btns .btn-secondary { background: rgba(60,80,100,0.6); border-color: rgba(148,200,232,0.25); color: #94c8e8; }
-    .cs-footer-btns .btn-warning  { background: linear-gradient(135deg,#b45309,#92400e); border-color:#b45309; color:#fff; }
-    .cs-footer-btns .btn-success  { background: linear-gradient(135deg,#15803d,#166534); border-color:#15803d; color:#fff; }
-    .cs-footer-btns .btn-info     { background: linear-gradient(135deg,#0891b2,#0e7490); border-color:#0891b2; color:#fff; }
-    .cs-footer-btns .cs-btn-teslim { background: linear-gradient(135deg,#7c3aed,#5b21b6); border-color:#7c3aed; color:#fff; }
-    .cs-footer-btns .cs-btn-teslim:hover:not(:disabled) { filter: brightness(1.12); color: #fff; }
+    .cs-footer-btns .btn-secondary { background: #eef2f8; color: #5a6b85; }
+    .cs-footer-btns .btn-secondary:hover:not(:disabled) { background: #e1e7f0; color: #14305f; }
+    .cs-footer-btns .btn-warning  { background: #e08a1e; color:#fff; }
+    .cs-footer-btns .btn-success  { background: #1f8a4c; color:#fff; }
+    .cs-footer-btns .btn-info     { background: #1e5fc0; color:#fff; }
+    .cs-footer-btns .cs-btn-teslim { background: #7c3aed; color:#fff; }
+    .cs-footer-btns .btn:hover:not(:disabled) { filter: brightness(1.08); }
 
     /* ── Responsive / Mobil ── */
     @@media (max-width: 768px) {
@@ -518,6 +616,10 @@
         .cs-hf-group { min-width: calc(50% - .3rem); flex: 1 1 calc(50% - .3rem); }
         .cs-hf-xwide,
         .cs-hf-wide  { min-width: 100%; flex: 1 1 100%; }
+        /* Özet kartlari 2 sutun */
+        .cs-stat-row { grid-template-columns: 1fr 1fr; gap: .4rem; padding: .4rem .5rem .1rem; }
+        .cs-stat { padding: .4rem .6rem; }
+        .cs-stat-val { font-size: 1rem; }
         /* Araç çubuğu toplam metni gizle */
         .cs-toplam-text { display: none; }
         .cs-grid-toolbar .btn { font-size: .75rem; padding: 3px 8px; }
@@ -530,29 +632,14 @@
         .cs-btn-full  { display: none; }
         .cs-btn-short { display: inline; }
         /* Popup başlık küçült */
-        .cs-popup-title { font-size: .88rem; }
-        .cs-header-form { padding: .35rem .5rem; }
+        .cs-ph-title { font-size: .92rem; }
+        .cs-header-form { padding: .4rem .5rem; }
     }
 
     @@media (max-width: 480px) {
         .cs-hf-group { min-width: 100%; flex: 1 1 100%; }
+        .cs-stat-row { grid-template-columns: 1fr; }
     }
-
-    /* ── Fiş print alanı (çıktı için) ── */
-    .cs-fis-page { font-family: Arial,sans-serif; font-size: 9pt; padding: 8mm; background:#fff; color:#000; }
-    .cs-fis-header { text-align: center; border-bottom: 2px solid #000; margin-bottom: 4mm; padding-bottom: 3mm; }
-    .cs-fis-sirket { font-size: 12pt; font-weight: bold; }
-    .cs-fis-adres { font-size: 8.5pt; }
-    .cs-fis-title { font-size: 11pt; font-weight: bold; color: #1565c0; text-decoration: underline; margin-top: 2mm; }
-    .cs-fis-info-box { border: 1px solid #999; padding: 2mm; margin-bottom: 3mm; }
-    .cs-fis-info-tbl { width: 100%; border-collapse: collapse; }
-    .cs-fis-info-tbl td { padding: .5mm 1.5mm; }
-    .cs-fis-lbl { font-weight: bold; color: #c62828; width: 22mm; font-size: 8pt; }
-    .cs-fis-val { font-size: 8.5pt; }
-    .cs-fis-tbl { width: 100%; border-collapse: collapse; font-size: 7.5pt; }
-    .cs-fis-tbl th { border: 1px solid #333; padding: .5mm 1mm; text-align: center; font-weight: bold; color: #c62828; }
-    .cs-fis-tbl td { border: 1px solid #aaa; padding: .5mm 1mm; }
-    .cs-fis-toplam { font-weight: bold; }
 </style>
 
 @code {
@@ -648,7 +735,9 @@
                 double kdvFaktor = 1 + satir.Kdv / 100.0;
                 satir.Tutar = Math.Round(netTutar / kdvFaktor, 2);
                 satir.KdvTutar = Math.Round(netTutar - satir.Tutar, 2);
-                satir.Fiyat = Math.Round(satir.Tutar / satir.ToplamAlan, 4);
+                // Fiyat = (Tutar - EkUcret) / ToplamAlan — ek ücret çıkarıldıktan sonra m² fiyatı
+                var alanTutari = satir.Tutar - satir.EkUcret;
+                satir.Fiyat = Math.Round(alanTutari / satir.ToplamAlan, 4);
             }
         }
         StateHasChanged();

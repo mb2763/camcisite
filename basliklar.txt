@@ -1,0 +1,13 @@
+  s.1: PAVO N86
+  s.2: 1. Genel Bakış
+  s.3: 2. Yapılandırma
+  s.4: 4. Ortak Yanıt Yapısı ve Hata Kodları
+  s.5: 5. Metotlar
+  s.6: Alan
+  s.7: SelectedSlots — ödeme yöntemi slotları
+  s.8: 5.2 POST /GetSaleResult
+  s.9: POST https://192.168.85.100:4567/AbandonSuspendedSale
+  s.10: 5.4 Diğer Uç Noktalar
+  s.11: ID
+  s.12: 7. Ödeme Karar Akışı
+  s.13: Alan

@@ -1,0 +1,10 @@
+<?xml version="1.0" standalone="yes"?>
+<DocumentElement>
+  <Yazicilar>
+    <VARSAYILAN>true</VARSAYILAN>
+    <ACIKLAMA>RAFSTOK</ACIKLAMA>
+    <DOSYA>D:\Yazıımlarım\FaturaYazdirma-HS\Raporlar\RAFSTOK.frx</DOSYA>
+    <VARSAYILAN_YAZICI>Microsoft Print to PDF</VARSAYILAN_YAZICI>
+    <YAZDIRMADAN_ONCE_SOR>False</YAZDIRMADAN_ONCE_SOR>
+  </Yazicilar>
+</DocumentElement>

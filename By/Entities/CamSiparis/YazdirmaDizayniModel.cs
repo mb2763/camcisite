@@ -15,8 +15,8 @@ namespace By.Entities.CamSiparis {
             var fiyatli = !string.Equals(dizaynTipi, "Ucretsiz", StringComparison.OrdinalIgnoreCase);
             return new YazdirmaDizayniModel {
                 Sirket = new DizaynSirket {
-                    Baslik = "TMG CAM YAPI METAL SAN.",
-                    AltBaslik = "TIC. LTD. STI",
+                    Baslik = "TMG CAM YAPI METAL SAN. TIC. LTD. STI",
+                    AltBaslik = "",
                     FisBaslik = fiyatli ? "CAM SIPARIS FISI" : "CAM TESLIM FISI",
                     LogoUrl = "/images/TMG-logo.png",
                     LogoGoster = true

@@ -69,5 +69,8 @@ namespace By.Entities.Plasiyer {
 
         // Cam parca sayisi (kalem basina kac adet uretilecek). Mikro aktariminda lazim.
         public int Adet { get; set; } = 1;
+
+        // Satir basina sabit ek ucret (urunlere eklenen masraf — Tutar'a dahildir).
+        public double EkUcret { get; set; }
     }
 }

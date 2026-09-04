@@ -61,3 +61,8 @@ secrets.json
 ~$*
 *.bak
 *.tmp
+
+# Derleme/arac ciktilari - depoya girmez (2026-09-03)
+.dart_tool/
+.eslintcache
+photorec.ses

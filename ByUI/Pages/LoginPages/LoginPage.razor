@@ -4,6 +4,7 @@
 @inject AccountManager userService
 @inject AuthenticationStateProvider authStateProvider
 @inject NavigationManager navManager
+@inject By.Business.Managers.SiteAyarManager AyarMng
 
 <DxToastProvider Name="ByToast" MaxToastCount="5" AnimationType="ToastAnimationType.Slide"
                  HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalEdge.Top" />
@@ -22,7 +23,7 @@
             <!-- Logo -->
             <div class="v3-logo v3-logo-img">
                 <img src="/images/TMG-logo.png" alt="TMG Logo" />
-                <span>TMG CAM</span>
+                <span>@AyarMng.SiteAyari.SiteAdi</span>
             </div>
 
             <div class="v3-form-head">
@@ -65,7 +66,7 @@
                 }
             </button>
 
-            <div class="v3-form-foot">TMG CAM YAPI METAL SAN. TİC. LTD. ŞTİ © 2026</div>
+            <div class="v3-form-foot">@AyarMng.SiteAyari.SiteAdi © 2026</div>
         </div>
 
         <!-- SAĞ: Sanat paneli (teal/cyan aksan) -->
@@ -138,8 +139,8 @@
             <!-- Marka yazısı -->
             <div class="v3-art-brand">
                 <img class="v3-art-logo" src="/images/TMG-logo.png" alt="TMG Logo" />
-                <h1 class="v3-art-title">TMG CAM</h1>
-                <p class="v3-art-desc">Yapı Metal San. Tic. Ltd. Şti.</p>
+                <h1 class="v3-art-title">@AyarMng.SiteAyari.SiteAdi</h1>
+                <p class="v3-art-desc">Cam Sipariş &amp; Fatura Yönetimi</p>
                 <div class="v3-art-dots">
                     <span></span><span class="active"></span><span></span>
                 </div>

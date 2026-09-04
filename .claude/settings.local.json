@@ -2,7 +2,14 @@
   "permissions": {
     "allow": [
       "Bash(grep -n \"RemoteYazdirService\\\\|SiparisYazdirService\\\\|Compile Include=\\\\\"Services\\\\\\\\\" \"D:/Projelerimmm/FaturaYazdirma -Mikro -Camci/MyUI/MyUI.csproj\")",
-      "Bash(\"/c/Program Files/Microsoft Visual Studio/2022/Professional/MSBuild/Current/Bin/MSBuild.exe\" \"D:/Projelerimmm/FaturaYazdirma -Mikro -Camci/MyUI/MyUI.csproj\" -t:Build -p:Configuration=Debug -nologo -verbosity:minimal)"
+      "Bash(\"/c/Program Files/Microsoft Visual Studio/2022/Professional/MSBuild/Current/Bin/MSBuild.exe\" \"D:/Projelerimmm/FaturaYazdirma -Mikro -Camci/MyUI/MyUI.csproj\" -t:Build -p:Configuration=Debug -nologo -verbosity:minimal)",
+      "Bash(flutter *)",
+      "Bash(flutter:*)",
+      "Bash(dotnet *)",
+      "Bash(dotnet:*)",
+      "Bash(git push:*)",
+      "Bash(curl -s --max-time 20 -X POST \"http://web.belsoft.com.tr:221/Wash/SetFreeMinutes\" -H \"Content-Type: application/json\" -d '{\"companyId\":2,\"currentUserId\":1,\"minutes\":121}')",
+      "Bash(awk '{print $6,$7,$8}')"
     ]
   }
 }

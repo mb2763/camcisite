@@ -1,0 +1,16 @@
+Turkce kelime kontrolu: İşlemde, alınmamıştır, açıklaması, sıra, beklediği  (5/5)
+
+4. Ortak Yanıt Yapısı ve Hata Kodları
+Alan
+Tip
+Açıklama
+HasError
+bool
+İşlemde hata var mı. true ise ödeme alınmamıştır.
+ErrorCode
+int
+Hata kodu. 0 veya alan yoksa hata yok kabul edilir.
+Message / Errors[]
+string
+Cihazın açıklaması (banka reddi, iptal nedeni vb.). Kullanıcıya bu metin gösterilir.
+Tra

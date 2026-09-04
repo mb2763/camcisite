@@ -24,8 +24,7 @@
                     <div class="cs-fis-header">
                         <img class="cs-fis-logo" src="/images/TMG-logo.png" alt="TMG Logo" />
                         <div class="cs-fis-sirket">
-                            TMG CAM YAPI METAL SAN.<br />
-                            TİC. LTD. ŞTİ
+                            @AyarMng.SiteAyari.SiteAdi
                         </div>
                         <div class="cs-fis-title">@(IsTaslak ? "CAM TEKLİF FİŞİ" : "CAM SİPARİŞ FİŞİ")</div>
                     </div>
@@ -97,18 +96,18 @@
                                     <td class="text-center">@h.Pozisyon</td>
                                     <td class="text-end">@h.BirimAlan.ToString("N3")</td>
                                     <td class="text-end">@h.ToplamAlan.ToString("N3")</td>
-                                    <td class="text-center">@(h.Menfez ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.Delik ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.Sablon ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.Kesim ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.Bondin ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.Karolaj ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.Argon ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.DusukO ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.Rodaj ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.Kanal ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.Bizote ? "Ø" : "")</td>
-                                    <td class="text-center">@(h.NotVar ? "Ø" : "")</td>
+                                    <td class="text-center">@(h.Menfez ? "X" : "")</td>
+                                    <td class="text-center">@(h.Delik ? "X" : "")</td>
+                                    <td class="text-center">@(h.Sablon ? "X" : "")</td>
+                                    <td class="text-center">@(h.Kesim ? "X" : "")</td>
+                                    <td class="text-center">@(h.Bondin ? "X" : "")</td>
+                                    <td class="text-center">@(h.Karolaj ? "X" : "")</td>
+                                    <td class="text-center">@(h.Argon ? "X" : "")</td>
+                                    <td class="text-center">@(h.DusukO ? "X" : "")</td>
+                                    <td class="text-center">@(h.Rodaj ? "X" : "")</td>
+                                    <td class="text-center">@(h.Kanal ? "X" : "")</td>
+                                    <td class="text-center">@(h.Bizote ? "X" : "")</td>
+                                    <td class="text-center">@(h.NotVar ? "X" : "")</td>
                                     <td class="text-end">@(h.Fiyat > 0 ? h.Fiyat.ToString("N2") : "")</td>
                                     <td class="text-end">@(h.NetTutar > 0 ? h.NetTutar.ToString("N2") : "")</td>
                                 </tr>

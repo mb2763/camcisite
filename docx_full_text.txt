@@ -1,0 +1,79 @@
+﻿Kırmızı Tencere Mobil Test Sonuçları
+Ziyaretçi ve Aday Kısımları
+Aday Hesap Bilgisi ->  Kullanıcı Adı : adaytest     Şifre : Murat-27
+İşveren Hesap Bilgisi -> Kullanıcı Adı : firmatest Şifre: Murat-27İlan Olan İşveren Hesabı -> Kullanıcı Adı: 5309710424 Şifre: Birlik123456
+Marketteki resimlerin güncellenmesi gerekli şuanki resimler eskide kalmış.
+Anasayfa da reels açtığımda reels oynadığında ekrana tıkladığımda durdurmak istiyorum sonra devam etmek istediğimde tıklayıp devam etsem daha iyi olabilir Instagram da ki gibi istemsizce o şekilde yaptım video durmadı :)
+Anasayfa da Detaylı İş aramada -> Detaylı arama butonu rengini dikkatli bakınca görebilirim belli rengi değiştirilebilir
+Popüler aramaların son kısmı menü altında kalmış bu kısma bakınca biraz daraldım alt kısımda boşluk bırakılabilir:)
+Android de uygulamalar arası geçiş yaparken bazen kırmızı tencereye geçtiğimde uygulama kendisini kapatıyor bazen de izin vermeme rağmen tekrardan konum izni istiyor
+Şifremi unuttum sayfasına geçince henüz daha hiç bir şey yazmadım sadece ziyaret ettim bu popup geldi bunun ben telefon numaramı vs yazdiktan sonra gelmesi gerekiyor.
+Kayıt olurken aydınlatma metni sonunda da iletişim bilgilerinin bir kısmı görünmüyor.
+Kayıt olurken kayıt ol butonu görünmüyor menüden kaynaklı
+Aday giriş yaptıktan sonra storyler listeleniyor ama tıklıyorum açılmıyor
+Son eklenen iş ilanları kartı tam görünmüyor
+Aday anasayfa da Öne çıkan firmalarda firmayı takip ediyorum herhangi bir onay mesajı gelmiyor tekrar yapıyorum zaten takip etmişsiniz diyor
+Öne çıkan firmalarda detay butonuna tıklıyorum 20 30 firma açtım Firma hakkında bilgisi hepsinde boş acaba veri gelmiyor mu? yoksa giriş mi yapmamışlar. Kontrol etmekte fayda var.
+Kayıt ol da şifre kısmını girerken klavye açılıyor fakat ben kutucuğu görmeden yazıyorum altta kalmış oluyor. Aynı durum aday giriş yaptıktan sonra canlı destek kısmında da var mesaj yazarken kutucuk altta kalıyor ne yazdım göremiyorum whatsapp da yazarken mesaj kutusu yukarı çıkıyor görebiliyorum yanlış yazıp yazmadığımı
+Adayda giriş yaptıktan sonra madde 2 de belirttiğim durum burda da var.
+Reelste geri butonuna basıyorum (telefondaki geri tuşu) uygulamayı komple aşağı alıyor ben aslında reelsten çıkmak için geri tuşuna basmıştım.
+Adaylarda sağ üstteki Menü butonu sağ a çok yanaşmış biraz boşluk bırakılabilir hiç boşluk görünmüyor
+Aday Profil ekranında iş geçmişi giriniz kısmında sesli giriş çalışmıyor
+Aday profil ekranında diğer bilgiler de Mesleki Eğitim Öğrencisi Misiniz? Alanı evet ise Sınıf seçimi görünüp veri girilecek hayır veya boş ise Sınıf alanı görünmeyecek.
+Aday profil ekranında Diğer bilgiler tab da Deneyim Süresi ve İş Sektör kısmı doldurup kaydediyorum ekrandan çıkıp girdiğimde bu alanlar boş görünüyor.
+Aday profilde aşağıdaki maddeler eğitim bilgisi ekleyip daha sonrasında bölüm adını güncelledikten sonra oluşan durumlar. Bölüm adını güncelledikten sonra tarihler bugünün tarihi olarak sıfırlanıyor.
+Aday profil de eğitim bilgisi eklerken düzenleme kısmında başlangıç tarihini 26.09.2018 ve Bitiş tarihini 26.12.2021 yapıyorum başlangıç tarihi bitiş tarihinden büyük olamaz diyor.
+Aday profil de eğitim bilgisi düzenleme işlemine girdiğimde eğitim seviyesi seçili gelmiyor
+Madde 20 ve 21 de oluşan durumlar Deneyim Düzenle alanında da oluyor. Deneyim ekledim sonra girip çalıştığı pozisyonu güncelliyorum sonra çıkıp tekrar girdiğimde tarih sıfırlanıyor ve başlangıç bitiş tarihi hatasını veriyor
+Aday profilde referans ekle kısmında telefon alanı numeric bir alan string ifade girebiliyorum
+Aday profilde referans ekle düzenle de e posta adresimi eklemiyor. Güncelliyorum girdiğimde belirtilmedi diyor.
+Video yüklerken açıklama yazıyorum ama klavye üstüne geldiği için ne yazdığımı göremiyorum.
+CV görüntüleme kısmında CV indirme butonu olması gerekiyor. En altta kaldı ise menü geldiği için göremiyor da olabilirim.
+Başvurularım ekranına girdiğimde henüz bir başvurum yok ekran bomboş geliyor. Burada kullanıcıya Henüz başvurunuz bulunmuyor şeklinde mesaj verilebilir.
+İş Detayında Takip Et butonuna tıkladığımda Hata veriyor.
+Aday firmalar ekranında arama çalışmıyor.
+Aday firmalar ve Takip Edilen Firmalar ekranında takipten çıkmam için Takipte butonuna basmam gerekiyormuş ama kullanıcılar bunu anlamayabilir. Takipten çık şeklinde bir buton olsa daha hoş olabilir.
+Aday iş alarmlarım sayfasında menü altında mavi bir buton var sadece ucunu görebiliyorum. Sil ve Düzenle butonları da bozuk duruyor.
+İş Detayında bir tane iş alarmı ekledim iş alarmlarıma boş bir tane iş alarmı eklenmiş buradaki mantık şöyle olmalı iş detayında kullanıcı aklına gelip iş alarmı eklemek isteyebilir orda iş alarmı ekleyince buradaki ekleme popup ı gelip o şekilde ekleme yapabilir.
+İş alarmlarım ekranına girdiğimde henüz bir iş alarmım yok ekran bomboş geliyor. Burada kullanıcıya Henüz iş alarmı eklemediniz şeklinde mesaj verilebilir.
+Uygulamada kayıt ol diyorum firma olarak kayıt olacağım ama burada firma adına bir şey göremedim giriş yap kısmına gidip ordan işverene geçip öyle işveren kaydı açabiliyorum. Kayıt ol da işveren kayıt için bir alan açılabilir.
+Kayıt olduktan sonra ilk girişte kod gönderiliyor kodu giriyorum işlem yapıyormuş ama çalışmıyor sandım uzun kalıyor ekranda loading eklenebilir.
+İşveren hesabı oluşturdum profilime ilk kez girdiğimde ekranda “The value ‘null’ is not valid” hatası alıyorum
+37. Maddeki hata olduğunda aday arama durumu ve firma görünme durumunu seçtim başarılı dedi ama çıkıp girdiğimde görünmüyor.
+Kayıt olurken firma adı, email vs girmiştim ama profil ekranında onlarda gelmiyor.
+Firma profil ekranında ses ile yazma çalışmıyor.
+Firma profil ekranında kullanıcı adı alanı readonly alan veride dolmadığı için kullanıcı adı boş bırakılamaz hatası veriyor veride giremiyorum bu yüzden profil kaydedemedim.
+Firma ek kullanıcı ekranında ek kullanıcı ekledim kaydetti fakat verileri kayboldu sonradan girdiğimde de eklediğim kayıt gelmedi. Buradaki mantık tek kullanıcı ekleyebiliyor. Eğer firma ek kullanıcı eklemişse girdiğinde eklediği kullanıcının verileri otomatik gelmeli. Ek olarak ek kullanıcı ekranın en üstünde Extra User yazıyor dil değişimi vs yapmadım.
+Firma yeni iş ilanı eklerken yan haklardan 3 tane seçtim onayla dedim boş göründü girdiğimde seçtiklerim seçiliydi tekrar onayla dediğimde ekranda göründü ilkinde görünmedi sanki seçim yapmamışım gibi.
+İlan oluştururken aldığım hata
+Firma iş ilanlarım ilan ara çalışmıyor
+Firma iş ilanlarım yayınla butonu tepki vermiyor
+Firma iş ilanlarımda son ilan için butonları göremiyorum menü altında kalmış.
+Firma iş ilanlarımda sil dediğimde “Cannot read property ‘companY_ID’ of null” hatası alıyorum.
+Firma başvurular sayfa başlığında başvurularım yazıyor. Burada başvuru butonuna tıkladığımda başvuran kişi listesi geliyor bu kişi listesinde profil butonu bozuk duruyor ve tıkladığımda da tepki vermiyor. Ayrıca kişi listesi kartları arasında boşluk bırakılsa hoş olur birbirine yapışık duruyor.
+Firma Aday havuzunda firmalarda geliyor burada firmaların gelmemesi gerekiyor. Profil butonuna tıkladığımda “Aday bilgisi bulunamadı” hatası verdi.
+Firma Aday havuzunda Mesaj butonuna tıkladığımda “The value undefined” is not valid hatası alıyorum.
+Firma Aday havuzunda firmanın görüntülemediği adayların ismi yıldızlı görünmesi gerek ve sadece profil butonu olması lazım eğer adayı görüntülemişse diğer favori ve mesaj butonu da gelmeli ve ismi yıldızlı değil tam görünmeli.
+Firma da bakiye yükleme isteği gönderdim The remote server returnad an error 400 bad request hatası alıyorum.
+İşveren Favoriler sayfasında kategori siliyorum silmiyor.
+İşveren Favoriler de aday kısmında tıklıyorum eklenen adaylar geliyor profile git diyince Aday bilgisi bulunamadı hatası alıyorum
+Admin Kısmı
+Anasayfa -> İletişim Merkezi -> Mobil Bildirim (Push) -> Liste boş geliyor bildirim gönderdim ama listelenmedi.
+Adaylar sayfasında mesaj butonuna tıkladığımda the value undefined is not valid hatası alıyorum.
+Admin adaylar sayfasında favori butonu var admin de bu buton olmayacak.
+Admin ilanlar sayfasında başvuru yap var bu sayfanın mantığı o aday yerine başvuru yapmak fakat burada firmalar da listeleniyor.
+Admin ilanlar sayfasında düzenle diyorum gelen ekranda eğitim seviyesi bilgisi sayfada yüklenmiyor boş geliyor hiçbir değişiklik yapmadan güncelle diyorum fakat eğitim seviyesi boş olamaz diyor.
+Admin kullanıcılarda kontör seçeneğine tıklıyorum firma seçimi otomatik dolu olarak gelmesi gerekli.
+Admin kullanıcılarda ilan seçeneğine tıkladım açılan sayfada (Kullanıcının adı) için ilan oluşturun yazıyor. Burada kullanıcı adı değilde firma adı yazması lazım.
+Admin kullanıcılarda düzenle seçeneğine tıkladığımda sayfa açılıyor ve açılışta the value undefined is not valid hatası geliyor.
+Aynı şekilde profil sayfasında da aynı hata veriyor ve sanki bu ikisi aynı sayfaya gidiyor. Profil butonu belki kaldırılabilir.
+Admin başvurular sayfasında mesaj butonu tepki vermiyor.
+Admin başvurular sayfasında profil butonu 500 dönüyor.
+Admin Favoriler sayfasında Favoriden Çıkar butonu olmaması gerek çünkü bu sayfanın mantığı hangi ilanlar favoriye alınmış ve kim almış. Admin favorileme işlemi yapmıyor.
+Genel olarak admin ve aday listelenen ekranlarda kartlar arasında hiç boşluk yok kartlar birbirine yapışık duruyor.
+Bakiye isteklerinde bir firma -10 kontör isteği atmış firma istek te – li değer giremez admin de giremez.
+Genel olarak onaylama silme işlemlerinde bekleme oluyor bu beklemede loading olabilir işlemin yapıldığını bilmek isterim sanki tepki vermiyor gibi hissettiriyor.
+Bakiye yüklemede de kredi yükledim sanki tepki vermedi sonrasında onaylandı mesajı geldi
+Admin tanımlar sektörler sayfasında güncelle dediğimde açılan inputta var olan değerin gelmesi gerekli.
+Admin tanımlar meslekler sayfasında güncelle dediğimde açılan inputta var olan değerin gelmesi gerekli.
+Genel olarak sayfaların alt kısmındaki veri veya butonları göremiyorum alttaki menüden dolayı -> Admin aday analizi.

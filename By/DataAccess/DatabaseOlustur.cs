@@ -234,7 +234,12 @@ public class DatabaseOlustur {
             "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('SiparisHareket') AND name='En')       ALTER TABLE SiparisHareket ADD En FLOAT NOT NULL DEFAULT 0",
             "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('SiparisHareket') AND name='Boy')      ALTER TABLE SiparisHareket ADD Boy FLOAT NOT NULL DEFAULT 0",
             "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('SiparisHareket') AND name='Pozisyon') ALTER TABLE SiparisHareket ADD Pozisyon INT NOT NULL DEFAULT 0",
-            "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('SiparisHareket') AND name='Adet')     ALTER TABLE SiparisHareket ADD Adet INT NOT NULL DEFAULT 1"
+            "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('SiparisHareket') AND name='Adet')     ALTER TABLE SiparisHareket ADD Adet INT NOT NULL DEFAULT 1",
+            "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('SiparisHareket') AND name='EkUcret')  ALTER TABLE SiparisHareket ADD EkUcret FLOAT NOT NULL DEFAULT 0",
+            // SatisSiparisHareket (lokal cam hareketi) tablosuna EkUcret eklensin
+            "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('SatisSiparisHareket') AND name='EkUcret') ALTER TABLE SatisSiparisHareket ADD EkUcret FLOAT NOT NULL DEFAULT 0",
+            // FaturaHareket tablosuna EkUcret eklensin (faturalama sirasinda satirdan kopyalanir)
+            "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('FaturaHareket') AND name='EkUcret')   ALTER TABLE FaturaHareket ADD EkUcret FLOAT NOT NULL DEFAULT 0"
         };
         foreach (var sql in sipHareketAlterSqls) {
             var rsAlter = tableCreate.Query<string>(sql, null);
@@ -338,7 +343,7 @@ public class DatabaseOlustur {
         list.Add(GetCreateInsertSql(existSql, executeSql, mdlKlnc));
 
         /**/
-        var mdlAyr = new Ayar() { Id = ByGuid.NewGuid(), Modul = "Site", Kodu = "SiteAdi", Kontrol = true, Deger1 = "TMG CAM YAPI METAL SAN. TİC. LTD. ŞTİ", Deger2 = "", Deger3 = "", Grup = "" };
+        var mdlAyr = new Ayar() { Id = ByGuid.NewGuid(), Modul = "Site", Kodu = "SiteAdi", Kontrol = true, Deger1 = "TMG CAM YAPI METAL SAN. TIC. LTD. STI", Deger2 = "", Deger3 = "", Grup = "" };
         existSql = "select 1 from Ayar where coalesce(Modul,'')='Site' and Kodu='SiteAdi'  and Grup='' ";
         executeSql = $@" INSERT INTO Ayar (Id,Modul ,Grup, Kodu , Kontrol,Deger1,Deger2,Deger3 ) 
            values ('{mdlAyr.Id}','{mdlAyr.Modul}','{mdlAyr.Grup}','{mdlAyr.Kodu}','{Convert.ToInt16(mdlAyr.Kontrol)}','{mdlAyr.Deger1}','{mdlAyr.Deger2}','{mdlAyr.Deger3}')";
