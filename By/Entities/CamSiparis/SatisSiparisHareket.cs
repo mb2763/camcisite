@@ -24,7 +24,8 @@ namespace By.Entities.CamSiparis {
 
         public double Kdv { get; set; } = 20;    // KDV %
         public double Fiyat { get; set; }        // m² başına fiyat
-        public double Tutar { get; set; }        // ToplamAlan * Fiyat
+        public double EkUcret { get; set; }      // Satır başına sabit ek ücret (cam üretimine eklenir)
+        public double Tutar { get; set; }        // (ToplamAlan * Fiyat) + EkUcret
         public double KdvTutar { get; set; }
         public double NetTutar { get; set; }     // Tutar + KdvTutar
 
@@ -48,9 +49,10 @@ namespace By.Entities.CamSiparis {
         public void HesapYap() {
             // Yuvarlamayi araya koymadan hesapla (kucuk olculer icin yuvarlama hatasi birikmesin).
             // BirimAlan / ToplamAlan double olarak tam saklanir; gosterimde .ToString("N3") ile 3 hane.
+            // EkUcret satır başına sabit (alan/m² ile carpilmaz, satir tutarina eklenir, KDV'ye dahil olur).
             BirimAlan = En * Boy / 1_000_000.0;
             ToplamAlan = BirimAlan * Adet;
-            Tutar = Math.Round(ToplamAlan * Fiyat, 2);
+            Tutar = Math.Round((ToplamAlan * Fiyat) + EkUcret, 2);
             KdvTutar = Math.Round(Tutar * Kdv / 100.0, 2);
             NetTutar = Math.Round(Tutar + KdvTutar, 2);
         }
@@ -67,6 +69,7 @@ namespace By.Entities.CamSiparis {
             yeni.Tutar = 0;
             yeni.KdvTutar = 0;
             yeni.NetTutar = 0;
+            yeni.EkUcret = 0;
             // StokKodu, StokAdi, Fiyat, Kdv ve boolean bayraklar korunur
             return yeni;
         }

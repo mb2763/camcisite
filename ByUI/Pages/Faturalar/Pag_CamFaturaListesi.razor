@@ -167,6 +167,7 @@
                                                             <th>Stok Adı</th>
                                                             <th class="text-end">Miktar (m²)</th>
                                                             <th class="text-end">Fiyat</th>
+                                                            <th class="text-end" title="Satıra özel ek ücret">Ek Ücret</th>
                                                             <th class="text-end">Brüt</th>
                                                             <th class="text-end">KDV %</th>
                                                             <th class="text-end">KDV Tutar</th>
@@ -180,6 +181,7 @@
                                                                 <td>@h.StokAdi</td>
                                                                 <td class="text-end">@h.Miktar.ToString("N3")</td>
                                                                 <td class="text-end">@h.Fiyat.ToString("N2")</td>
+                                                                <td class="text-end">@(h.EkUcret > 0 ? h.EkUcret.ToString("N2") : "")</td>
                                                                 <td class="text-end">@h.BrutTutar.ToString("N2")</td>
                                                                 <td class="text-end">@h.Kdv.ToString("N0")</td>
                                                                 <td class="text-end">@h.KdvTutar.ToString("N2")</td>
@@ -191,7 +193,9 @@
                                                         <tr class="cs-hr-toplam">
                                                             <td colspan="2"><b>Toplam</b></td>
                                                             <td class="text-end"><b>@hareketler.Sum(h => h.Miktar).ToString("N3")</b></td>
-                                                            <td colspan="3"></td>
+                                                            <td></td>
+                                                            <td class="text-end"><b>@hareketler.Sum(h => h.EkUcret).ToString("N2")</b></td>
+                                                            <td colspan="2"></td>
                                                             <td class="text-end"><b>@hareketler.Sum(h => h.KdvTutar).ToString("N2")</b></td>
                                                             <td class="text-end"><b>@hareketler.Sum(h => h.Tutar).ToString("N2") ₺</b></td>
                                                         </tr>

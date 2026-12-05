@@ -209,6 +209,7 @@
                                                             <th class="text-center" title="Bizote">Bz</th>
                                                             <th class="text-center" title="Not Var">No</th>
                                                             <th class="text-end">Fiyat</th>
+                                                            <th class="text-end" title="Satıra özel ek ücret">Ek Ücret</th>
                                                             <th class="text-end">Tutar</th>
                                                         </tr>
                                                     </thead>
@@ -236,6 +237,7 @@
                                                                 <td class="text-center">@(h.Bizote ? "Ø" : "")</td>
                                                                 <td class="text-center">@(h.NotVar ? "Ø" : "")</td>
                                                                 <td class="text-end">@(h.Fiyat > 0 ? h.Fiyat.ToString("N2") : "")</td>
+                                                                <td class="text-end">@(h.EkUcret > 0 ? h.EkUcret.ToString("N2") : "")</td>
                                                                 <td class="text-end"><b>@(h.NetTutar > 0 ? h.NetTutar.ToString("N2") : "")</b></td>
                                                             </tr>
                                                         }
@@ -249,6 +251,7 @@
                                                             <td class="text-end"><b>@hareketler.Sum(h => h.ToplamAlan).ToString("N3")</b></td>
                                                             <td colspan="12"></td>
                                                             <td></td>
+                                                            <td class="text-end"><b>@hareketler.Sum(h => h.EkUcret).ToString("N2")</b></td>
                                                             <td class="text-end"><b>@hareketler.Sum(h => h.NetTutar).ToString("N2") ₺</b></td>
                                                         </tr>
                                                     </tfoot>

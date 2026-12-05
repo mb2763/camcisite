@@ -188,14 +188,14 @@ BEGIN
                 sb.AppendLine($@"    INSERT INTO SiparisHareket (SipHrGuid, SipGuid, StokKodu, StokAdi, StokBirim, BirimPntr,
         Miktar, Fiyat, BrutTutar, Iskonto1, Iskonto2, Iskonto3, AraTutar, Kdv, Tutar,
         Doviz, Aciklama1, Aciklama2, ProjeKodu, ProjeAdi, SomKodu, SomAdi, KdvDahilmi, KdvTutar,
-        En, Boy, Pozisyon, Adet)
+        En, Boy, Pozisyon, Adet, EkUcret)
     VALUES ('{h.Id}', '{sipId}',
         '{Sql(h.StokKodu)}', '{Sql(h.StokAdi)}', 'm²', 1,
         {Dec(h.ToplamAlan)}, {Dec(h.Fiyat)}, {Dec(h.Tutar)},
         0, 0, 0, {Dec(h.Tutar)}, {Dec(h.Kdv)}, {Dec(h.NetTutar)},
         'TL', '{Sql(h.Aciklama)}', '', '', '', '', '',
         0, {Dec(h.KdvTutar)},
-        {Dec(h.En)}, {Dec(h.Boy)}, {h.Pozisyon}, {h.Adet});");
+        {Dec(h.En)}, {Dec(h.Boy)}, {h.Pozisyon}, {h.Adet}, {Dec(h.EkUcret)});");
             }
             sb.AppendLine("END");
             return sb.ToString();
@@ -306,31 +306,33 @@ BEGIN
                     $@"DELETE FROM FaturaHareket WHERE FatGuid IN (SELECT FatGuid FROM Fatura WHERE KaynakSipGuid='{sipId}' AND COALESCE(Ent,0)=0);
                        DELETE FROM Fatura WHERE KaynakSipGuid='{sipId}' AND COALESCE(Ent,0)=0;", null));
 
-                // Fatura basligi
+                // Fatura basligi — Ent=0 (aktarima hazir), Silindi=0 (aktif).
+                // Tekrar faturalastirmada yeni kayit her zaman aktif olusur; aktarim
+                // programi (PlasiyerWebConnect) Ent=0 AND Silindi=0 olanlari Mikro'ya yansitir.
                 txList.Add(new ExecuteTransactionModel($@"
 INSERT INTO Fatura (FatGuid, FaturaNo, EvrakSeri, EvrakSira, CariKodu, CariUnvan, Tarih,
     BelgeNo, ProjeKodu, SomKodu, DepoKodu, PerKodu,
     BrutToplam, IskontoToplam, AraToplam, KdvToplam, GenelToplam,
     Aciklama1, Aciklama2, KaynakSipGuid, KaynakSipNo, Ent, EntCode,
-    FaturaTuru, KdvDahilmi, KayitEden, KayitTarihi)
+    FaturaTuru, KdvDahilmi, KayitEden, KayitTarihi, Silindi, SilenKullanici, SilmeTarihi)
 VALUES ('{fatGuid}', '{Sql(faturaNo)}', '{Sql(faturaEvrakSeri)}', 0,
     '{Sql(mdl.CariKodu)}', '{Sql(mdl.CariUnvan)}', '{mdl.Tarih:yyyy-MM-dd HH:mm:ss}',
     '{Sql(mdl.SipNo)}', '', '', '', '',
     {Dec(mdl.AraToplam)}, 0, {Dec(mdl.AraToplam)}, {Dec(mdl.ToplamKdv)}, {Dec(mdl.GenelToplam)},
     '{Sql(mdl.Aciklama)}', '', '{sipId}', '{Sql(mdl.SipNo)}', 0, '',
-    'Satis', 0, '{Sql(kullanici)}', GETDATE());", null));
+    'Satis', 0, '{Sql(kullanici)}', GETDATE(), 0, NULL, NULL);", null));
 
                 // Hareketler
                 foreach (var h in hareket) {
                     txList.Add(new ExecuteTransactionModel($@"
 INSERT INTO FaturaHareket (FatHrGuid, FatGuid, StokKodu, StokAdi, StokBirim, BirimPntr,
     Miktar, Fiyat, BrutTutar, Iskonto1, Iskonto2, Iskonto3, AraTutar, Kdv, KdvTutar, Tutar,
-    Doviz, Aciklama1, Aciklama2, ProjeKodu, SomKodu, KdvDahilmi)
+    Doviz, Aciklama1, Aciklama2, ProjeKodu, SomKodu, KdvDahilmi, EkUcret)
 VALUES ('{Guid.NewGuid()}', '{fatGuid}',
     '{Sql(h.StokKodu)}', '{Sql(h.StokAdi)}', 'm²', 1,
     {Dec(h.ToplamAlan)}, {Dec(h.Fiyat)}, {Dec(h.Tutar)},
     0, 0, 0, {Dec(h.Tutar)}, {Dec(h.Kdv)}, {Dec(h.KdvTutar)}, {Dec(h.NetTutar)},
-    'TL', '{Sql(h.Aciklama)}', '', '', '', 0);", null));
+    'TL', '{Sql(h.Aciklama)}', '', '', '', 0, {Dec(h.EkUcret)});", null));
                 }
 
                 // SatisSiparis durumunu Faturalandi yap

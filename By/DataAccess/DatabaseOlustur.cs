@@ -234,7 +234,12 @@ public class DatabaseOlustur {
             "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('SiparisHareket') AND name='En')       ALTER TABLE SiparisHareket ADD En FLOAT NOT NULL DEFAULT 0",
             "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('SiparisHareket') AND name='Boy')      ALTER TABLE SiparisHareket ADD Boy FLOAT NOT NULL DEFAULT 0",
             "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('SiparisHareket') AND name='Pozisyon') ALTER TABLE SiparisHareket ADD Pozisyon INT NOT NULL DEFAULT 0",
-            "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('SiparisHareket') AND name='Adet')     ALTER TABLE SiparisHareket ADD Adet INT NOT NULL DEFAULT 1"
+            "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('SiparisHareket') AND name='Adet')     ALTER TABLE SiparisHareket ADD Adet INT NOT NULL DEFAULT 1",
+            "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('SiparisHareket') AND name='EkUcret')  ALTER TABLE SiparisHareket ADD EkUcret FLOAT NOT NULL DEFAULT 0",
+            // SatisSiparisHareket (lokal cam hareketi) tablosuna EkUcret eklensin
+            "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('SatisSiparisHareket') AND name='EkUcret') ALTER TABLE SatisSiparisHareket ADD EkUcret FLOAT NOT NULL DEFAULT 0",
+            // FaturaHareket tablosuna EkUcret eklensin (faturalama sirasinda satirdan kopyalanir)
+            "IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('FaturaHareket') AND name='EkUcret')   ALTER TABLE FaturaHareket ADD EkUcret FLOAT NOT NULL DEFAULT 0"
         };
         foreach (var sql in sipHareketAlterSqls) {
             var rsAlter = tableCreate.Query<string>(sql, null);

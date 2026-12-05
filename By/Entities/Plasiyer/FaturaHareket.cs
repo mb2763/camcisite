@@ -51,5 +51,8 @@ namespace By.Entities.Plasiyer {
         public string SomKodu { get; set; } = string.Empty;
 
         public bool KdvDahilmi { get; set; } = false;
+
+        // Satir basina sabit ek ucret (cam siparisinden gelir, Tutar'a dahildir).
+        public double EkUcret { get; set; }
     }
 }

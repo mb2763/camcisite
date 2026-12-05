@@ -99,6 +99,7 @@
                                 <th style="width:72px">T.Alan</th>
                                 <th style="width:52px">KDV%</th>
                                 <th style="width:82px">Fiyat/m²</th>
+                                <th style="width:82px" title="Satıra özel ek ücret (varsa)">Ek Ücret</th>
                                 <th style="width:82px">KDV Dahil</th>
                                 <th style="width:28px" title="Menfez">Me</th>
                                 <th style="width:28px" title="Kesim">Ke</th>
@@ -159,6 +160,10 @@
                                     <td>
                                         <input type="number" class="form-control form-control-sm cs-inp-num"
                                                @bind="satir.Fiyat" @bind:after="() => HesapYap(satir)" min="0" step="0.01" />
+                                    </td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm cs-inp-num"
+                                               @bind="satir.EkUcret" @bind:after="() => HesapYap(satir)" min="0" step="0.01" />
                                     </td>
                                     <td>
                                         <input type="number" class="form-control form-control-sm cs-inp-num"
@@ -459,18 +464,27 @@
 
     /* Input cells */
     .cs-inp-sm, .cs-inp-stokadi, .cs-inp-num {
-        background: rgba(4,10,22,0.8);
-        border: 1px solid rgba(77,184,255,0.15);
-        color: #dceeff; font-size: .76rem; padding: 1px 3px; height: 22px;
+        background: rgba(4,10,22,0.85);
+        border: 1px solid rgba(77,184,255,0.18);
+        color: #f0f8ff; font-size: .86rem; font-weight: 500;
+        padding: 2px 6px; height: 26px;
         border-radius: 3px;
+        letter-spacing: .2px;
     }
     .cs-inp-sm    { min-width: 65px; }
     .cs-inp-stokadi { min-width: 140px; }
     .cs-inp-num   { text-align: right; }
     .cs-inp-sm:focus, .cs-inp-stokadi:focus, .cs-inp-num:focus {
-        outline: none; border-color: rgba(77,184,255,0.5);
-        box-shadow: 0 0 0 2px rgba(77,184,255,0.1); background: rgba(0,20,50,0.9);
+        outline: none; border-color: rgba(77,184,255,0.6);
+        box-shadow: 0 0 0 2px rgba(77,184,255,0.18); background: rgba(0,20,50,0.95);
+        color: #ffffff;
     }
+    /* Number input spin button'larini gizle — daralan kolonda yazi yerini kapliyordu */
+    .cs-inp-num::-webkit-outer-spin-button,
+    .cs-inp-num::-webkit-inner-spin-button {
+        -webkit-appearance: none; margin: 0;
+    }
+    .cs-inp-num { -moz-appearance: textfield; appearance: textfield; }
 
     /* Checkbox override */
     .cs-grid-table input[type="checkbox"] { accent-color: #4db8ff; width: 13px; height: 13px; cursor: pointer; }
@@ -648,7 +662,9 @@
                 double kdvFaktor = 1 + satir.Kdv / 100.0;
                 satir.Tutar = Math.Round(netTutar / kdvFaktor, 2);
                 satir.KdvTutar = Math.Round(netTutar - satir.Tutar, 2);
-                satir.Fiyat = Math.Round(satir.Tutar / satir.ToplamAlan, 4);
+                // Fiyat = (Tutar - EkUcret) / ToplamAlan — ek ücret çıkarıldıktan sonra m² fiyatı
+                var alanTutari = satir.Tutar - satir.EkUcret;
+                satir.Fiyat = Math.Round(alanTutari / satir.ToplamAlan, 4);
             }
         }
         StateHasChanged();
